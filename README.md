@@ -20,7 +20,7 @@ For Supabase, admin account, environment variables, and Vercel deployment setup,
 - `src/data/portfolio.ts` — local single source of truth and fallback content (`SITE_CONFIG`, `activeProfile`, `TECHNICAL_TRACKS`, and the `Project` schema).
 - `supabase/schema.sql` — Postgres tables, RLS policies, storage buckets, and seed data for live CMS content.
 - `src/lib/content.ts` — maps Supabase rows into the same types as `src/data/portfolio.ts`, falling back to local defaults when Supabase is unavailable.
-- `activeProfile` selects the profile rendered site-wide (currently `currentProfile`: RN — Site Medic & Aspiring Nurse Anaesthetist). To switch to the prepared `rnaProfile`, change this one export; brand subtitle, metadata, hero, timeline, CV, and structured data follow automatically.
+- `activeProfile` is the single source of truth for the clinical profile rendered site-wide (RN, RNA — Registered Nurse Anaesthetist); brand subtitle, metadata, hero, timeline, CV, and structured data all follow from it.
 - `TECHNICAL_TRACKS` defines each track's `services`, `cvPath`, `calendlyUrl`, `skills`, and `projects`.
 - `Project` supports `coverImage`, `galleryImages`, `videoUrl` (YouTube/Loom embed URLs, no local MP4s), `liveUrl`, `githubUrl`, `figmaUrl`, and `testimonial`.
 

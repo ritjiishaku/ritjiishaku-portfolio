@@ -41,8 +41,13 @@ const personSchema = {
   hasCredential: [
     {
       '@type': 'EducationalOccupationalCredential',
-      name: 'Registered Nurse (RN) — Active Practising Licence',
+      name: 'Registered Nurse Anaesthetist (RN, RNA) — Active Practising Licence',
       credentialCategory: 'license',
+    },
+    {
+      '@type': 'EducationalOccupationalCredential',
+      name: 'Post-Basic Nurse Anaesthesia Residency',
+      credentialCategory: 'degree',
     },
     {
       '@type': 'EducationalOccupationalCredential',
@@ -52,6 +57,9 @@ const personSchema = {
   ],
   knowsAbout: [
     'Registered Nursing',
+    'Nurse Anaesthesia',
+    'Perioperative Anaesthesia',
+    'Airway Management',
     'Site Medicine',
     'Emergency Response',
     'Perioperative Care',

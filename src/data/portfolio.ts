@@ -202,43 +202,44 @@ export const ACCENT_THEMES: Record<AccentColor, AccentTheme> = {
 
 /**
  * Active Clinical Profile (Live Site)
- * Ritji Ishaku, RN — Site Medic & Aspiring Nurse Anaesthetist
+ * Ritji Ishaku, RN, RNA — Registered Nurse Anaesthetist
+ * Built ahead of time for future clinical practice.
  */
-export const currentProfile: ClinicalProfile = {
-  brandSubtitle: 'RN · Site Medic & Aspiring Nurse Anaesthetist',
-  roleLabel: 'Ritji Ishaku, RN — Site Medic & Aspiring Nurse Anaesthetist',
+export const activeProfile: ClinicalProfile = {
+  brandSubtitle: 'RN, RNA · Nurse Anaesthetist & Site Medic',
+  roleLabel: 'Ritji Ishaku, RN, RNA — Registered Nurse Anaesthetist',
   availabilityBadge: 'Available for Clinical & Site Medic Roles',
-  metaTitle: 'Ritji Ishaku, RN — Site Medic & Aspiring Nurse Anaesthetist',
+  metaTitle: 'Ritji Ishaku, RN, RNA — Registered Nurse Anaesthetist',
   metaDescription:
-    'Registered Nurse with 7+ years of frontline clinical experience across emergency response and industrial site medicine—open to hospital, clinical, and remote site medic roles across any industry, while building intelligent systems for healthcare and business.',
-  eyebrow: 'Registered Nurse (RN) · Clinical & Emergency Practice',
+    'Registered Nurse Anaesthetist with 7+ years of frontline clinical experience across perioperative care, emergency response, and industrial site medicine—open to hospital, surgical, academic, and remote site medic roles across any industry, while building intelligent systems for healthcare and business.',
+  eyebrow: 'Registered Nurse Anaesthetist (RN, RNA) · Clinical & Emergency Practice',
   headline: 'Clinical precision in care.',
   headlineAccent: 'Structured systems beyond the bedside.',
   subheadline:
-    'Registered Nurse with 7+ years of frontline clinical experience across emergency response and industrial site medicine—open to hospital, clinical, and remote site medic roles across any industry, while building intelligent systems for healthcare and business.',
+    'Registered Nurse Anaesthetist with 7+ years of frontline clinical experience across perioperative care, emergency response, and industrial site medicine—open to hospital, surgical, academic, and remote site medic roles across any industry, while building intelligent systems for healthcare and business.',
   verificationBullets: [
-    'Registered Nurse (RN) · Active Practising Licence (Renewed Oct 2026)',
+    'Registered Nurse Anaesthetist (RN, RNA) · Active Practising Licence',
     '7+ Years Frontline Clinical & Emergency Response Experience',
-    'Open to Hospital, Clinical, Academia & Site Medic Roles (Any Industry)',
+    'Open to Hospital, Surgical, Academia & Site Medic Roles (Any Industry)',
   ],
   cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
   cvLabel: 'Download Clinical CV',
   snapshot: [
     {
       value: '7+ Years',
-      label: 'Frontline Nursing & Clinical Experience (Acute, Emergency & Site Medicine)',
+      label: 'Frontline Nursing & Clinical Experience (Perioperative, Emergency & Site Medicine)',
     },
     {
-      value: 'Oct 2026',
-      label: 'Active Nursing Practising Licence Renewed',
+      value: 'RN, RNA',
+      label: 'Registered Nurse Anaesthetist | Active Practising Licence',
     },
     {
-      value: 'April 2028',
-      label: 'Post-Basic Nurse Anaesthesia Residency Track',
+      value: 'Core Scope',
+      label: 'Perioperative Anaesthesia, Airway Management, Pain Control & Resuscitation',
     },
     {
       value: 'Versatile Roles',
-      label: 'Hospitals, Clinics, Academia & Site Medic Roles (Any Industry)',
+      label: 'Hospitals, Surgical Centres, Academia & Site Medic Roles (Any Industry)',
     },
   ],
   milestone: {
@@ -253,10 +254,24 @@ export const currentProfile: ClinicalProfile = {
       'Bayelsa State Ministry of Health',
     ],
   },
-  timelineHeading: 'From Frontline Clinical Practice to Nurse Anaesthesia & Health AI.',
+  timelineHeading: 'Registered Nurse Anaesthetist & Clinical Systems Builder.',
   timelineSubtext:
-    'Seven years of acute, hospital, and industrial site medicine experience leading into specialty nurse anaesthesia residency and critical care informatics.',
+    'Seven years of perioperative, hospital, emergency, and industrial site medicine experience leading into health informatics and AI for critical care.',
   timeline: [
+    {
+      phase: 'Current',
+      title: 'Registered Nurse Anaesthetist (RN, RNA)',
+      description:
+        'Perioperative anaesthesia care, emergency airway management, pain control, and acute resuscitation across hospital, surgical, and remote clinical settings.',
+      status: 'current',
+    },
+    {
+      phase: 'Qualification · Completed',
+      title: 'Post-Basic Nurse Anaesthesia Residency',
+      description:
+        '18-month specialty clinical training in perioperative anaesthesia, airway management, and resuscitation—completing the pathway to RN, RNA practice.',
+      status: 'current',
+    },
     {
       phase: 'Experience',
       title: 'Site Medic — Industrial, Construction & Oil & Gas Operations',
@@ -264,16 +279,10 @@ export const currentProfile: ClinicalProfile = {
         '7+ years delivering frontline clinical care, trauma stabilization, occupational health, and emergency preparedness across diverse, high-risk environments.',
       highlights: [
         'Sterling Oil Exploration & Energy Production Co. Ltd. (June 2025 – Present): 24/7 emergency response, air/sea medevac coordination, BLS/ALS protocols, and OSHA/IMCA/SOLAS-compliant EMR',
-        'Onshore Construction Company Pvt. Ltd. (OCCPL Clinic, Lekki FTZ, Dec 2021 – May 2025): Continuous clinical support, trauma stabilization, and occupational health',
-        'Famous Hospital, Ibeju-Lekki (Apr 2021 – Dec 2021) & Magani Clinic, Bauchi (Sept 2019 – Oct 2020): Acute and chronic hospital ward care | RN — School of Nursing, Mkar (2019)',
+        'Onshore Construction Company Pvt. Ltd. (OCCPL Clinic, Lekki FTZ, Dec 2021 — May 2025): Continuous clinical support, trauma stabilization, and occupational health',
+        'Famous Hospital, Ibeju-Lekki (Apr 2021 — Dec 2021) & Magani Clinic, Bauchi (Sept 2019 — Oct 2020): Acute and chronic hospital ward care | RN — School of Nursing, Mkar (2019)',
       ],
       status: 'current',
-    },
-    {
-      phase: '2028–2029',
-      title: 'Post-Basic Nurse Anaesthesia Residency',
-      description: '18-month specialty clinical training in Northern Nigeria.',
-      status: 'upcoming',
     },
     {
       phase: 'Postgraduate',
@@ -286,84 +295,6 @@ export const currentProfile: ClinicalProfile = {
   beyondClinicalIntro:
     'Alongside clinical practice, I design digital products, build scalable web software, and engineer AI automation and data pipelines for businesses and healthcare teams.',
 };
-
-/**
- * Future Clinical Profile (Ready to Toggle When Qualified)
- * Ritji Ishaku, RN, RNA — Registered Nurse Anaesthetist
- * Activate by changing `activeProfile` below to `rnaProfile`.
- */
-export const rnaProfile: ClinicalProfile = {
-  brandSubtitle: 'RN, RNA · Registered Nurse Anaesthetist',
-  roleLabel: 'Ritji Ishaku, RN, RNA — Registered Nurse Anaesthetist',
-  availabilityBadge: 'Available for Nurse Anaesthesia & Clinical Roles',
-  metaTitle: 'Ritji Ishaku, RN, RNA — Registered Nurse Anaesthetist',
-  metaDescription:
-    'Registered Nurse Anaesthetist (RN, RNA) with 7+ years of frontline clinical experience across perioperative anaesthesia, emergency response, hospital care, and remote site medicine—open to hospital, surgical, clinical, and academic roles across any industry.',
-  eyebrow: 'Registered Nurse Anaesthetist (RN, RNA) · Perioperative & Critical Care',
-  headline: 'Clinical precision in the operating theatre.',
-  headlineAccent: 'Structured systems beyond the bedside.',
-  subheadline:
-    'Registered Nurse Anaesthetist with 7+ years of frontline clinical experience across perioperative care, airway management, emergency response, and remote industrial site medicine—combining clinical safety with systems engineering.',
-  verificationBullets: [
-    'Qualified Registered Nurse Anaesthetist (RN, RNA)',
-    'Active Practising Licence (Renewed)',
-    'Open to Hospital, Surgical, Academia & Remote Clinical Roles (Any Industry)',
-  ],
-  cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
-  cvLabel: 'Download Clinical CV',
-  snapshot: [
-    {
-      value: '7+ Years',
-      label: 'Frontline Nursing & Clinical Experience (Hospital, Perioperative & Site Medicine)',
-    },
-    {
-      value: 'Qualified RNA',
-      label: 'Registered Nurse Anaesthetist | Active Practising Licence',
-    },
-    {
-      value: 'Core Scope',
-      label: 'Perioperative Anaesthesia, Airway Management, Pain Control & Resuscitation',
-    },
-    {
-      value: 'Versatile Roles',
-      label: 'Hospitals, Surgical Centres, Academia & Site Medic Roles (Any Industry)',
-    },
-  ],
-  milestone: currentProfile.milestone,
-  timelineHeading: 'Registered Nurse Anaesthetist & Clinical Systems Builder.',
-  timelineSubtext:
-    'Grounded in perioperative anaesthesia, acute care, and multi-sector clinical experience, advancing into health informatics and AI for critical care.',
-  timeline: [
-    {
-      phase: 'Current',
-      title: 'Registered Nurse Anaesthetist (RN, RNA)',
-      description:
-        'Perioperative anaesthesia care, emergency airway management, pain control, and acute resuscitation across clinical settings.',
-      status: 'current',
-    },
-    {
-      phase: 'Experience',
-      title: 'Site Medic — Industrial, Construction & Oil & Gas Operations',
-      description:
-        '7+ years delivering frontline clinical care, trauma stabilization, occupational health, and emergency preparedness across diverse environments.',
-      status: 'upcoming',
-    },
-    {
-      phase: 'Postgraduate',
-      title: 'BNSc / MSc Health Informatics & PhD',
-      description:
-        'Focusing on AI applications in perioperative and critical care.',
-      status: 'future',
-    },
-  ],
-  beyondClinicalIntro: currentProfile.beyondClinicalIntro,
-};
-
-/**
- * Single source of truth for the live clinical profile.
- * To switch to the RNA profile once qualified, change this to `rnaProfile`.
- */
-export const activeProfile: ClinicalProfile = currentProfile;
 
 export const TECHNICAL_TRACKS: TechnicalTrack[] = [
   {
