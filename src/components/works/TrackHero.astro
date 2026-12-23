@@ -1,62 +1,25 @@
 ---
-import { ACCENT_THEMES, type TechnicalTrack } from '../../data/portfolio';
+import type { TechnicalTrack } from '../../data/portfolio';
 import DownloadCVButton from '../shared/DownloadCVButton.astro';
-import TrackIcon from '../shared/TrackIcon.astro';
 
 interface Props {
   track: TechnicalTrack;
 }
 
 const { track } = Astro.props;
-const theme = ACCENT_THEMES[track.accentColor];
 ---
 
-<section class="relative bg-navy text-white pt-[124px] md:pt-[144px] pb-14 md:pb-20 px-5 md:px-8 overflow-hidden">
-  <!-- Subtle Grid Background -->
-  <div
-    class="absolute inset-0 opacity-90 pointer-events-none"
-    style="background-image: url('/bg/bg-grid-overlay.svg'); background-size: 32px 32px;"
-  ></div>
-
-  <div class="relative max-w-container mx-auto reveal">
-    <!-- Back Link -->
-    <a
-      href="/"
-      class="inline-flex items-center gap-2 text-[13px] font-medium text-white/75 hover:text-white transition-colors font-body mb-7"
-    >
-      <span aria-hidden="true">←</span>
-      <span>Back to Clinical Profile</span>
-    </a>
-
-    <!-- Track Badge -->
-    <div class="flex flex-wrap items-center gap-3 mb-5">
-      <span
-        class:list={[
-          'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[11px] font-medium uppercase tracking-[0.1em] font-body',
-          theme.badgeDark,
-        ]}
-      >
-        <TrackIcon name={track.slug} class="w-3.5 h-3.5" />
-        <span>{track.title} · {track.tagline}</span>
-      </span>
-      <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/15 bg-white/5 text-[11px] font-medium text-white/80 font-body">
-        <span class:list={['w-1.5 h-1.5 rounded-full', theme.dot]} aria-hidden="true"></span>
-        <span>{track.availabilityBadge}</span>
-      </span>
-    </div>
-
-    <!-- Hero Headline -->
-    <h1 class="text-[32px] sm:text-[40px] md:text-[48px] font-bold font-display leading-[1.15] text-white max-w-[820px] mb-5">
-      {track.heroHeadline}
+<section class="bg-navy text-white pt-[128px] md:pt-[144px] pb-12 md:pb-14 px-5 md:px-8">
+  <div class="max-w-container mx-auto">
+    <h1 class="text-[32px] sm:text-[40px] md:text-[46px] font-bold font-display leading-[1.12] text-white max-w-[820px] mb-4">
+      {track.title}
     </h1>
 
-    <!-- Positioning Summary -->
-    <p class="text-[16px] md:text-[18px] text-white/75 font-body leading-[1.7] max-w-[660px] mb-8">
+    <p class="text-[15px] md:text-[16px] text-white/75 font-body leading-[1.6] max-w-[680px] line-clamp-2 mb-6">
       {track.positioningSummary}
     </p>
 
-    <!-- Two Action Buttons -->
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
       <DownloadCVButton
         href={track.cvPath}
         label={track.cvLabel}

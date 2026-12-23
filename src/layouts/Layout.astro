@@ -124,11 +124,11 @@ const personSchema = {
   </head>
   <body class="bg-off-white text-navy font-body antialiased selection:bg-teal-500/20 selection:text-navy">
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <Navbar solid={solidNav} currentPath={canonicalPath} site={site} profile={profile} />
+    <Navbar solid={solidNav} currentPath={canonicalPath} site={site} />
     <main id="main-content">
       <slot />
     </main>
-    <Footer site={site} profile={profile} tracks={Astro.locals.content?.tracks} />
+    <Footer site={site} tracks={Astro.locals.content?.tracks} />
 
     <script>
       const observer = new IntersectionObserver(

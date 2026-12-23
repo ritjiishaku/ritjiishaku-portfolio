@@ -8,24 +8,24 @@ interface Props {
 const { profile = activeProfile } = Astro.props;
 ---
 
-<section id="roadmap" aria-label="Clinical and Academic Trajectory" class="bg-off-white py-12 md:py-16 px-5 md:px-8">
+<section id="roadmap" aria-label="Clinical and Academic Trajectory" class="bg-off-white py-10 md:py-12 px-5 md:px-8">
   <div class="max-w-container mx-auto">
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
       <div class="lg:col-span-5 reveal">
         <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-teal-600 font-body mb-2">
           Clinical &amp; Academic Trajectory
         </p>
-        <h2 class="text-[26px] md:text-[34px] font-bold font-display text-navy leading-[1.2] mb-4">
+        <h2 class="text-[24px] md:text-[30px] font-bold font-display text-navy leading-[1.2] mb-3">
           {profile.timelineHeading}
         </h2>
-        <p class="text-[15px] text-muted font-body leading-[1.7] max-w-[46ch]">
+        <p class="text-[14px] text-muted font-body leading-[1.6] max-w-[46ch]">
           {profile.timelineSubtext}
         </p>
       </div>
 
       <div class="lg:col-span-7 reveal reveal-delay-1">
-        <div class="bg-white border border-slate-200 rounded-[14px] p-6 md:p-8 shadow-xs">
-          <ol class="relative border-l-2 border-slate-200 ml-3 space-y-7">
+        <div class="bg-white border border-slate-200 rounded-[12px] p-5 md:p-6 shadow-xs">
+          <ol class="relative border-l-2 border-slate-200 ml-3 space-y-5">
             {profile.timeline.map((step) => (
               <li class="pl-7 relative">
                 <span
@@ -55,18 +55,18 @@ const { profile = activeProfile } = Astro.props;
                   </span>
                 </div>
 
-                <h3 class="text-[17px] md:text-[18px] font-bold font-display text-navy leading-snug mb-1">
+                <h3 class="text-[16px] md:text-[17px] font-bold font-display text-navy leading-snug mb-1">
                   {step.title}
                 </h3>
-                <p class="text-[14px] text-slate-600 font-body leading-relaxed">
+                <p class="text-[13px] text-slate-600 font-body leading-[1.5] line-clamp-2">
                   {step.description}
                 </p>
                 {step.highlights && step.highlights.length > 0 && (
-                  <ul class="mt-2.5 space-y-1.5 text-[13px] text-slate-600 font-body">
+                  <ul class="mt-2 space-y-1 text-[12px] text-slate-600 font-body">
                     {step.highlights.map((item) => (
                       <li class="flex items-start gap-2">
                         <span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-[7px] shrink-0" aria-hidden="true"></span>
-                        <span>{item}</span>
+                        <span class="line-clamp-2">{item}</span>
                       </li>
                     ))}
                   </ul>

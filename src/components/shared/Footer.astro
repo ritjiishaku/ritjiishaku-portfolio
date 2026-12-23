@@ -1,10 +1,9 @@
 ---
-import { activeProfile, SITE_CONFIG, TECHNICAL_TRACKS, type ClinicalProfile, type TechnicalTrack } from '../../data/portfolio';
+import { SITE_CONFIG, TECHNICAL_TRACKS, type TechnicalTrack } from '../../data/portfolio';
 import type { SiteSettings } from '../../lib/content';
 
 interface Props {
   site?: SiteSettings;
-  profile?: ClinicalProfile;
   tracks?: TechnicalTrack[];
 }
 
@@ -18,7 +17,6 @@ const {
     siteUrl: SITE_CONFIG.siteUrl,
     ogImageUrl: `${SITE_CONFIG.siteUrl}/og/og-social-preview.png`,
   },
-  profile = activeProfile,
   tracks = TECHNICAL_TRACKS,
 } = Astro.props;
 ---
@@ -30,12 +28,6 @@ const {
         <a href="/" class="text-[18px] font-bold font-display text-white">
           {site.name}
         </a>
-        <p class="text-[11px] uppercase tracking-[0.12em] text-white/60 font-body mt-1">
-          {profile.brandSubtitle}
-        </p>
-        <p class="text-[13px] text-white/60 font-body mt-3 max-w-[320px] leading-relaxed">
-          Registered Nurse Anaesthetist building reliable clinical systems, web products, AI workflows, and data pipelines for healthcare and business.
-        </p>
       </div>
 
       <div>

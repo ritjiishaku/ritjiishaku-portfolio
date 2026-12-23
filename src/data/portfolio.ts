@@ -227,19 +227,19 @@ export const activeProfile: ClinicalProfile = {
   snapshot: [
     {
       value: '7+ Years',
-      label: 'Frontline Nursing & Clinical Experience (Perioperative & Emergency Care)',
+      label: 'Perioperative & emergency care',
     },
     {
       value: 'RN, RNA',
-      label: 'Registered Nurse Anaesthetist | Active Practising Licence',
+      label: 'Registered Nurse Anaesthetist',
     },
     {
       value: 'Core Scope',
-      label: 'Perioperative Anaesthesia, Airway Management, Pain Control & Resuscitation',
+      label: 'Anaesthesia, airway & resuscitation',
     },
     {
       value: 'Versatile Roles',
-      label: 'Hospitals, Surgical Centres & Academia',
+      label: 'Hospitals, surgery & academia',
     },
   ],
   milestone: {
@@ -254,33 +254,33 @@ export const activeProfile: ClinicalProfile = {
       'Bayelsa State Ministry of Health',
     ],
   },
-  timelineHeading: 'Registered Nurse Anaesthetist & Clinical Systems Builder.',
+  timelineHeading: 'Clinical Practice & Systems.',
   timelineSubtext:
-    'Seven years of perioperative, hospital, emergency, and industrial site medicine experience leading into health informatics and AI for critical care.',
+    'Clinical anaesthesia, emergency response, and healthcare systems.',
   timeline: [
     {
       phase: 'Current',
       title: 'Registered Nurse Anaesthetist (RN, RNA)',
       description:
-        'Perioperative anaesthesia care, emergency airway management, pain control, and acute resuscitation across hospital, surgical, and remote clinical settings.',
+        'Perioperative anaesthesia, airway management, pain control, and emergency resuscitation.',
       status: 'current',
     },
     {
       phase: 'Qualification · Completed',
       title: 'Post-Basic Nurse Anaesthesia Residency',
       description:
-        '18-month specialty clinical training in perioperative anaesthesia, airway management, and resuscitation—completing the pathway to RN, RNA practice.',
+        '18-month specialty residency in anaesthesia, airway management, and resuscitation.',
       status: 'current',
     },
     {
       phase: 'Experience',
       title: 'Site Medic — Industrial, Construction & Oil & Gas Operations',
       description:
-        '7+ years delivering frontline clinical care, trauma stabilization, occupational health, and emergency preparedness across diverse, high-risk environments.',
+        '7+ years providing urgent and occupational care across industrial, construction, and oil & gas settings.',
       highlights: [
-        'Sterling Oil Exploration & Energy Production Co. Ltd. (June 2025 – Present): 24/7 emergency response, air/sea medevac coordination, BLS/ALS protocols, and OSHA/IMCA/SOLAS-compliant EMR',
-        'Onshore Construction Company Pvt. Ltd. (OCCPL Clinic, Lekki FTZ, Dec 2021 — May 2025): Continuous clinical support, trauma stabilization, and occupational health',
-        'Famous Hospital, Ibeju-Lekki (Apr 2021 — Dec 2021) & Magani Clinic, Bauchi (Sept 2019 — Oct 2020): Acute and chronic hospital ward care | RN — School of Nursing, Mkar (2019)',
+        'Sterling Oil (2025–present): Emergency response and medevac coordination.',
+        'OCCPL Clinic (2021–2025): Trauma care and occupational health.',
+        'Famous Hospital & Magani Clinic (2019–2021): Acute and ward nursing.',
       ],
       status: 'current',
     },
@@ -288,7 +288,7 @@ export const activeProfile: ClinicalProfile = {
       phase: 'Postgraduate',
       title: 'BNSc / MSc Health Informatics & PhD',
       description:
-        'Focusing on AI applications in perioperative and critical care.',
+        'Applying health informatics and AI to perioperative and critical care.',
       status: 'future',
     },
   ],

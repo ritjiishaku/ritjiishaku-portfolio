@@ -1,13 +1,11 @@
 ---
-import { activeProfile, SITE_CONFIG } from '../../data/portfolio';
+import { SITE_CONFIG } from '../../data/portfolio';
 import type { SiteSettings } from '../../lib/content';
-import type { ClinicalProfile } from '../../data/portfolio';
 
 interface Props {
   solid?: boolean;
   currentPath?: string;
   site?: SiteSettings;
-  profile?: ClinicalProfile;
 }
 
 const {
@@ -22,12 +20,10 @@ const {
     siteUrl: SITE_CONFIG.siteUrl,
     ogImageUrl: `${SITE_CONFIG.siteUrl}/og/og-social-preview.png`,
   },
-  profile = activeProfile,
 } = Astro.props;
 
 const navLinks = [
   { name: 'Clinical Profile', href: '/' },
-  { name: 'Roadmap', href: '/#roadmap' },
   { name: 'Technical Works', href: '/#technical-works' },
   { name: 'Contact', href: '/#contact' },
 ];
@@ -46,14 +42,9 @@ const navLinks = [
     aria-label="Main navigation"
   >
     <div class="max-w-container mx-auto flex items-center justify-between gap-4">
-      <div class="flex flex-col">
-        <a href="/" class="text-[18px] md:text-[20px] font-bold text-white font-display leading-tight tracking-tight">
-          {site.name}
-        </a>
-        <span class="text-[9px] uppercase tracking-[0.14em] text-white/65 font-body mt-0.5">
-          {profile.brandSubtitle}
-        </span>
-      </div>
+      <a href="/" class="text-[18px] md:text-[20px] font-bold text-white font-display leading-tight tracking-tight">
+        {site.name}
+      </a>
 
       <!-- Desktop Nav -->
       <div class="hidden md:flex items-center gap-7">
