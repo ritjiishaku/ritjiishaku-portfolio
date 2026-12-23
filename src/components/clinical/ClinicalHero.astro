@@ -10,36 +10,49 @@ const { profile = activeProfile } = Astro.props;
 ---
 
 <section class="bg-navy text-white pt-[144px] md:pt-[176px] pb-24 md:pb-32 px-5 md:px-8">
-  <div class="max-w-container mx-auto">
-    <p class="text-[13px] md:text-[14px] text-teal-200 font-body font-medium tracking-[0.02em] mb-6">
-      Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist
-    </p>
+  <div class:list={['max-w-container mx-auto grid grid-cols-1 items-center gap-10', profile.headshotUrl && 'md:grid-cols-[minmax(0,1fr)_320px]']}>
+    <div>
+      <p class="text-[13px] md:text-[14px] text-teal-200 font-body font-medium tracking-[0.02em] mb-6">
+        Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist
+      </p>
 
-    <!-- Headline -->
-    <h1 class="text-[34px] sm:text-[44px] md:text-[54px] font-bold font-display leading-[1.12] text-white max-w-[850px] mb-6">
-      {profile.headline}
-      <span class="text-teal-300 block sm:inline"> {profile.headlineAccent}</span>
-    </h1>
+      <h1 class="text-[34px] sm:text-[44px] md:text-[54px] font-bold font-display leading-[1.12] text-white max-w-[850px] mb-6">
+        {profile.headline}
+        <span class="text-teal-300 block sm:inline"> {profile.headlineAccent}</span>
+      </h1>
 
-    <!-- Subheadline -->
-    <p class="text-[16px] md:text-[18px] text-white/75 font-body leading-[1.7] max-w-[620px] mb-10">
-      {profile.subheadline}
-    </p>
+      <p class="text-[16px] md:text-[18px] text-white/75 font-body leading-[1.7] max-w-[620px] mb-10">
+        {profile.subheadline}
+      </p>
 
-    <!-- Actions -->
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-      <DownloadCVButton
-        href={profile.cvPath}
-        label={profile.cvLabel}
-        accent="teal"
-      />
-      <a
-        href="#technical-works"
-        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[48px] rounded-[8px] text-white/80 hover:text-white text-[14px] font-medium font-body transition-colors"
-      >
-        <span>Explore Technical Works</span>
-        <span aria-hidden="true">↓</span>
-      </a>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <DownloadCVButton
+          href={profile.cvPath}
+          label={profile.cvLabel}
+          accent="teal"
+        />
+        <a
+          href="#technical-works"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[48px] rounded-[8px] text-white/80 hover:text-white text-[14px] font-medium font-body transition-colors"
+        >
+          <span>Explore Technical Works</span>
+          <span aria-hidden="true">↓</span>
+        </a>
+      </div>
     </div>
+
+    {profile.headshotUrl && (
+      <div class="w-full max-w-[280px] md:max-w-[320px] mx-auto md:ml-auto">
+        <div class="aspect-[4/5] overflow-hidden rounded-[22px] border border-white/20 bg-white/5 p-1 shadow-xl">
+          <img
+            src={profile.headshotUrl}
+            alt="Professional portrait of Ritji Ishaku"
+            class="h-full w-full rounded-[18px] object-cover object-top"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+      </div>
+    )}
   </div>
 </section>

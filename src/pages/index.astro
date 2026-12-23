@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import ClinicalHero from '../components/clinical/ClinicalHero.astro';
 import ClinicalSnapshot from '../components/clinical/ClinicalSnapshot.astro';
+import ClinicalTestimonial from '../components/clinical/ClinicalTestimonial.astro';
 import ClinicalMilestone from '../components/clinical/ClinicalMilestone.astro';
 import CareerRoadmap from '../components/clinical/CareerRoadmap.astro';
 import BeyondClinical from '../components/clinical/BeyondClinical.astro';
@@ -23,5 +24,6 @@ const { profile, tracks, site } = Astro.locals.content ?? await getContentBundle
   <ClinicalMilestone profile={profile} />
   <CareerRoadmap profile={profile} />
   <BeyondClinical profile={profile} tracks={tracks} />
+  <ClinicalTestimonial profile={profile} />
   <ContactSection site={site} />
 </Layout>

@@ -55,6 +55,8 @@ export interface ClinicalProfile {
   verificationBullets: string[];
   cvPath: string;
   cvLabel: string;
+  headshotUrl: string;
+  testimonial?: ProjectTestimonial;
   snapshot: ClinicalSnapshotItem[];
   milestone: ClinicalMilestoneData;
   timelineHeading: string;
@@ -65,7 +67,7 @@ export interface ClinicalProfile {
 
 export interface ProjectTestimonial {
   quote: string;
-  author: string;
+  author?: string;
   role?: string;
 }
 
@@ -87,6 +89,7 @@ export interface Project {
   figmaUrl?: string;
   testimonial?: ProjectTestimonial;
   status?: 'coming-soon';
+  published?: boolean;
 }
 
 export interface TechnicalTrack {
@@ -224,6 +227,7 @@ export const activeProfile: ClinicalProfile = {
   ],
   cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
   cvLabel: 'Download Clinical CV',
+  headshotUrl: '',
   snapshot: [
     {
       value: '7+ Years',
@@ -417,9 +421,9 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
     projects: [
       {
         slug: 'multi-track-portfolio-architecture',
-        title: 'Clinical & Multi-Track Portfolio Architecture',
+        title: 'Clinical & Multi-Track Portfolio + Custom CMS',
         summary:
-          'Server-rendered, data-driven Astro + TypeScript portfolio backed by Supabase, with dynamic routes, lean client-side JavaScript, and strict accessibility.',
+          'Server-rendered Astro + TypeScript portfolio backed by Supabase (Auth, Postgres, Storage) with a custom /admin CMS for live copy, media, and PDF CV management.',
         problem:
           'Maintaining separate sites or hardcoded pages for clinical nursing and four technical tracks creates duplicated layouts and brittle updates.',
         solution:
@@ -428,7 +432,7 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
           'Server-rendered pages with clean URLs, fast loads, and effortless addition of new projects and CV assets via the /admin CMS.',
         role: 'Full-Stack Web Engineer',
         timeline: '2 Weeks',
-        tags: ['Astro', 'TypeScript', 'Tailwind CSS', 'Supabase CMS'],
+        tags: ['Astro', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Vercel SSR'],
         coverImage: '/images/projects/swe-portfolio-architecture.svg',
         liveUrl: SITE_CONFIG.siteUrl,
         githubUrl: SITE_CONFIG.github,
@@ -481,9 +485,9 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
     homeDescription:
       'Engineering LLM assistants, WhatsApp clinic bots, RAG systems, and n8n workflow automations.',
     services: [
-      'Deploy 24/7 AI WhatsApp and Telegram bots for patient triage, FAQ handling, and appointment booking.',
-      'Build grounded RAG knowledge assistants over clinic SOPs, manuals, and internal documentation.',
-      'Automate intake, follow-up reminders, and CRM/Airtable syncing using n8n, LangGraph, and CrewAI.',
+      'Deploy WhatsApp and Telegram assistants for patient or customer FAQs, sales leads, booking, and service inquiries.',
+      'Build grounded RAG assistants over clinical protocols, service catalogs, manuals, and internal documentation.',
+      'Automate intake, follow-ups, lead capture, and CRM syncing using n8n, LangGraph, and CrewAI.',
     ],
     cvPath: '/cv/ritji-ishaku-ai-automation.pdf',
     cvLabel: 'Download AI Automation CV',
@@ -566,9 +570,9 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
     homeDescription:
       'Structuring ingestion pipelines, relational schemas, and operational reporting for decision-making.',
     services: [
-      'Design automated ETL/ELT pipelines syncing APIs, forms, Airtable, and spreadsheets into clean tables.',
+      'Build ETL/ELT pipelines for healthcare and service businesses, syncing APIs, forms, Airtable, and spreadsheets.',
       'Build document chunking, metadata extraction, and vector indexing workflows for AI/RAG readiness.',
-      'Model relational schemas and KPI views for clinic utilization, no-show tracking, and safety audits.',
+      'Create operational reports for bookings, sales, utilization, no-shows, and service quality.',
     ],
     cvPath: '/cv/ritji-ishaku-data-engineering.pdf',
     cvLabel: 'Download Data Engineering CV',

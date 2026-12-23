@@ -40,7 +40,7 @@ npm run dev
 If env vars are missing, public pages fall back to the local defaults in `src/data/portfolio.ts` (so local builds still work).
 
 ## 5) What you can manage in `/admin`
-- **Clinical Profile**: headline, subheadline, availability, snapshot cards, featured milestone, timeline, and clinical CV PDF upload.
+- **Clinical Profile**: headline, subheadline, availability, snapshot cards, featured milestone, timeline, clinical CV PDF, optional headshot upload, and optional homepage testimonial.
 - **Technical Tracks**: tagline, availability badge, services (3 bullets), skills, Calendly URL, and per-track PDF CV upload. Seeded `/cv/ritji-ishaku-*.pdf` paths are placeholders; upload each track's PDF here to replace the clinical CV fallback.
 - **Projects**: create/edit/delete case studies per track, publish/draft toggle, cover + gallery image uploads, video/live/github/figma links, problem/solution/result, testimonial.
 - **Settings**: name, email, WhatsApp, LinkedIn, site URL, OG image.
@@ -52,6 +52,7 @@ If env vars are missing, public pages fall back to the local defaults in `src/da
 - After changing env vars or schema, redeploy.
 
 ## Notes
-- Uploaded files go to Supabase Storage buckets (`project-images`, `cv-files`). Max 5MB per file (images: png/jpg/webp, CVs: pdf).
+- Uploaded files go to Supabase Storage buckets (`project-images`, `cv-files`). Max 5MB per file (images: png/jpg/webp, CVs: pdf). The clinical headshot is stored in `project-images`.
+- The schema adds optional `clinical_profile.headshot_url` and `clinical_profile.testimonial` fields; rerun `supabase/schema.sql` to add them to an existing project.
 - Public pages read live data from Supabase when env vars are present; otherwise they use local fallback content.
 - `/admin` and mutating API routes are protected by server-side session checks (HTTP-only cookies).

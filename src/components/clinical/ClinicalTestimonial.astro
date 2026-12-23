@@ -1,0 +1,28 @@
+---
+import type { ClinicalProfile } from '../../data/portfolio';
+
+interface Props {
+  profile: ClinicalProfile;
+}
+
+const { profile } = Astro.props;
+const testimonial = profile.testimonial;
+---
+
+{testimonial?.quote && (
+  <section aria-label="Testimonial" class="bg-off-white py-10 md:py-12 px-5 md:px-8">
+    <div class="max-w-3xl mx-auto">
+      <blockquote class="border-l-2 border-teal-500 bg-white rounded-r-[12px] px-6 py-5 md:px-8 md:py-6 shadow-xs">
+        <p class="text-[16px] md:text-[18px] text-slate-700 font-body leading-[1.7] italic">
+          “{testimonial.quote}”
+        </p>
+        {(testimonial.author || testimonial.role) && (
+          <footer class="mt-4 text-[13px] text-muted font-body">
+            {testimonial.author && <span class="font-medium text-navy">{testimonial.author}</span>}
+            {testimonial.role && <span>{testimonial.author ? ' · ' : ''}{testimonial.role}</span>}
+          </footer>
+        )}
+      </blockquote>
+    </div>
+  </section>
+)}

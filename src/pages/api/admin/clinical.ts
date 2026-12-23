@@ -9,6 +9,9 @@ export const POST: APIRoute = async ({ request }) => {
   if (!admin) return jsonResponse({ error: 'Supabase admin not configured' }, 500);
 
   const form = await request.formData();
+  const testimonialQuote = str(form.get('testimonial_quote')).trim();
+  const testimonialAuthor = str(form.get('testimonial_author')).trim();
+  const testimonialRole = str(form.get('testimonial_role')).trim();
   const payload: Record<string, any> = {
     active_title: str(form.get('active_title')),
     headline: str(form.get('headline')),
@@ -18,6 +21,14 @@ export const POST: APIRoute = async ({ request }) => {
     availability_badge: str(form.get('availability_badge')),
     cv_url: str(form.get('cv_url')),
     cv_label: str(form.get('cv_label')),
+    headshot_url: str(form.get('headshot_url')).trim() || null,
+    testimonial: testimonialQuote
+      ? {
+          quote: testimonialQuote,
+          ...(testimonialAuthor ? { author: testimonialAuthor } : {}),
+          ...(testimonialRole ? { role: testimonialRole } : {}),
+        }
+      : null,
     meta_title: str(form.get('meta_title')),
     meta_description: str(form.get('meta_description')),
     timeline_heading: str(form.get('timeline_heading')),

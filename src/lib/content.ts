@@ -61,6 +61,20 @@ function publicProfileData<T>(value: unknown, fallback: T): T {
   return containsSiteMedicReference(parsed) ? fallback : parsed;
 }
 
+function mapTestimonial(value: unknown): Project['testimonial'] {
+  const testimonial = safeJson<Record<string, unknown> | null>(value, null);
+  const quote = typeof testimonial?.quote === 'string' ? testimonial.quote.trim() : '';
+  if (!quote) return undefined;
+
+  const author = typeof testimonial?.author === 'string' ? testimonial.author.trim() : '';
+  const role = typeof testimonial?.role === 'string' ? testimonial.role.trim() : '';
+  return {
+    quote,
+    ...(author ? { author } : {}),
+    ...(role ? { role } : {}),
+  };
+}
+
 function mapSiteSettings(row: any): SiteSettings {
   return {
     name: row.name ?? DEFAULT_SITE_SETTINGS.name,
@@ -87,6 +101,8 @@ function mapClinicalProfile(row: any): ClinicalProfile {
     verificationBullets: publicProfileData(row.verification_bullets, DEFAULT_PROFILE.verificationBullets),
     cvPath: row.cv_url ?? DEFAULT_PROFILE.cvPath,
     cvLabel: row.cv_label ?? DEFAULT_PROFILE.cvLabel,
+    headshotUrl: row.headshot_url ?? DEFAULT_PROFILE.headshotUrl,
+    testimonial: mapTestimonial(row.testimonial),
     snapshot: publicProfileData(row.snapshot_cards, DEFAULT_PROFILE.snapshot),
     milestone: safeJson(row.featured_milestone, DEFAULT_PROFILE.milestone),
     timelineHeading: row.timeline_heading ?? DEFAULT_PROFILE.timelineHeading,
@@ -97,7 +113,6 @@ function mapClinicalProfile(row: any): ClinicalProfile {
 }
 
 function mapProject(row: any): Project {
-  const testimonial = safeJson(row.testimonial, null) as any;
   return {
     slug: row.slug,
     title: row.title,
@@ -114,8 +129,9 @@ function mapProject(row: any): Project {
     liveUrl: row.live_url ?? undefined,
     githubUrl: row.github_url ?? undefined,
     figmaUrl: row.figma_url ?? undefined,
-    testimonial: testimonial && testimonial.quote ? testimonial : undefined,
+    testimonial: mapTestimonial(row.testimonial),
     status: row.status ?? undefined,
+    published: row.published ?? undefined,
   };
 }
 
@@ -193,7 +209,9 @@ export async function getTrackBySlug(slug: string): Promise<TechnicalTrack | und
 export async function getProjectBySlug(trackSlug: string, projectSlug: string): Promise<{ track: TechnicalTrack; project: Project } | undefined> {
   const track = await getTrackBySlug(trackSlug);
   if (!track) return undefined;
-  const project = track.projects.find((p) => p.slug === projectSlug);
+  const project = track.projects.find(
+    (p) => p.slug === projectSlug && p.published !== false && p.status !== 'coming-soon'
+  );
   if (!project) return undefined;
   return { track, project };
 }

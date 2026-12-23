@@ -7,6 +7,9 @@ interface Props {
 
 const { track } = Astro.props;
 const theme = ACCENT_THEMES[track.accentColor];
+const projects = track.projects.filter(
+  (project) => project.published !== false && project.status !== 'coming-soon'
+);
 ---
 
 <section id="case-studies" aria-label="Featured Case Studies" class="scroll-mt-24 bg-off-white py-10 md:py-14 px-5 md:px-8">
@@ -21,7 +24,7 @@ const theme = ACCENT_THEMES[track.accentColor];
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-      {track.projects.map((project, idx) => (
+      {projects.map((project, idx) => (
         <article
           id={project.slug}
           class:list={[
@@ -41,11 +44,6 @@ const theme = ACCENT_THEMES[track.accentColor];
                 loading="lazy"
                 class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
               />
-              {project.status === 'coming-soon' && (
-                <span class="absolute top-3 right-3 inline-flex items-center px-2.5 py-1 rounded-full bg-navy/90 text-white border border-white/20 text-[10px] font-medium uppercase tracking-[0.06em] font-body backdrop-blur-sm">
-                  In Progress — Coming Soon
-                </span>
-              )}
             </div>
 
             {/* Optional Gallery Strip */}
@@ -122,15 +120,19 @@ const theme = ACCENT_THEMES[track.accentColor];
                 </div>
               </dl>
 
-              {project.testimonial && (
+              {project.testimonial?.quote && (
                 <blockquote class:list={['border-l-2 pl-3.5 py-1 bg-slate-50/80 rounded-r-[8px] text-[12px] text-slate-600 font-body', theme.leftAccent]}>
-                  <p class="italic leading-[1.55]">"{project.testimonial.quote}"</p>
-                  <footer class="mt-1 font-medium text-navy not-italic">
-                    — {project.testimonial.author}
-                    {project.testimonial.role && (
-                      <span class="text-muted font-normal">, {project.testimonial.role}</span>
-                    )}
-                  </footer>
+                  <p class="italic leading-[1.55]">“{project.testimonial.quote}”</p>
+                  {(project.testimonial.author || project.testimonial.role) && (
+                    <footer class="mt-1 font-medium text-navy not-italic">
+                      {project.testimonial.author && `— ${project.testimonial.author}`}
+                      {project.testimonial.role && (
+                        <span class="text-muted font-normal">
+                          {project.testimonial.author ? ', ' : '— '}{project.testimonial.role}
+                        </span>
+                      )}
+                    </footer>
+                  )}
                 </blockquote>
               )}
             </div>
