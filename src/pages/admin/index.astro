@@ -1,0 +1,92 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getSupabaseAdmin } from '../../lib/supabase';
+import { DEFAULT_TRACKS } from '../../lib/content';
+
+export const prerender = false;
+
+const admin = getSupabaseAdmin();
+let totalProjects = 0;
+let publishedProjects = 0;
+let draftProjects = 0;
+let perTrack: Record<string, number> = {};
+let lastUpdated: string | null = null;
+let dbError: string | null = null;
+
+if (admin) {
+  const { data: projects, error } = await admin
+    .from('projects')
+    .select('id, track_slug, published, updated_at, created_at')
+    .order('updated_at', { ascending: false });
+  if (error) {
+    dbError = error.message;
+  } else if (projects) {
+    totalProjects = projects.length;
+    publishedProjects = projects.filter((p: any) => p.published).length;
+    draftProjects = totalProjects - publishedProjects;
+    for (const p of projects as any[]) {
+      perTrack[p.track_slug] = (perTrack[p.track_slug] || 0) + 1;
+    }
+    lastUpdated = projects[0]?.updated_at || projects[0]?.created_at || null;
+  }
+}
+---
+<AdminLayout title="Overview" active="overview">
+  {dbError && (
+    <div class="mb-6 rounded-[10px] border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">
+      Could not load dashboard data: {dbError}. Make sure you ran <code>supabase/schema.sql</code>.
+    </div>
+  )}
+  {!admin && (
+    <div class="mb-6 rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">
+      Supabase env vars are not configured. The public site is using local fallback content.
+    </div>
+  )}
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+    <div class="bg-white border border-slate-200 rounded-[14px] p-5">
+      <div class="text-[11px] uppercase tracking-[0.12em] text-muted font-medium mb-1">Total Projects</div>
+      <div class="text-[30px] font-display font-bold text-navy">{totalProjects}</div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-[14px] p-5">
+      <div class="text-[11px] uppercase tracking-[0.12em] text-muted font-medium mb-1">Published</div>
+      <div class="text-[30px] font-display font-bold text-teal-600">{publishedProjects}</div>
+    </div>
+    <div class="bg-white border border-slate-200 rounded-[14px] p-5">
+      <div class="text-[11px] uppercase tracking-[0.12em] text-muted font-medium mb-1">Drafts</div>
+      <div class="text-[30px] font-display font-bold text-slate-500">{draftProjects}</div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white border border-slate-200 rounded-[14px] p-6">
+      <h2 class="text-[18px] font-display font-bold text-navy mb-4">Projects per track</h2>
+      <div class="space-y-3">
+        {DEFAULT_TRACKS.map((t) => (
+          <div class="flex items-center justify-between gap-4 py-2 border-b border-slate-100 last:border-0">
+            <div>
+              <div class="text-[14px] font-medium text-navy">{t.title}</div>
+              <div class="text-[12px] text-muted">/works/{t.slug}</div>
+            </div>
+            <div class="text-[14px] font-semibold text-navy">{perTrack[t.slug] || 0}</div>
+          </div>
+        ))}
+      </div>
+      {lastUpdated && <p class="text-[12px] text-muted mt-4">Last project update: {new Date(lastUpdated).toLocaleString()}</p>}
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-[14px] p-6">
+      <h2 class="text-[18px] font-display font-bold text-navy mb-4">Quick actions</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <a href="/admin/clinical" class="block px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">Edit Clinical Profile</a>
+        <a href="/admin/tracks" class="block px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">Edit Technical Tracks</a>
+        <a href="/admin/projects/new" class="block px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">+ New Project</a>
+        <a href="/admin/settings" class="block px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">Global Settings</a>
+      </div>
+      <div class="mt-5 pt-4 border-t border-slate-100 text-[13px] text-slate-600 space-y-1">
+        <p><span class="font-medium text-navy">Tip:</span> Upload CV PDFs in Clinical/Tracks, then add projects per track.</p>
+        <p>After running SQL, create your admin user in Supabase Auth (email/password).</p>
+      </div>
+    </div>
+  </div>
+</AdminLayout>

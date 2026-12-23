@@ -1,0 +1,194 @@
+import { getPublicSupabase, hasSupabaseEnv } from './supabase';
+import {
+  SITE_CONFIG as DEFAULT_SITE,
+  activeProfile as DEFAULT_PROFILE,
+  TECHNICAL_TRACKS as DEFAULT_TRACKS,
+  type ClinicalProfile,
+  type Project,
+  type SiteConfig,
+  type TechnicalTrack,
+  type TrackSlug,
+} from '../data/portfolio';
+
+export interface SiteSettings {
+  name: string;
+  email: string;
+  linkedinUrl: string;
+  whatsappUrl: string;
+  whatsappDisplay: string;
+  siteUrl: string;
+  ogImageUrl: string;
+}
+
+export interface ContentBundle {
+  site: SiteSettings;
+  profile: ClinicalProfile;
+  tracks: TechnicalTrack[];
+}
+
+const DEFAULT_SITE_SETTINGS: SiteSettings = {
+  name: DEFAULT_SITE.name,
+  email: DEFAULT_SITE.email,
+  linkedinUrl: DEFAULT_SITE.linkedin,
+  whatsappUrl: DEFAULT_SITE.whatsappUrl,
+  whatsappDisplay: DEFAULT_SITE.whatsappDisplay,
+  siteUrl: DEFAULT_SITE.siteUrl,
+  ogImageUrl: `${DEFAULT_SITE.siteUrl}/og/og-social-preview.png`,
+};
+
+function safeJson<T>(value: unknown, fallback: T): T {
+  if (value === null || value === undefined) return fallback;
+  if (typeof value === 'string') {
+    try {
+      return JSON.parse(value) as T;
+    } catch {
+      return fallback;
+    }
+  }
+  return value as T;
+}
+
+function mapSiteSettings(row: any): SiteSettings {
+  return {
+    name: row.name ?? DEFAULT_SITE_SETTINGS.name,
+    email: row.email ?? DEFAULT_SITE_SETTINGS.email,
+    linkedinUrl: row.linkedin_url ?? DEFAULT_SITE_SETTINGS.linkedinUrl,
+    whatsappUrl: row.whatsapp_url ?? DEFAULT_SITE_SETTINGS.whatsappUrl,
+    whatsappDisplay: row.whatsapp_display ?? DEFAULT_SITE_SETTINGS.whatsappDisplay,
+    siteUrl: row.site_url ?? DEFAULT_SITE_SETTINGS.siteUrl,
+    ogImageUrl: row.og_image_url ?? DEFAULT_SITE_SETTINGS.ogImageUrl,
+  };
+}
+
+function mapClinicalProfile(row: any): ClinicalProfile {
+  return {
+    brandSubtitle: row.active_title ?? row.brand_subtitle ?? DEFAULT_PROFILE.brandSubtitle,
+    roleLabel: row.role_label ?? row.active_title ?? DEFAULT_PROFILE.roleLabel,
+    availabilityBadge: row.availability_badge ?? DEFAULT_PROFILE.availabilityBadge,
+    metaTitle: row.meta_title ?? row.active_title ?? DEFAULT_PROFILE.metaTitle,
+    metaDescription: row.meta_description ?? row.subheadline ?? DEFAULT_PROFILE.metaDescription,
+    eyebrow: row.eyebrow ?? DEFAULT_PROFILE.eyebrow,
+    headline: row.headline ?? DEFAULT_PROFILE.headline,
+    headlineAccent: row.headline_accent ?? DEFAULT_PROFILE.headlineAccent,
+    subheadline: row.subheadline ?? DEFAULT_PROFILE.subheadline,
+    verificationBullets: safeJson(row.verification_bullets, DEFAULT_PROFILE.verificationBullets),
+    cvPath: row.cv_url ?? DEFAULT_PROFILE.cvPath,
+    cvLabel: row.cv_label ?? DEFAULT_PROFILE.cvLabel,
+    snapshot: safeJson(row.snapshot_cards, DEFAULT_PROFILE.snapshot),
+    milestone: safeJson(row.featured_milestone, DEFAULT_PROFILE.milestone),
+    timelineHeading: row.timeline_heading ?? DEFAULT_PROFILE.timelineHeading,
+    timelineSubtext: row.timeline_subtext ?? DEFAULT_PROFILE.timelineSubtext,
+    timeline: safeJson(row.timeline, DEFAULT_PROFILE.timeline),
+    beyondClinicalIntro: row.beyond_clinical_intro ?? DEFAULT_PROFILE.beyondClinicalIntro,
+  };
+}
+
+function mapProject(row: any): Project {
+  const testimonial = safeJson(row.testimonial, null) as any;
+  return {
+    slug: row.slug,
+    title: row.title,
+    summary: row.summary ?? '',
+    problem: row.problem ?? '',
+    solution: row.solution ?? '',
+    result: row.result ?? '',
+    role: row.role ?? undefined,
+    timeline: row.timeline ?? undefined,
+    tags: safeJson(row.tags, []),
+    coverImage: row.cover_image_url ?? '',
+    galleryImages: safeJson(row.gallery_images, []),
+    videoUrl: row.video_url ?? undefined,
+    liveUrl: row.live_url ?? undefined,
+    githubUrl: row.github_url ?? undefined,
+    figmaUrl: row.figma_url ?? undefined,
+    testimonial: testimonial && testimonial.quote ? testimonial : undefined,
+    status: row.status ?? undefined,
+  };
+}
+
+function mapTrack(row: any, projects: Project[]): TechnicalTrack {
+  // find default for missing fields
+  const def = DEFAULT_TRACKS.find((t) => t.slug === row.slug);
+  return {
+    slug: row.slug as TrackSlug,
+    title: row.title ?? def?.title ?? row.slug,
+    shortTitle: row.short_title ?? def?.shortTitle ?? row.title ?? row.slug,
+    tagline: row.tagline ?? def?.tagline ?? '',
+    accentColor: (row.accent_color ?? def?.accentColor ?? 'teal') as TechnicalTrack['accentColor'],
+    availabilityBadge: row.availability_badge ?? def?.availabilityBadge ?? '',
+    heroHeadline: row.hero_headline ?? def?.heroHeadline ?? row.title ?? '',
+    positioningSummary: row.positioning_summary ?? def?.positioningSummary ?? '',
+    homeDescription: row.home_description ?? def?.homeDescription ?? '',
+    services: safeJson(row.services, def?.services ?? []),
+    cvPath: row.cv_url ?? def?.cvPath ?? '',
+    cvLabel: row.cv_label ?? def?.cvLabel ?? 'Download CV',
+    calendlyUrl: row.calendly_url ?? def?.calendlyUrl ?? DEFAULT_SITE.calendlyUrl,
+    skills: safeJson(row.skills, def?.skills ?? []),
+    projects,
+  };
+}
+
+export async function getSiteSettings(): Promise<SiteSettings> {
+  const supabase = getPublicSupabase();
+  if (!supabase) return DEFAULT_SITE_SETTINGS;
+  const { data, error } = await supabase.from('site_settings').select('*').limit(1).maybeSingle();
+  if (error || !data) return DEFAULT_SITE_SETTINGS;
+  return mapSiteSettings(data);
+}
+
+export async function getClinicalProfile(): Promise<ClinicalProfile> {
+  const supabase = getPublicSupabase();
+  if (!supabase) return DEFAULT_PROFILE;
+  const { data, error } = await supabase.from('clinical_profile').select('*').limit(1).maybeSingle();
+  if (error || !data) return DEFAULT_PROFILE;
+  return mapClinicalProfile(data);
+}
+
+export async function getTracks(): Promise<TechnicalTrack[]> {
+  const supabase = getPublicSupabase();
+  if (!supabase) return DEFAULT_TRACKS;
+  const { data: trackRows, error: trackErr } = await supabase
+    .from('tracks')
+    .select('*')
+    .order('sort_order', { ascending: true });
+  if (trackErr || !trackRows || trackRows.length === 0) return DEFAULT_TRACKS;
+
+  const { data: projectRows, error: projErr } = await supabase
+    .from('projects')
+    .select('*')
+    .eq('published', true)
+    .order('sort_order', { ascending: true })
+    .order('created_at', { ascending: false });
+
+  const projectsByTrack = new Map<string, Project[]>();
+  if (!projErr && projectRows) {
+    for (const row of projectRows) {
+      const list = projectsByTrack.get(row.track_slug) ?? [];
+      list.push(mapProject(row));
+      projectsByTrack.set(row.track_slug, list);
+    }
+  }
+
+  return trackRows.map((row: any) => mapTrack(row, projectsByTrack.get(row.slug) ?? []));
+}
+
+export async function getTrackBySlug(slug: string): Promise<TechnicalTrack | undefined> {
+  const tracks = await getTracks();
+  return tracks.find((t) => t.slug === slug);
+}
+
+export async function getProjectBySlug(trackSlug: string, projectSlug: string): Promise<{ track: TechnicalTrack; project: Project } | undefined> {
+  const track = await getTrackBySlug(trackSlug);
+  if (!track) return undefined;
+  const project = track.projects.find((p) => p.slug === projectSlug);
+  if (!project) return undefined;
+  return { track, project };
+}
+
+export async function getContentBundle(): Promise<ContentBundle> {
+  const [site, profile, tracks] = await Promise.all([getSiteSettings(), getClinicalProfile(), getTracks()]);
+  return { site, profile, tracks };
+}
+
+// Re-export defaults for admin forms / fallbacks
+export { DEFAULT_SITE_SETTINGS, DEFAULT_PROFILE, DEFAULT_TRACKS };

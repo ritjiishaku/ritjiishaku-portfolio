@@ -1,0 +1,171 @@
+---
+import { activeProfile, SITE_CONFIG } from '../../data/portfolio';
+import type { SiteSettings } from '../../lib/content';
+import type { ClinicalProfile } from '../../data/portfolio';
+
+interface Props {
+  solid?: boolean;
+  currentPath?: string;
+  site?: SiteSettings;
+  profile?: ClinicalProfile;
+}
+
+const {
+  solid = false,
+  currentPath = '/',
+  site = {
+    name: SITE_CONFIG.name,
+    email: SITE_CONFIG.email,
+    linkedinUrl: SITE_CONFIG.linkedin,
+    whatsappUrl: SITE_CONFIG.whatsappUrl,
+    whatsappDisplay: SITE_CONFIG.phone,
+    siteUrl: SITE_CONFIG.siteUrl,
+    ogImageUrl: `${SITE_CONFIG.siteUrl}/og/og-social-preview.png`,
+  },
+  profile = activeProfile,
+} = Astro.props;
+
+const navLinks = [
+  { name: 'Clinical Profile', href: '/' },
+  { name: 'Roadmap', href: '/#roadmap' },
+  { name: 'Technical Works', href: '/#technical-works' },
+  { name: 'Contact', href: '/#contact' },
+];
+---
+
+<header>
+  <nav
+    id="main-nav"
+    data-solid={solid ? 'true' : 'false'}
+    class:list={[
+      'fixed top-0 w-full z-[1000] transition-all duration-300 px-5 md:px-8',
+      solid
+        ? 'bg-navy/95 backdrop-blur-md shadow-md py-3 border-b border-white/10'
+        : 'py-4',
+    ]}
+    aria-label="Main navigation"
+  >
+    <div class="max-w-container mx-auto flex items-center justify-between gap-4">
+      <div class="flex flex-col">
+        <a href="/" class="text-[18px] md:text-[20px] font-bold text-white font-display leading-tight tracking-tight">
+          {site.name}
+        </a>
+        <span class="text-[9px] uppercase tracking-[0.14em] text-white/65 font-body mt-0.5">
+          {profile.brandSubtitle}
+        </span>
+      </div>
+
+      <!-- Desktop Nav -->
+      <div class="hidden md:flex items-center gap-7">
+        <div class="flex items-center gap-6">
+          {navLinks.map((link) => {
+            const isActive = link.href === '/' ? currentPath === '/' : currentPath.startsWith('/works') && link.href === '/#technical-works';
+            return (
+              <a
+                href={link.href}
+                class:list={[
+                  'text-[13px] transition-colors font-body',
+                  isActive ? 'text-teal-300 font-medium' : 'text-white/85 hover:text-teal-300',
+                ]}
+              >
+                {link.name}
+              </a>
+            );
+          })}
+        </div>
+        <a
+          href={SITE_CONFIG.calendlyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center px-5 py-2.5 min-h-[42px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[13px] font-medium font-body transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap"
+        >
+          Book a Call
+        </a>
+      </div>
+
+      <!-- Mobile Toggle -->
+      <button
+        data-menu-toggle
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-menu"
+        class="md:hidden text-white p-2 rounded-lg hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+      >
+        <img src="/icons/icon-hamburger.svg" alt="" class="w-6 h-6" />
+      </button>
+    </div>
+  </nav>
+
+  <!-- Mobile Menu Overlay -->
+  <div id="mobile-menu" class="mobile-menu md:hidden" aria-hidden="true">
+    <button
+      data-menu-close
+      aria-label="Close menu"
+      class="absolute top-5 right-5 text-white p-2 rounded-lg hover:bg-white/10 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300"
+    >
+      <img src="/icons/icon-close.svg" alt="" class="w-6 h-6" />
+    </button>
+
+    <div class="flex flex-col items-center w-full px-8 max-w-sm">
+      {navLinks.map((link) => (
+        <a href={link.href} class="mobile-link">
+          {link.name}
+        </a>
+      ))}
+      <a
+        href={SITE_CONFIG.calendlyUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-8 w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[14px] font-medium font-body mobile-cta-anim"
+      >
+        Book a Call
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  const nav = document.getElementById('main-nav');
+  const isAlwaysSolid = nav?.getAttribute('data-solid') === 'true';
+  const hamburger = document.querySelector('[data-menu-toggle]');
+  const menu = document.getElementById('mobile-menu');
+  const closeBtn = document.querySelector('[data-menu-close]');
+  const menuLinks = menu?.querySelectorAll('a');
+
+  const closeMenu = () => {
+    menu?.classList.remove('is-open');
+    menu?.setAttribute('aria-hidden', 'true');
+    hamburger?.setAttribute('aria-expanded', 'false');
+    document.body.style.overflow = '';
+  };
+
+  const updateNavOnScroll = () => {
+    if (!nav || isAlwaysSolid) return;
+    if (window.scrollY > 40) {
+      nav.classList.add('backdrop-blur-md', 'bg-navy/95', 'shadow-md', 'py-3', 'border-b', 'border-white/10');
+      nav.classList.remove('py-4');
+    } else {
+      nav.classList.remove('backdrop-blur-md', 'bg-navy/95', 'shadow-md', 'py-3', 'border-b', 'border-white/10');
+      nav.classList.add('py-4');
+    }
+  };
+
+  updateNavOnScroll();
+  window.addEventListener('scroll', updateNavOnScroll, { passive: true });
+
+  hamburger?.addEventListener('click', () => {
+    if (menu?.classList.contains('is-open')) {
+      closeMenu();
+    } else {
+      menu?.classList.add('is-open');
+      menu?.setAttribute('aria-hidden', 'false');
+      hamburger.setAttribute('aria-expanded', 'true');
+      document.body.style.overflow = 'hidden';
+    }
+  });
+
+  closeBtn?.addEventListener('click', closeMenu);
+  menuLinks?.forEach((link) => {
+    link.addEventListener('click', closeMenu);
+  });
+</script>

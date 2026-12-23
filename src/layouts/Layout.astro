@@ -1,0 +1,141 @@
+---
+import '../styles/global.css';
+import Navbar from '../components/shared/Navbar.astro';
+import Footer from '../components/shared/Footer.astro';
+import { activeProfile, SITE_CONFIG } from '../data/portfolio';
+import { DEFAULT_SITE_SETTINGS } from '../lib/content';
+
+interface Props {
+  title?: string;
+  description?: string;
+  canonicalPath?: string;
+  solidNav?: boolean;
+  noindex?: boolean;
+}
+
+const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
+const profile = Astro.locals.content?.profile ?? activeProfile;
+
+const {
+  title = profile.metaTitle,
+  description = profile.metaDescription,
+  canonicalPath = '/',
+  solidNav = false,
+  noindex = false,
+} = Astro.props;
+const canonicalUrl = new URL(canonicalPath, site.siteUrl).toString();
+const ogImageUrl = site.ogImageUrl || `${site.siteUrl}/og/og-social-preview.png`;
+const personSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: site.name,
+  jobTitle: profile.roleLabel.replace(`${site.name}, `, ''),
+  description: profile.metaDescription,
+  url: site.siteUrl,
+  email: `mailto:${site.email}`,
+  sameAs: [site.linkedinUrl, SITE_CONFIG.github, site.siteUrl],
+  alumniOf: {
+    '@type': 'EducationalOrganization',
+    name: 'School of Nursing, Mkar',
+  },
+  hasCredential: [
+    {
+      '@type': 'EducationalOccupationalCredential',
+      name: 'Registered Nurse (RN) — Active Practising Licence',
+      credentialCategory: 'license',
+    },
+    {
+      '@type': 'EducationalOccupationalCredential',
+      name: 'Registered Nurse — School of Nursing, Mkar (2019)',
+      credentialCategory: 'degree',
+    },
+  ],
+  knowsAbout: [
+    'Registered Nursing',
+    'Site Medicine',
+    'Emergency Response',
+    'Perioperative Care',
+    'UX/UI Design',
+    'Software Engineering',
+    'AI Automation',
+    'Data Engineering',
+  ],
+};
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0A2540" />
+
+    <!-- Favicons -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.name} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_NG" />
+    <meta property="og:site_name" content={site.name} />
+
+    <!-- Twitter/X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <noscript>
+      <style>
+        .reveal { opacity: 1 !important; transform: none !important; }
+      </style>
+    </noscript>
+
+    <!-- Schema.org Structured Data -->
+    <script type="application/ld+json" set:html={JSON.stringify(personSchema)} />
+  </head>
+  <body class="bg-off-white text-navy font-body antialiased selection:bg-teal-500/20 selection:text-navy">
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <Navbar solid={solidNav} currentPath={canonicalPath} site={site} profile={profile} />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer site={site} profile={profile} tracks={Astro.locals.content?.tracks} />
+
+    <script>
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('visible');
+            }
+          });
+        },
+        { threshold: 0.08 }
+      );
+
+      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+    </script>
+  </body>
+</html>

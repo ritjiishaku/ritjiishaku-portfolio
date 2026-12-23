@@ -1,0 +1,94 @@
+---
+import { ACCENT_THEMES, activeProfile, TECHNICAL_TRACKS, type ClinicalProfile, type TechnicalTrack } from '../../data/portfolio';
+import TrackIcon from '../shared/TrackIcon.astro';
+
+interface Props {
+  profile?: ClinicalProfile;
+  tracks?: TechnicalTrack[];
+}
+
+const { profile = activeProfile, tracks = TECHNICAL_TRACKS } = Astro.props;
+---
+
+<section
+  id="technical-works"
+  aria-label="Technical Works Beyond Clinical Practice"
+  class="bg-white py-16 md:py-20 px-5 md:px-8 border-t border-slate-200"
+>
+  <div class="max-w-container mx-auto">
+    <div class="reveal max-w-[700px] mb-10 md:mb-12">
+      <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-teal-600 font-body mb-2.5">
+        Beyond Clinical Practice
+      </p>
+      <h2 class="text-[28px] md:text-[38px] font-bold font-display text-navy leading-[1.2] mb-4">
+        Four Technical Disciplines Supporting Modern Care &amp; Operations.
+      </h2>
+      <p class="text-[15px] md:text-[16px] text-muted font-body leading-[1.75]">
+        {profile.beyondClinicalIntro}
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {tracks.map((track, idx) => {
+        const theme = ACCENT_THEMES[track.accentColor];
+        return (
+          <a
+            href={`/works/${track.slug}`}
+            class:list={[
+              'group reveal bg-off-white/70 hover:bg-white border border-slate-200 rounded-[14px] p-6 md:p-7 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md flex flex-col justify-between gap-5',
+              theme.hoverBorder,
+              theme.hoverShadow,
+              idx === 1 && 'reveal-delay-1',
+              idx === 2 && 'reveal-delay-2',
+              idx === 3 && 'reveal-delay-3',
+            ]}
+          >
+            <div>
+              <div class="flex items-center justify-between gap-3 mb-4">
+                <div
+                  class:list={[
+                    'w-10 h-10 rounded-[10px] border flex items-center justify-center shrink-0',
+                    theme.iconBox,
+                  ]}
+                >
+                  <TrackIcon name={track.slug} class="w-5 h-5" />
+                </div>
+
+                <span
+                  class:list={[
+                    'inline-flex items-center px-3 py-1 rounded-full border text-[11px] font-medium font-body tracking-[0.04em]',
+                    theme.badgeLight,
+                  ]}
+                >
+                  {track.tagline}
+                </span>
+              </div>
+
+              <h3 class="text-[20px] md:text-[22px] font-bold font-display text-navy mb-2">
+                {track.title}
+              </h3>
+
+              <p class="text-[14px] md:text-[15px] text-slate-600 font-body leading-[1.7]">
+                {track.homeDescription}
+              </p>
+            </div>
+
+            <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between">
+              <span class="text-[12px] text-muted font-body">
+                {track.projects.length} Featured Case Studies
+              </span>
+              <span
+                class:list={[
+                  'inline-flex items-center gap-1.5 text-[13px] font-medium font-body transition-transform duration-200 group-hover:translate-x-1',
+                  theme.accentText,
+                ]}
+              >
+                View Works <span aria-hidden="true">→</span>
+              </span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</section>

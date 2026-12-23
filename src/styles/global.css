@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  /* ── Colour Scheme Lock ── */
+  /* Color Scheme Lock */
   color-scheme: light only;
   
   /* Primary */
@@ -15,7 +15,7 @@
   --color-white:       #F7F9FC;
   --color-pure-white:  #FFFFFF;
   --color-text-primary:#0A2540;
-  --color-text-muted:  #64748B;
+  --color-text-muted:  #475569;
   --color-border:      #E2E8F0;
 
   /* Semantic */
@@ -223,7 +223,8 @@ h1, h2, h3 {
   opacity: 0;
   transform: translateY(-12px);
   pointer-events: none;
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  visibility: hidden;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
 }
 
 /* Mobile CTA Animation */
@@ -242,6 +243,8 @@ h1, h2, h3 {
   opacity: 1;
   transform: translateY(0);
   pointer-events: all;
+  visibility: visible;
+  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s;
 }
 
 .mobile-link {
@@ -257,6 +260,12 @@ h1, h2, h3 {
   min-height: 52px;
   display: flex;
   align-items: center;
+}
+
+.mobile-link:focus-visible,
+.mobile-menu .mobile-cta-anim:focus-visible {
+  outline: 3px solid #5EEAD4;
+  outline-offset: 2px;
 }
 
 .mobile-menu.is-open .mobile-link:nth-child(1) { opacity: 1; transform: translateY(0); transition-delay: 0.05s; }
@@ -284,3 +293,16 @@ h1, h2, h3 {
 .skip-link:focus {
   top: 0;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+

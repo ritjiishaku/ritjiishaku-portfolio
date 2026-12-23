@@ -1,0 +1,57 @@
+# Admin CMS Setup (Supabase + Vercel)
+
+This project includes a self-hosted admin dashboard at `/admin` backed by Supabase (Auth + Postgres + Storage) and deployed on Vercel with Astro server output.
+
+## 1) Create Supabase project
+1. Create a free project at https://supabase.com.
+2. In **SQL Editor**, run the full migration: `supabase/schema.sql`.
+   - Creates tables: `site_settings`, `clinical_profile`, `tracks`, `projects`
+   - Enables RLS (public read for published content, authenticated write)
+   - Creates public storage buckets: `project-images`, `cv-files`
+   - Seeds your existing site settings, clinical profile, 4 tracks, and projects
+
+## 2) Create the admin user
+1. In Supabase Dashboard go to **Authentication > Users**.
+2. Create a user with your email + password (this is the only admin account).
+3. (Optional hardening) Tighten RLS policies to your specific UID instead of `authenticated` for writes.
+
+## 3) Environment variables
+Copy `.env.example` to `.env` and fill values from Supabase **Project Settings > API**:
+
+```env
+PUBLIC_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+PUBLIC_SUPABASE_ANON_KEY=YOUR_ANON_KEY
+SUPABASE_SERVICE_ROLE_KEY=YOUR_SERVICE_ROLE_KEY
+```
+
+- `PUBLIC_SUPABASE_URL` / `PUBLIC_SUPABASE_ANON_KEY`: used for public reads and auth.
+- `SUPABASE_SERVICE_ROLE_KEY`: **server-only** (admin writes/uploads). Never expose to client code.
+
+Add the same 3 variables in **Vercel Project Settings > Environment Variables** (Production + Preview).
+
+## 4) Local development
+```bash
+npm install
+npm run dev
+```
+- Public site: http://localhost:4321/
+- Admin login: http://localhost:4321/admin/login
+
+If env vars are missing, public pages fall back to the local defaults in `src/data/portfolio.ts` (so local builds still work).
+
+## 5) What you can manage in `/admin`
+- **Clinical Profile**: headline, subheadline, availability, snapshot cards, featured milestone, timeline, and clinical CV PDF upload.
+- **Technical Tracks**: tagline, availability badge, services (3 bullets), skills, Calendly URL, and per-track PDF CV upload.
+- **Projects**: create/edit/delete case studies per track, publish/draft toggle, cover + gallery image uploads, video/live/github/figma links, problem/solution/result, testimonial.
+- **Settings**: name, email, WhatsApp, LinkedIn, site URL, OG image.
+
+## 6) Deploy (Vercel)
+- The repo is configured with `@astrojs/vercel` and `output: "server"`.
+- Push to GitHub and import in Vercel (framework: Astro).
+- Ensure the 3 env vars are set in Vercel, then deploy.
+- After changing env vars or schema, redeploy.
+
+## Notes
+- Uploaded files go to Supabase Storage buckets (`project-images`, `cv-files`). Max 5MB per file (images: png/jpg/webp, CVs: pdf).
+- Public pages read live data from Supabase when env vars are present; otherwise they use local fallback content.
+- `/admin` and mutating API routes are protected by server-side session checks (HTTP-only cookies).

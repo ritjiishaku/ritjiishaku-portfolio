@@ -1,0 +1,35 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import TrackHero from '../../components/works/TrackHero.astro';
+import TrackServices from '../../components/works/TrackServices.astro';
+import TrackStack from '../../components/works/TrackStack.astro';
+import CaseStudiesGrid from '../../components/works/CaseStudiesGrid.astro';
+import TrackSwitcher from '../../components/works/TrackSwitcher.astro';
+import { TECHNICAL_TRACKS, type TechnicalTrack } from '../../data/portfolio';
+
+export function getStaticPaths() {
+  return TECHNICAL_TRACKS.map((track) => ({
+    params: { slug: track.slug },
+    props: { track },
+  }));
+}
+
+interface Props {
+  track: TechnicalTrack;
+}
+
+const { track } = Astro.props;
+---
+
+<Layout
+  title={`${track.title} | Ritji Ishaku`}
+  description={track.positioningSummary}
+  canonicalPath={`/works/${track.slug}`}
+  includeCalendlyAssets={true}
+>
+  <TrackHero track={track} />
+  <TrackServices track={track} />
+  <TrackStack track={track} />
+  <CaseStudiesGrid track={track} />
+  <TrackSwitcher currentSlug={track.slug} />
+</Layout>

@@ -1,0 +1,44 @@
+---
+import { activeProfile, type ClinicalProfile } from '../../data/portfolio';
+
+interface Props {
+  profile?: ClinicalProfile;
+}
+
+const { profile = activeProfile } = Astro.props;
+---
+
+<section aria-label="Clinical Snapshot" class="bg-off-white pt-14 md:pt-16 pb-8 px-5 md:px-8">
+  <div class="max-w-container mx-auto">
+    <div class="reveal mb-6 flex items-center justify-between gap-4">
+      <div>
+        <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-teal-600 font-body mb-1.5">
+          Clinical Snapshot
+        </p>
+        <h2 class="text-[24px] md:text-[30px] font-bold font-display text-navy leading-[1.2]">
+          Frontline Credentials &amp; Readiness
+        </h2>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {profile.snapshot.map((item, idx) => (
+        <div
+          class:list={[
+            'reveal bg-white border border-slate-200 border-t-2 border-t-teal-500 rounded-[12px] p-5 md:p-6 shadow-xs hover:border-teal-500/60 hover:shadow-sm transition-all duration-200 flex flex-col justify-between',
+            idx === 1 && 'reveal-delay-1',
+            idx === 2 && 'reveal-delay-2',
+            idx === 3 && 'reveal-delay-3',
+          ]}
+        >
+          <div class="text-[24px] md:text-[26px] font-bold font-display text-teal-600 leading-tight mb-2.5">
+            {item.value}
+          </div>
+          <p class="text-[13px] md:text-[14px] text-slate-600 font-body leading-[1.55]">
+            {item.label}
+          </p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

@@ -1,0 +1,107 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getSupabaseAdmin } from '../../lib/supabase';
+import { DEFAULT_SITE_SETTINGS } from '../../lib/content';
+
+export const prerender = false;
+
+const admin = getSupabaseAdmin();
+let row: any = null;
+if (admin) {
+  const { data } = await admin.from('site_settings').select('*').limit(1).maybeSingle();
+  row = data;
+}
+const s = {
+  name: row?.name ?? DEFAULT_SITE_SETTINGS.name,
+  email: row?.email ?? DEFAULT_SITE_SETTINGS.email,
+  linkedin_url: row?.linkedin_url ?? DEFAULT_SITE_SETTINGS.linkedinUrl,
+  whatsapp_url: row?.whatsapp_url ?? DEFAULT_SITE_SETTINGS.whatsappUrl,
+  whatsapp_display: row?.whatsapp_display ?? DEFAULT_SITE_SETTINGS.whatsappDisplay,
+  site_url: row?.site_url ?? DEFAULT_SITE_SETTINGS.siteUrl,
+  og_image_url: row?.og_image_url ?? DEFAULT_SITE_SETTINGS.ogImageUrl,
+};
+---
+<AdminLayout title="Global Settings" active="settings">
+  <div class="max-w-[820px]">
+    <div class="bg-white border border-slate-200 rounded-[14px] p-6">
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-[18px] font-display font-bold text-navy">Contact &amp; SEO</h2>
+          <p class="text-[13px] text-slate-600 mt-1">Global identity, contact channels, and OpenGraph preview image.</p>
+        </div>
+        <span id="save-status" class="text-[12px] text-muted"></span>
+      </div>
+
+      <form id="settings-form" class="space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="block"><span class="text-[13px] font-medium text-navy">Name</span>
+            <input name="name" value={s.name} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+          <label class="block"><span class="text-[13px] font-medium text-navy">Email</span>
+            <input name="email" type="email" value={s.email} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="block"><span class="text-[13px] font-medium text-navy">LinkedIn URL</span>
+            <input name="linkedin_url" value={s.linkedin_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+          <label class="block"><span class="text-[13px] font-medium text-navy">WhatsApp URL</span>
+            <input name="whatsapp_url" value={s.whatsapp_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="block"><span class="text-[13px] font-medium text-navy">WhatsApp display number</span>
+            <input name="whatsapp_display" value={s.whatsapp_display} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+          <label class="block"><span class="text-[13px] font-medium text-navy">Site URL</span>
+            <input name="site_url" value={s.site_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        </div>
+
+        <div class="border border-slate-200 rounded-[12px] p-4 bg-slate-50/50">
+          <div class="flex flex-wrap items-end gap-3">
+            <label class="block flex-1 min-w-[240px]"><span class="text-[13px] font-medium text-navy">OpenGraph image URL</span>
+              <input id="og_image_url" name="og_image_url" value={s.og_image_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px] bg-white" /></label>
+            <label class="inline-flex items-center justify-center px-4 py-2.5 rounded-[8px] border border-slate-300 bg-white hover:bg-slate-50 text-[13px] font-medium cursor-pointer">
+              Upload OG Image
+              <input id="og_file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+            </label>
+          </div>
+          <img id="og_preview" src={s.og_image_url || ''} alt="OG preview" class:list={['mt-3 max-w-[420px] rounded-[8px] border border-slate-200 bg-white', !s.og_image_url && 'hidden']} />
+          <p id="og_status" class="text-[12px] text-muted mt-2"></p>
+        </div>
+
+        <button type="submit" class="inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-[8px] bg-teal-600 hover:bg-teal-700 text-white text-[14px] font-medium">Save settings</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('settings-form');
+    const status = document.getElementById('save-status');
+    const ogFile = document.getElementById('og_file');
+    const ogUrl = document.getElementById('og_image_url');
+    const ogPreview = document.getElementById('og_preview');
+    const ogStatus = document.getElementById('og_status');
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (status) status.textContent = 'Saving...';
+      const res = await fetch('/api/admin/settings', { method: 'POST', body: new FormData(form) });
+      const json = await res.json().catch(() => ({}));
+      if (status) status.textContent = res.ok ? 'Saved.' : (json.error || 'Save failed');
+    });
+
+    ogFile?.addEventListener('change', async () => {
+      const file = ogFile.files?.[0];
+      if (!file) return;
+      if (ogStatus) ogStatus.textContent = 'Uploading...';
+      const fd = new FormData();
+      fd.append('bucket', 'project-images');
+      fd.append('file', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.url) {
+        if (ogUrl) ogUrl.value = json.url;
+        if (ogPreview) { ogPreview.src = json.url; ogPreview.classList.remove('hidden'); }
+        if (ogStatus) ogStatus.textContent = 'Image uploaded. Save settings to persist.';
+      } else {
+        if (ogStatus) ogStatus.textContent = json.error || 'Upload failed.';
+      }
+    });
+  </script>
+</AdminLayout>

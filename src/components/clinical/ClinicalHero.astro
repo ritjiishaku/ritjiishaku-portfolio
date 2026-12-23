@@ -1,0 +1,80 @@
+---
+import { activeProfile, type ClinicalProfile } from '../../data/portfolio';
+import DownloadCVButton from '../shared/DownloadCVButton.astro';
+import TrackIcon from '../shared/TrackIcon.astro';
+
+interface Props {
+  profile?: ClinicalProfile;
+}
+
+const { profile = activeProfile } = Astro.props;
+---
+
+<section class="relative bg-navy text-white pt-[128px] md:pt-[148px] pb-16 md:pb-24 px-5 md:px-8 overflow-hidden">
+  <!-- Subtle Grid Background -->
+  <div
+    class="absolute inset-0 opacity-90 pointer-events-none"
+    style="background-image: url('/bg/bg-grid-overlay.svg'); background-size: 32px 32px;"
+  ></div>
+
+  <!-- Calm Teal Radial Glow -->
+  <div
+    class="absolute top-[-15%] right-[-10%] w-[560px] h-[560px] rounded-full blur-[120px] opacity-35 pointer-events-none"
+    style="background: radial-gradient(circle, rgba(20, 184, 166, 0.24) 0%, transparent 65%);"
+  ></div>
+
+  <div class="relative max-w-container mx-auto reveal">
+    <!-- Clinical Badge -->
+    <div class="flex flex-wrap items-center gap-2.5 mb-6">
+      <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-teal-400/30 bg-teal-500/15 text-teal-300 text-[11px] font-medium uppercase tracking-[0.1em] font-body">
+        <TrackIcon name="clinical" class="w-3.5 h-3.5" />
+        <span>{profile.eyebrow}</span>
+      </span>
+      <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/15 bg-white/5 text-white/80 text-[11px] font-medium font-body">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+        {profile.availabilityBadge}
+      </span>
+    </div>
+
+    <p class="text-[13px] md:text-[14px] text-teal-200/90 font-body font-medium tracking-[0.02em] mb-3">
+      {profile.roleLabel}
+    </p>
+
+    <!-- Headline -->
+    <h1 class="text-[32px] sm:text-[40px] md:text-[50px] font-bold font-display leading-[1.15] text-white max-w-[820px] mb-6">
+      {profile.headline}
+      <span class="text-teal-300 block sm:inline"> {profile.headlineAccent}</span>
+    </h1>
+
+    <!-- Subheadline -->
+    <p class="text-[16px] md:text-[18px] text-white/75 font-body leading-[1.75] max-w-[700px] mb-9">
+      {profile.subheadline}
+    </p>
+
+    <!-- Actions -->
+    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">
+      <DownloadCVButton
+        href={profile.cvPath}
+        label={profile.cvLabel}
+        accent="teal"
+      />
+      <a
+        href="#technical-works"
+        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[48px] rounded-[8px] border border-white/25 bg-white/5 hover:bg-white/10 text-white text-[14px] font-medium font-body transition-all duration-200 hover:-translate-y-0.5"
+      >
+        <span>Explore Technical Works</span>
+        <span aria-hidden="true">↓</span>
+      </a>
+    </div>
+
+    <!-- Calm Clinical Verification Line -->
+    <div class="mt-8 pt-6 border-t border-white/10 flex flex-wrap items-center gap-x-6 gap-y-2 text-[12px] text-white/60 font-body">
+      {profile.verificationBullets.map((bullet) => (
+        <span class="inline-flex items-center gap-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-teal-400" aria-hidden="true"></span>
+          {bullet}
+        </span>
+      ))}
+    </div>
+  </div>
+</section>

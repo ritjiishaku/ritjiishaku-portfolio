@@ -1,0 +1,48 @@
+---
+import { ACCENT_THEMES, type TechnicalTrack } from '../../data/portfolio';
+
+interface Props {
+  track: TechnicalTrack;
+}
+
+const { track } = Astro.props;
+const theme = ACCENT_THEMES[track.accentColor];
+---
+
+<section aria-label="Services Offered" class="bg-off-white pt-12 md:pt-14 pb-4 px-5 md:px-8">
+  <div class="max-w-container mx-auto">
+    <div class="reveal mb-5">
+      <p class:list={['text-[11px] font-medium uppercase tracking-[0.14em] font-body mb-1.5', theme.accentText]}>
+        Services &amp; Scope
+      </p>
+      <h2 class="text-[22px] md:text-[26px] font-bold font-display text-navy">
+        What I Can Build For You
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {track.services.map((service, idx) => (
+        <div
+          class:list={[
+            'reveal bg-white border border-slate-200 border-t-2 rounded-[12px] p-5 shadow-xs flex items-start gap-3',
+            theme.topAccent,
+            idx === 1 && 'reveal-delay-1',
+            idx === 2 && 'reveal-delay-2',
+          ]}
+        >
+          <span
+            class:list={[
+              'w-6 h-6 rounded-full border text-[11px] font-bold font-body flex items-center justify-center shrink-0 mt-0.5',
+              theme.badgeLight,
+            ]}
+          >
+            {idx + 1}
+          </span>
+          <p class="text-[13px] md:text-[14px] text-slate-700 font-body leading-[1.6]">
+            {service}
+          </p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

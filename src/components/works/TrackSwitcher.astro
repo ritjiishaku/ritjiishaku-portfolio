@@ -1,0 +1,81 @@
+---
+import { ACCENT_THEMES, getOtherTracks, TECHNICAL_TRACKS, type TechnicalTrack, type TrackSlug } from '../../data/portfolio';
+import TrackIcon from '../shared/TrackIcon.astro';
+
+interface Props {
+  currentSlug: TrackSlug;
+  tracks?: TechnicalTrack[];
+}
+
+const { currentSlug, tracks = TECHNICAL_TRACKS } = Astro.props;
+const otherTracks = tracks.filter((track) => track.slug !== currentSlug);
+---
+
+<section aria-label="Explore Other Technical Tracks" class="bg-white py-14 md:py-16 px-5 md:px-8 border-t border-slate-200">
+  <div class="max-w-container mx-auto">
+    <div class="reveal flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+      <div>
+        <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-muted font-body mb-1.5">
+          Continue Exploring
+        </p>
+        <h2 class="text-[22px] md:text-[26px] font-bold font-display text-navy">
+          Other Technical Tracks
+        </h2>
+      </div>
+      <a
+        href="/"
+        class="text-[13px] font-medium text-teal-600 hover:text-teal-700 font-body transition-colors"
+      >
+        ← Return to Clinical Profile
+      </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {otherTracks.map((track) => {
+        const theme = ACCENT_THEMES[track.accentColor];
+        return (
+          <a
+            href={`/works/${track.slug}`}
+            class:list={[
+              'group bg-off-white/70 hover:bg-white border border-slate-200 rounded-[12px] p-5 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-sm flex flex-col justify-between gap-4',
+              theme.hoverBorder,
+            ]}
+          >
+            <div class="flex items-start gap-3.5">
+              <div
+                class:list={[
+                  'w-9 h-9 rounded-[10px] border flex items-center justify-center shrink-0 mt-0.5',
+                  theme.iconBox,
+                ]}
+              >
+                <TrackIcon name={track.slug} class="w-4 h-4" />
+              </div>
+              <div>
+                <h3 class="text-[16px] font-bold font-display text-navy mb-1">
+                  {track.shortTitle}
+                </h3>
+                <p class="text-[12px] md:text-[13px] text-slate-600 font-body leading-[1.55]">
+                  {track.homeDescription}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-200/70">
+              <span class:list={['text-[11px] font-medium px-2.5 py-0.5 rounded-full border font-body', theme.badgeLight]}>
+                {track.tagline}
+              </span>
+              <span
+                class:list={[
+                  'text-[12px] font-medium font-body transition-transform duration-200 group-hover:translate-x-1',
+                  theme.accentText,
+                ]}
+              >
+                Explore →
+              </span>
+            </div>
+          </a>
+        );
+      })}
+    </div>
+  </div>
+</section>

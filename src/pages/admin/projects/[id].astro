@@ -1,0 +1,27 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import ProjectForm from '../../../components/admin/ProjectForm.astro';
+import { getSupabaseAdmin } from '../../../lib/supabase';
+
+export const prerender = false;
+
+const admin = getSupabaseAdmin();
+const id = Astro.params.id;
+let project: any = null;
+let error: string | null = null;
+if (admin && id) {
+  const { data, error: err } = await admin.from('projects').select('*').eq('id', id).maybeSingle();
+  if (err) error = err.message;
+  else project = data;
+}
+---
+<AdminLayout title="Edit Project" active="projects">
+  <p class="text-[13px] text-slate-600 mb-5"><a href="/admin/projects" class="text-teal-700 hover:underline">← Back to projects</a></p>
+  {error && <div class="mb-4 rounded-[10px] border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">{error}</div>}
+  {!admin && <div class="mb-4 rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">Supabase admin is not configured.</div>}
+  {project ? (
+    <ProjectForm action={`/api/admin/projects/${id}`} project={project} />
+  ) : (
+    !error && <div class="bg-white border border-slate-200 rounded-[14px] p-6 text-[14px] text-slate-600">Project not found.</div>
+  )}
+</AdminLayout>

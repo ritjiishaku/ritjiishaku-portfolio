@@ -1,0 +1,261 @@
+---
+import { DEFAULT_TRACKS } from '../../lib/content';
+
+interface Props {
+  action: string;
+  project?: any;
+  status?: string;
+}
+
+const { action, project, status = '' } = Astro.props;
+const p = {
+  id: project?.id ?? '',
+  track_slug: project?.track_slug ?? DEFAULT_TRACKS[0].slug,
+  slug: project?.slug ?? '',
+  title: project?.title ?? '',
+  summary: project?.summary ?? '',
+  problem: project?.problem ?? '',
+  solution: project?.solution ?? '',
+  result: project?.result ?? '',
+  role: project?.role ?? '',
+  timeline: project?.timeline ?? '',
+  tags: Array.isArray(project?.tags) ? project.tags.join('\n') : '',
+  cover_image_url: project?.cover_image_url ?? '',
+  gallery_images: Array.isArray(project?.gallery_images) ? project.gallery_images.join('\n') : '',
+  video_url: project?.video_url ?? '',
+  live_url: project?.live_url ?? '',
+  github_url: project?.github_url ?? '',
+  figma_url: project?.figma_url ?? '',
+  testimonial_quote: project?.testimonial?.quote ?? '',
+  testimonial_author: project?.testimonial?.author ?? '',
+  testimonial_role: project?.testimonial?.role ?? '',
+  published: Boolean(project?.published),
+  sort_order: project?.sort_order ?? 0,
+  status: project?.status ?? '',
+};
+---
+<div class="max-w-[980px] space-y-6">
+  <div class="bg-white border border-slate-200 rounded-[14px] p-6">
+    <div class="flex items-start justify-between gap-4 mb-5">
+      <div>
+        <h2 class="text-[18px] font-display font-bold text-navy">{p.id ? 'Edit project' : 'New project'}</h2>
+        <p class="text-[13px] text-slate-600 mt-1">Upload images below; they are stored in Supabase Storage. Slug auto-generates from the title.</p>
+      </div>
+      <div id="form-status" class="text-[12px] text-muted">{status}</div>
+    </div>
+
+    <form id="project-form" class="space-y-5">
+      <input type="hidden" name="_action" value="save" />
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <label class="block"><span class="text-[13px] font-medium text-navy">Track</span>
+          <select name="track_slug" required class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px] bg-white">
+            {DEFAULT_TRACKS.map((t) => (
+              <option value={t.slug} selected={p.track_slug === t.slug}>{t.title}</option>
+            ))}
+          </select>
+        </label>
+        <label class="block"><span class="text-[13px] font-medium text-navy">Slug</span>
+          <input id="slug" name="slug" value={p.slug} required class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" placeholder="my-case-study" />
+        </label>
+      </div>
+
+      <label class="block"><span class="text-[13px] font-medium text-navy">Title</span>
+        <input id="title" name="title" value={p.title} required class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+
+      <label class="block"><span class="text-[13px] font-medium text-navy">Summary</span>
+        <textarea name="summary" rows="3" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.summary}</textarea></label>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <label class="block"><span class="text-[13px] font-medium text-navy">Role</span>
+          <input name="role" value={p.role} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        <label class="block"><span class="text-[13px] font-medium text-navy">Timeline</span>
+          <input name="timeline" value={p.timeline} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        <label class="block"><span class="text-[13px] font-medium text-navy">Sort order</span>
+          <input name="sort_order" type="number" value={p.sort_order} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+      </div>
+
+      <label class="block"><span class="text-[13px] font-medium text-navy">Tags (one per line)</span>
+        <textarea name="tags" rows="3" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.tags}</textarea></label>
+
+      <!-- Cover Image -->
+      <div class="border border-slate-200 rounded-[12px] p-4 bg-slate-50/50">
+        <div class="text-[13px] font-medium text-navy mb-3">Cover Image</div>
+        <div class="flex flex-wrap items-end gap-3">
+          <label class="block flex-1 min-w-[240px]"><span class="text-[12px] text-muted">Image URL</span>
+            <input id="cover_image_url" name="cover_image_url" value={p.cover_image_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px] bg-white" /></label>
+          <label class="inline-flex items-center justify-center px-4 py-2.5 rounded-[8px] border border-slate-300 bg-white hover:bg-slate-50 text-[13px] font-medium cursor-pointer">
+            Upload cover (PNG/JPG/WebP)
+            <input id="cover_file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
+          </label>
+        </div>
+        <img id="cover_preview" src={p.cover_image_url || ''} alt="Cover preview" class:list={['mt-3 h-40 object-cover rounded-[8px] border border-slate-200 bg-white', !p.cover_image_url && 'hidden']} />
+        <p id="cover_status" class="text-[12px] text-muted mt-2"></p>
+      </div>
+
+      <!-- Gallery Images -->
+      <div class="border border-slate-200 rounded-[12px] p-4 bg-slate-50/50">
+        <div class="text-[13px] font-medium text-navy mb-3">Gallery Images (one URL per line)</div>
+        <div class="flex flex-wrap items-start gap-3">
+          <label class="block flex-1 min-w-[240px]">
+            <textarea id="gallery_images" name="gallery_images" rows="3" class="w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[13px] bg-white">{p.gallery_images}</textarea>
+          </label>
+          <div class="flex flex-col gap-2">
+            <div id="dropzone" class="px-4 py-5 rounded-[10px] border-2 border-dashed border-slate-300 bg-white text-center text-[12px] text-muted cursor-pointer hover:border-teal-500">
+              Drop images here or click to select
+              <input id="gallery_file" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" />
+            </div>
+            <p id="gallery_status" class="text-[12px] text-muted"></p>
+          </div>
+        </div>
+        <div id="gallery_previews" class="flex flex-wrap gap-2 mt-3">
+          {(p.gallery_images ? p.gallery_images.split(/\r?\n/).filter(Boolean) : []).map((url) => (
+            <img src={url} alt="Gallery preview" class="w-24 h-20 object-cover rounded-[8px] border border-slate-200" />
+          ))}
+        </div>
+      </div>
+
+      <!-- Links -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-100 pt-4">
+        <label class="block"><span class="text-[13px] font-medium text-navy">Video URL (YouTube / Loom)</span>
+          <input name="video_url" value={p.video_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        <label class="block"><span class="text-[13px] font-medium text-navy">Live URL</span>
+          <input name="live_url" value={p.live_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        <label class="block"><span class="text-[13px] font-medium text-navy">GitHub URL</span>
+          <input name="github_url" value={p.github_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        <label class="block"><span class="text-[13px] font-medium text-navy">Figma URL</span>
+          <input name="figma_url" value={p.figma_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+      </div>
+
+      <!-- Narrative -->
+      <div class="space-y-4 border-t border-slate-100 pt-4">
+        <label class="block"><span class="text-[13px] font-medium text-navy">Problem</span>
+          <textarea name="problem" rows="4" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.problem}</textarea></label>
+        <label class="block"><span class="text-[13px] font-medium text-navy">Solution</span>
+          <textarea name="solution" rows="4" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.solution}</textarea></label>
+        <label class="block"><span class="text-[13px] font-medium text-navy">Result</span>
+          <textarea name="result" rows="4" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.result}</textarea></label>
+      </div>
+
+      <!-- Testimonial -->
+      <div class="space-y-4 border-t border-slate-100 pt-4">
+        <div class="text-[13px] font-medium text-navy">Optional Testimonial</div>
+        <label class="block"><span class="text-[12px] text-muted">Quote</span>
+          <textarea name="testimonial_quote" rows="3" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.testimonial_quote}</textarea></label>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="block"><span class="text-[12px] text-muted">Author</span>
+            <input name="testimonial_author" value={p.testimonial_author} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+          <label class="block"><span class="text-[12px] text-muted">Role</span>
+            <input name="testimonial_role" value={p.testimonial_role} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
+        <label class="inline-flex items-center gap-2 text-[13px] font-medium text-navy cursor-pointer">
+          <input type="checkbox" name="published" checked={p.published} class="w-4 h-4 accent-teal-600" />
+          Published (uncheck to save as Draft)
+        </label>
+        <div class="flex items-center gap-3">
+          <a href="/admin/projects" class="text-[13px] text-muted hover:text-navy">Cancel</a>
+          <button type="submit" class="inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-[8px] bg-teal-600 hover:bg-teal-700 text-white text-[14px] font-medium">
+            {p.id ? 'Save changes' : 'Create project'}
+          </button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script define:vars={{ action }}>
+  const form = document.getElementById('project-form');
+  const status = document.getElementById('form-status');
+  const titleInput = document.getElementById('title');
+  const slugInput = document.getElementById('slug');
+  let slugTouched = Boolean(slugInput?.value);
+
+  function slugify(v) {
+    return v.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+  }
+  slugInput?.addEventListener('input', () => { slugTouched = true; });
+  titleInput?.addEventListener('input', () => {
+    if (!slugTouched && slugInput) slugInput.value = slugify(titleInput.value);
+  });
+
+  async function uploadFile(file, statusEl) {
+    const fd = new FormData();
+    fd.append('bucket', 'project-images');
+    fd.append('file', file);
+    if (statusEl) statusEl.textContent = `Uploading ${file.name}...`;
+    const res = await fetch('/api/upload', { method: 'POST', body: fd });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok || !json.url) throw new Error(json.error || 'Upload failed');
+    return json.url;
+  }
+
+  const coverFile = document.getElementById('cover_file');
+  const coverUrl = document.getElementById('cover_image_url');
+  const coverPreview = document.getElementById('cover_preview');
+  const coverStatus = document.getElementById('cover_status');
+  coverFile?.addEventListener('change', async () => {
+    const file = coverFile.files?.[0];
+    if (!file) return;
+    try {
+      const url = await uploadFile(file, coverStatus);
+      if (coverUrl) coverUrl.value = url;
+      if (coverPreview) { coverPreview.src = url; coverPreview.classList.remove('hidden'); }
+      if (coverStatus) coverStatus.textContent = 'Cover uploaded.';
+    } catch (e) {
+      if (coverStatus) coverStatus.textContent = e.message;
+    }
+  });
+
+  const dropzone = document.getElementById('dropzone');
+  const galleryFile = document.getElementById('gallery_file');
+  const galleryText = document.getElementById('gallery_images');
+  const galleryPreviews = document.getElementById('gallery_previews');
+  const galleryStatus = document.getElementById('gallery_status');
+
+  function addGalleryUrl(url) {
+    const current = galleryText.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+    current.push(url);
+    galleryText.value = current.join('\n');
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = 'Gallery preview';
+    img.className = 'w-24 h-20 object-cover rounded-[8px] border border-slate-200';
+    galleryPreviews.appendChild(img);
+  }
+
+  async function handleGalleryFiles(files) {
+    for (const file of files) {
+      try {
+        const url = await uploadFile(file, galleryStatus);
+        addGalleryUrl(url);
+      } catch (e) {
+        if (galleryStatus) galleryStatus.textContent = e.message;
+      }
+    }
+    if (galleryStatus) galleryStatus.textContent = 'Gallery uploads complete.';
+  }
+
+  dropzone?.addEventListener('click', () => galleryFile?.click());
+  galleryFile?.addEventListener('change', () => handleGalleryFiles(Array.from(galleryFile.files || [])));
+  dropzone?.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-teal-500'); });
+  dropzone?.addEventListener('dragleave', () => dropzone.classList.remove('border-teal-500'));
+  dropzone?.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropzone.classList.remove('border-teal-500');
+    handleGalleryFiles(Array.from(e.dataTransfer?.files || []));
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (status) status.textContent = 'Saving...';
+    const res = await fetch(action, { method: 'POST', body: new FormData(form) });
+    const json = await res.json().catch(() => ({}));
+    if (res.ok) {
+      window.location.href = '/admin/projects';
+    } else {
+      if (status) status.textContent = json.error || 'Save failed';
+    }
+  });
+</script>

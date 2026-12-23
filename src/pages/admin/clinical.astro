@@ -1,0 +1,151 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+import { getSupabaseAdmin } from '../../lib/supabase';
+import { DEFAULT_PROFILE } from '../../lib/content';
+
+export const prerender = false;
+
+const admin = getSupabaseAdmin();
+let row: any = null;
+if (admin) {
+  const { data } = await admin.from('clinical_profile').select('*').limit(1).maybeSingle();
+  row = data;
+}
+
+const p = {
+  active_title: row?.active_title ?? DEFAULT_PROFILE.brandSubtitle,
+  headline: row?.headline ?? DEFAULT_PROFILE.headline,
+  headline_accent: row?.headline_accent ?? DEFAULT_PROFILE.headlineAccent,
+  subheadline: row?.subheadline ?? DEFAULT_PROFILE.subheadline,
+  eyebrow: row?.eyebrow ?? DEFAULT_PROFILE.eyebrow,
+  availability_badge: row?.availability_badge ?? DEFAULT_PROFILE.availabilityBadge,
+  cv_url: row?.cv_url ?? DEFAULT_PROFILE.cvPath,
+  cv_label: row?.cv_label ?? DEFAULT_PROFILE.cvLabel,
+  meta_title: row?.meta_title ?? DEFAULT_PROFILE.metaTitle,
+  meta_description: row?.meta_description ?? DEFAULT_PROFILE.metaDescription,
+  timeline_heading: row?.timeline_heading ?? DEFAULT_PROFILE.timelineHeading,
+  timeline_subtext: row?.timeline_subtext ?? DEFAULT_PROFILE.timelineSubtext,
+  beyond_clinical_intro: row?.beyond_clinical_intro ?? DEFAULT_PROFILE.beyondClinicalIntro,
+  verification_bullets: (row?.verification_bullets ?? DEFAULT_PROFILE.verificationBullets).join('\n'),
+  snapshot_cards: JSON.stringify(row?.snapshot_cards ?? DEFAULT_PROFILE.snapshot, null, 2),
+  featured_milestone: JSON.stringify(row?.featured_milestone ?? DEFAULT_PROFILE.milestone, null, 2),
+  timeline: JSON.stringify(row?.timeline ?? DEFAULT_PROFILE.timeline, null, 2),
+};
+---
+<AdminLayout title="Clinical Profile" active="clinical">
+  <div class="max-w-[980px] space-y-6">
+    <div class="bg-white border border-slate-200 rounded-[14px] p-6">
+      <div class="flex items-start justify-between gap-4 mb-5">
+        <div>
+          <h2 class="text-[18px] font-display font-bold text-navy">Clinical profile content</h2>
+          <p class="text-[13px] text-slate-600 mt-1">Edits here power the homepage (`/`). JSON fields are for structured content (snapshot, milestone, timeline).</p>
+        </div>
+        <span id="save-status" class="text-[12px] text-muted"></span>
+      </div>
+
+      <form id="clinical-form" class="space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="block"><span class="text-[13px] font-medium text-navy">Active title / brand subtitle</span>
+            <input name="active_title" value={p.active_title} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+          <label class="block"><span class="text-[13px] font-medium text-navy">Availability badge</span>
+            <input name="availability_badge" value={p.availability_badge} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="block"><span class="text-[13px] font-medium text-navy">Eyebrow</span>
+            <input name="eyebrow" value={p.eyebrow} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+          <label class="block"><span class="text-[13px] font-medium text-navy">CV label</span>
+            <input name="cv_label" value={p.cv_label} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="block"><span class="text-[13px] font-medium text-navy">Headline</span>
+            <input name="headline" value={p.headline} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+          <label class="block"><span class="text-[13px] font-medium text-navy">Headline accent</span>
+            <input name="headline_accent" value={p.headline_accent} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        </div>
+        <label class="block"><span class="text-[13px] font-medium text-navy">Subheadline</span>
+          <textarea name="subheadline" rows="3" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.subheadline}</textarea></label>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="block"><span class="text-[13px] font-medium text-navy">Meta title (SEO)</span>
+            <input name="meta_title" value={p.meta_title} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+          <label class="block"><span class="text-[13px] font-medium text-navy">Meta description (SEO)</span>
+            <input name="meta_description" value={p.meta_description} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        </div>
+
+        <label class="block"><span class="text-[13px] font-medium text-navy">Verification bullets (one per line)</span>
+          <textarea name="verification_bullets" rows="4" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.verification_bullets}</textarea></label>
+
+        <div class="border border-slate-200 rounded-[12px] p-4 bg-slate-50/50">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <label class="block flex-1 min-w-[240px]"><span class="text-[13px] font-medium text-navy">Clinical CV URL (PDF)</span>
+              <input id="cv_url" name="cv_url" value={p.cv_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px] bg-white" placeholder="/cv/ritji-ishaku-clinical-cv.pdf or https://..." /></label>
+            <div>
+              <label class="inline-flex items-center justify-center px-4 py-2.5 rounded-[8px] border border-slate-300 bg-white hover:bg-slate-50 text-[13px] font-medium cursor-pointer">
+                Upload CV PDF
+                <input id="cv_file" type="file" accept="application/pdf" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <p id="cv-upload-status" class="text-[12px] text-muted mt-2">Upload a PDF to Supabase Storage and auto-fill the URL.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <label class="block"><span class="text-[13px] font-medium text-navy">Timeline heading</span>
+            <input name="timeline_heading" value={p.timeline_heading} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+          <label class="block"><span class="text-[13px] font-medium text-navy">Timeline subtext</span>
+            <input name="timeline_subtext" value={p.timeline_subtext} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        </div>
+        <label class="block"><span class="text-[13px] font-medium text-navy">Beyond clinical intro</span>
+          <textarea name="beyond_clinical_intro" rows="3" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.beyond_clinical_intro}</textarea></label>
+
+        <label class="block"><span class="text-[13px] font-medium text-navy">Snapshot cards (JSON array: [{"{"}"value","label"{"}"}])</span>
+          <textarea name="snapshot_cards" rows="8" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[13px] font-mono">{p.snapshot_cards}</textarea></label>
+
+        <label class="block"><span class="text-[13px] font-medium text-navy">Featured milestone (JSON object)</span>
+          <textarea name="featured_milestone" rows="10" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[13px] font-mono">{p.featured_milestone}</textarea></label>
+
+        <label class="block"><span class="text-[13px] font-medium text-navy">Timeline (JSON array)</span>
+          <textarea name="timeline" rows="14" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[13px] font-mono">{p.timeline}</textarea></label>
+
+        <div class="flex items-center gap-3 pt-2">
+          <button type="submit" class="inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-[8px] bg-teal-600 hover:bg-teal-700 text-white text-[14px] font-medium">Save clinical profile</button>
+          <a href="/" target="_blank" class="text-[13px] text-teal-700 hover:underline">View homepage ↗</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('clinical-form') as HTMLFormElement | null;
+    const status = document.getElementById('save-status');
+    const cvFile = document.getElementById('cv_file') as HTMLInputElement | null;
+    const cvUrl = document.getElementById('cv_url') as HTMLInputElement | null;
+    const cvStatus = document.getElementById('cv-upload-status');
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (status) status.textContent = 'Saving...';
+      const fd = new FormData(form);
+      const res = await fetch('/api/admin/clinical', { method: 'POST', body: fd });
+      const json = await res.json().catch(() => ({}));
+      if (status) status.textContent = res.ok ? 'Saved.' : (json.error || 'Save failed');
+    });
+
+    cvFile?.addEventListener('change', async () => {
+      const file = cvFile.files?.[0];
+      if (!file) return;
+      if (cvStatus) cvStatus.textContent = 'Uploading CV...';
+      const fd = new FormData();
+      fd.append('bucket', 'cv-files');
+      fd.append('file', file);
+      const res = await fetch('/api/upload', { method: 'POST', body: fd });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.url) {
+        if (cvUrl) cvUrl.value = json.url;
+        if (cvStatus) cvStatus.textContent = 'CV uploaded. Click "Save clinical profile" to persist.';
+      } else {
+        if (cvStatus) cvStatus.textContent = json.error || 'Upload failed.';
+      }
+    });
+  </script>
+</AdminLayout>

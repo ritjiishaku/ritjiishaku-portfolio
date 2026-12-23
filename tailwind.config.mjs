@@ -11,7 +11,7 @@ export default {
         'off-white':'#F7F9FC',
         green:      '#1D9E75',
         'red-soft': '#D85A30',
-        muted:      '#64748B',
+        muted:      '#475569',
       },
       fontFamily: {
         display: ['Playfair Display', 'Georgia', 'Times New Roman', 'serif'],
