@@ -206,28 +206,28 @@ export const ACCENT_THEMES: Record<AccentColor, AccentTheme> = {
  * Built ahead of time for future clinical practice.
  */
 export const activeProfile: ClinicalProfile = {
-  brandSubtitle: 'RN, RNA · Nurse Anaesthetist & Site Medic',
-  roleLabel: 'Ritji Ishaku, RN, RNA — Registered Nurse Anaesthetist',
-  availabilityBadge: 'Available for Clinical & Site Medic Roles',
-  metaTitle: 'Ritji Ishaku, RN, RNA — Registered Nurse Anaesthetist',
+  brandSubtitle: 'RN, RNA · Registered Nurse Anaesthetist',
+  roleLabel: 'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
+  availabilityBadge: 'Available for Clinical Roles',
+  metaTitle: 'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
   metaDescription:
-    'Registered Nurse Anaesthetist with 7+ years of frontline clinical experience across perioperative care, emergency response, and industrial site medicine—open to hospital, surgical, academic, and remote site medic roles across any industry, while building intelligent systems for healthcare and business.',
-  eyebrow: 'Registered Nurse Anaesthetist (RN, RNA) · Clinical & Emergency Practice',
+    'Registered Nurse Anaesthetist with 7+ years of clinical experience across perioperative care and emergency response, building intelligent systems for healthcare and business.',
+  eyebrow: 'RN, RNA · Registered Nurse Anaesthetist',
   headline: 'Clinical precision in care.',
   headlineAccent: 'Structured systems beyond the bedside.',
   subheadline:
-    'Registered Nurse Anaesthetist with 7+ years of frontline clinical experience across perioperative care, emergency response, and industrial site medicine—open to hospital, surgical, academic, and remote site medic roles across any industry, while building intelligent systems for healthcare and business.',
+    'Registered Nurse Anaesthetist with 7+ years of clinical experience across perioperative care and emergency response, building intelligent systems for healthcare and business.',
   verificationBullets: [
     'Registered Nurse Anaesthetist (RN, RNA) · Active Practising Licence',
     '7+ Years Frontline Clinical & Emergency Response Experience',
-    'Open to Hospital, Surgical, Academia & Site Medic Roles (Any Industry)',
+    'Open to Hospital, Surgical & Academic Roles',
   ],
   cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
   cvLabel: 'Download Clinical CV',
   snapshot: [
     {
       value: '7+ Years',
-      label: 'Frontline Nursing & Clinical Experience (Perioperative, Emergency & Site Medicine)',
+      label: 'Frontline Nursing & Clinical Experience (Perioperative & Emergency Care)',
     },
     {
       value: 'RN, RNA',
@@ -239,7 +239,7 @@ export const activeProfile: ClinicalProfile = {
     },
     {
       value: 'Versatile Roles',
-      label: 'Hospitals, Surgical Centres, Academia & Site Medic Roles (Any Industry)',
+      label: 'Hospitals, Surgical Centres & Academia',
     },
   ],
   milestone: {

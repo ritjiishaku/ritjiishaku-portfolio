@@ -48,6 +48,19 @@ function safeJson<T>(value: unknown, fallback: T): T {
   return value as T;
 }
 
+function containsSiteMedicReference(value: unknown): boolean {
+  return /\bsite medic(?:ine)?\b/i.test(JSON.stringify(value));
+}
+
+function publicProfileText(value: unknown, fallback: string): string {
+  return typeof value === 'string' && !containsSiteMedicReference(value) ? value : fallback;
+}
+
+function publicProfileData<T>(value: unknown, fallback: T): T {
+  const parsed = safeJson(value, fallback);
+  return containsSiteMedicReference(parsed) ? fallback : parsed;
+}
+
 function mapSiteSettings(row: any): SiteSettings {
   return {
     name: row.name ?? DEFAULT_SITE_SETTINGS.name,
@@ -62,19 +75,19 @@ function mapSiteSettings(row: any): SiteSettings {
 
 function mapClinicalProfile(row: any): ClinicalProfile {
   return {
-    brandSubtitle: row.active_title ?? row.brand_subtitle ?? DEFAULT_PROFILE.brandSubtitle,
-    roleLabel: row.role_label ?? row.active_title ?? DEFAULT_PROFILE.roleLabel,
-    availabilityBadge: row.availability_badge ?? DEFAULT_PROFILE.availabilityBadge,
-    metaTitle: row.meta_title ?? row.active_title ?? DEFAULT_PROFILE.metaTitle,
-    metaDescription: row.meta_description ?? row.subheadline ?? DEFAULT_PROFILE.metaDescription,
-    eyebrow: row.eyebrow ?? DEFAULT_PROFILE.eyebrow,
-    headline: row.headline ?? DEFAULT_PROFILE.headline,
-    headlineAccent: row.headline_accent ?? DEFAULT_PROFILE.headlineAccent,
-    subheadline: row.subheadline ?? DEFAULT_PROFILE.subheadline,
-    verificationBullets: safeJson(row.verification_bullets, DEFAULT_PROFILE.verificationBullets),
+    brandSubtitle: publicProfileText(row.active_title ?? row.brand_subtitle, DEFAULT_PROFILE.brandSubtitle),
+    roleLabel: publicProfileText(row.role_label ?? row.active_title, DEFAULT_PROFILE.roleLabel),
+    availabilityBadge: publicProfileText(row.availability_badge, DEFAULT_PROFILE.availabilityBadge),
+    metaTitle: publicProfileText(row.meta_title ?? row.active_title, DEFAULT_PROFILE.metaTitle),
+    metaDescription: publicProfileText(row.meta_description ?? row.subheadline, DEFAULT_PROFILE.metaDescription),
+    eyebrow: publicProfileText(row.eyebrow, DEFAULT_PROFILE.eyebrow),
+    headline: publicProfileText(row.headline, DEFAULT_PROFILE.headline),
+    headlineAccent: publicProfileText(row.headline_accent, DEFAULT_PROFILE.headlineAccent),
+    subheadline: publicProfileText(row.subheadline, DEFAULT_PROFILE.subheadline),
+    verificationBullets: publicProfileData(row.verification_bullets, DEFAULT_PROFILE.verificationBullets),
     cvPath: row.cv_url ?? DEFAULT_PROFILE.cvPath,
     cvLabel: row.cv_label ?? DEFAULT_PROFILE.cvLabel,
-    snapshot: safeJson(row.snapshot_cards, DEFAULT_PROFILE.snapshot),
+    snapshot: publicProfileData(row.snapshot_cards, DEFAULT_PROFILE.snapshot),
     milestone: safeJson(row.featured_milestone, DEFAULT_PROFILE.milestone),
     timelineHeading: row.timeline_heading ?? DEFAULT_PROFILE.timelineHeading,
     timelineSubtext: row.timeline_subtext ?? DEFAULT_PROFILE.timelineSubtext,
