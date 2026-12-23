@@ -230,7 +230,7 @@ select
   'Clinical Practice & Systems.',
   'Clinical anaesthesia, emergency response, and healthcare systems.',
   '[{"phase":"Current","title":"Registered Nurse Anaesthetist (RN, RNA)","description":"Perioperative anaesthesia, airway management, pain control, and emergency resuscitation.","status":"current"},{"phase":"Qualification · Completed","title":"Post-Basic Nurse Anaesthesia Residency","description":"18-month specialty residency in anaesthesia, airway management, and resuscitation.","status":"current"},{"phase":"Experience","title":"Site Medic — Industrial, Construction & Oil & Gas Operations","description":"7+ years providing urgent and occupational care across industrial, construction, and oil & gas settings.","highlights":["Sterling Oil (2025–present): Emergency response and medevac coordination.","OCCPL Clinic (2021–2025): Trauma care and occupational health.","Famous Hospital & Magani Clinic (2019–2021): Acute and ward nursing."],"status":"current"},{"phase":"Postgraduate","title":"BNSc / MSc Health Informatics & PhD","description":"Applying health informatics and AI to perioperative and critical care.","status":"future"}]'::jsonb,
-  'Alongside clinical practice, I design digital products, build scalable web software, and engineer AI automation and data pipelines for businesses and healthcare teams.'
+  'Alongside clinical practice, I apply design and engineering to practical healthcare and operational challenges.'
 where not exists (select 1 from public.clinical_profile);
 
 insert into public.tracks (slug, title, short_title, tagline, accent_color, availability_badge, hero_headline, positioning_summary, home_description, services, skills, calendly_url, cv_url, cv_label, sort_order)

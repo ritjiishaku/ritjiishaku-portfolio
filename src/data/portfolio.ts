@@ -293,7 +293,7 @@ export const activeProfile: ClinicalProfile = {
     },
   ],
   beyondClinicalIntro:
-    'Alongside clinical practice, I design digital products, build scalable web software, and engineer AI automation and data pipelines for businesses and healthcare teams.',
+    'Alongside clinical practice, I apply design and engineering to practical healthcare and operational challenges.',
 };
 
 export const TECHNICAL_TRACKS: TechnicalTrack[] = [
