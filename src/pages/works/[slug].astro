@@ -5,20 +5,16 @@ import TrackServices from '../../components/works/TrackServices.astro';
 import TrackStack from '../../components/works/TrackStack.astro';
 import CaseStudiesGrid from '../../components/works/CaseStudiesGrid.astro';
 import TrackSwitcher from '../../components/works/TrackSwitcher.astro';
-import { TECHNICAL_TRACKS, type TechnicalTrack } from '../../data/portfolio';
+import { getTrackBySlug } from '../../lib/content';
 
-export function getStaticPaths() {
-  return TECHNICAL_TRACKS.map((track) => ({
-    params: { slug: track.slug },
-    props: { track },
-  }));
+export const prerender = false;
+
+const slug = Astro.params.slug ?? '';
+const track = await getTrackBySlug(slug);
+
+if (!track) {
+  return Astro.redirect('/');
 }
-
-interface Props {
-  track: TechnicalTrack;
-}
-
-const { track } = Astro.props;
 ---
 
 <Layout
