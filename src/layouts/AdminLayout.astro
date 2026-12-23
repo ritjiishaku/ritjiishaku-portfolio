@@ -28,43 +28,128 @@ const nav = [
   </head>
   <body class="bg-off-white text-navy font-body antialiased min-h-screen">
     <div class="min-h-screen md:flex">
-      <aside class="bg-navy text-white md:w-[260px] md:min-h-screen shrink-0 border-b md:border-b-0 md:border-r border-white/10">
-        <div class="px-5 py-5 border-b border-white/10">
-          <a href="/" class="block">
+      <!-- Mobile sticky top bar -->
+      <div class="sticky top-0 z-30 bg-navy text-white border-b border-white/10 px-4 py-3 flex items-center justify-between gap-3 md:hidden">
+        <a href="/admin" class="min-w-0">
+          <div class="text-[16px] font-display font-bold leading-tight truncate">Ritji Ishaku</div>
+          <div class="text-[9px] uppercase tracking-[0.14em] text-white/60 mt-0.5">Portfolio Admin</div>
+        </a>
+        <button
+          type="button"
+          data-admin-menu-toggle
+          aria-label="Open admin menu"
+          aria-expanded="false"
+          aria-controls="admin-sidebar"
+          class="w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-[8px] border border-white/20 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 transition-colors"
+        >
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile drawer backdrop -->
+      <div data-admin-backdrop class="admin-menu-backdrop fixed inset-0 z-40 hidden md:hidden" aria-hidden="true"></div>
+
+      <!-- Sidebar: slide-out drawer on mobile, sticky column on desktop -->
+      <aside
+        id="admin-sidebar"
+        data-admin-sidebar
+        aria-label="Admin sidebar"
+        class="admin-sidebar fixed top-0 bottom-0 left-0 z-50 w-[280px] max-w-[85vw] bg-navy text-white flex flex-col border-r border-white/10 md:sticky md:top-0 md:bottom-auto md:h-screen md:w-[260px] md:max-w-none md:overflow-y-auto"
+      >
+        <div class="px-5 py-5 border-b border-white/10 flex items-center justify-between gap-2">
+          <a href="/" class="block min-w-0">
             <div class="text-[18px] font-display font-bold leading-tight">Ritji Ishaku</div>
             <div class="text-[10px] uppercase tracking-[0.14em] text-white/60 mt-1">Portfolio Admin</div>
           </a>
+          <button
+            type="button"
+            data-admin-menu-close
+            aria-label="Close admin menu"
+            class="md:hidden w-11 h-11 shrink-0 inline-flex items-center justify-center rounded-[8px] border border-white/20 hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 transition-colors"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 6l12 12M18 6L6 18" />
+            </svg>
+          </button>
         </div>
-        <nav class="px-3 py-4 flex md:flex-col gap-1 overflow-x-auto" aria-label="Admin navigation">
+
+        <nav class="px-3 py-4 flex flex-col gap-1 flex-1" aria-label="Admin navigation">
           {nav.map((item) => (
             <a
               href={item.href}
               class:list={[
-                'px-3 py-2.5 rounded-[8px] text-[13px] font-medium whitespace-nowrap transition-colors',
+                'flex items-center min-h-[44px] px-3 py-2.5 rounded-[8px] text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300',
                 active === item.key ? 'bg-teal-600 text-white' : 'text-white/75 hover:bg-white/10 hover:text-white',
               ]}
+              aria-current={active === item.key ? 'page' : undefined}
             >
               {item.label}
             </a>
           ))}
         </nav>
-        <div class="px-3 py-4 md:mt-auto border-t border-white/10">
-          <a href="/" class="block px-3 py-2 text-[13px] text-white/65 hover:text-white transition-colors">View site ↗</a>
+
+        <div class="px-3 py-4 mt-auto border-t border-white/10 space-y-1">
+          <a href="/" class="flex items-center min-h-[44px] px-3 py-2 text-[13px] text-white/65 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 rounded-[8px]">View site ↗</a>
           <form method="POST" action="/api/auth/logout">
-            <button type="submit" class="w-full text-left px-3 py-2 text-[13px] text-white/65 hover:text-white transition-colors">Log out</button>
+            <button type="submit" class="w-full text-left flex items-center min-h-[44px] px-3 py-2 text-[13px] text-white/65 hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-300 rounded-[8px]">Log out</button>
           </form>
         </div>
       </aside>
 
       <div class="flex-1 min-w-0">
-        <header class="bg-white border-b border-slate-200 px-5 md:px-8 py-4 flex items-center justify-between gap-4">
-          <h1 class="text-[22px] md:text-[26px] font-display font-bold text-navy leading-tight">{title}</h1>
+        <header class="bg-white border-b border-slate-200 px-4 sm:px-5 md:px-8 py-4 flex items-center justify-between gap-4">
+          <h1 class="text-[20px] md:text-[26px] font-display font-bold text-navy leading-tight">{title}</h1>
           <div class="text-[12px] text-slate-500 font-body hidden sm:block">Signed in as admin</div>
         </header>
-        <main class="px-5 md:px-8 py-6 md:py-8">
+        <main class="px-4 sm:px-5 md:px-8 py-5 md:py-8">
           <slot />
         </main>
       </div>
     </div>
+
+    <script>
+      const sidebar = document.querySelector<HTMLElement>('[data-admin-sidebar]');
+      const backdrop = document.querySelector<HTMLElement>('[data-admin-backdrop]');
+      const toggle = document.querySelector<HTMLButtonElement>('[data-admin-menu-toggle]');
+      const closeBtn = document.querySelector<HTMLButtonElement>('[data-admin-menu-close]');
+
+      const openMenu = () => {
+        sidebar?.classList.add('is-open');
+        backdrop?.classList.remove('hidden');
+        backdrop?.classList.add('is-open');
+        toggle?.setAttribute('aria-expanded', 'true');
+        toggle?.setAttribute('aria-label', 'Close admin menu');
+        document.body.style.overflow = 'hidden';
+        closeBtn?.focus();
+      };
+
+      const closeMenu = () => {
+        sidebar?.classList.remove('is-open');
+        backdrop?.classList.remove('is-open');
+        backdrop?.classList.add('hidden');
+        toggle?.setAttribute('aria-expanded', 'false');
+        toggle?.setAttribute('aria-label', 'Open admin menu');
+        document.body.style.overflow = '';
+      };
+
+      toggle?.addEventListener('click', () => {
+        if (sidebar?.classList.contains('is-open')) closeMenu();
+        else openMenu();
+      });
+      closeBtn?.addEventListener('click', closeMenu);
+      backdrop?.addEventListener('click', closeMenu);
+      sidebar?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && sidebar?.classList.contains('is-open')) {
+          closeMenu();
+          toggle?.focus();
+        }
+      });
+      window.matchMedia('(min-width: 768px)').addEventListener('change', (e) => {
+        if (e.matches) closeMenu();
+      });
+    </script>
   </body>
 </html>

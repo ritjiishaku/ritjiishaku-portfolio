@@ -59,7 +59,7 @@ if (admin) {
   </div>
 
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-    <div class="bg-white border border-slate-200 rounded-[14px] p-6">
+    <div class="bg-white border border-slate-200 rounded-[14px] p-4 sm:p-6">
       <h2 class="text-[18px] font-display font-bold text-navy mb-4">Projects per track</h2>
       <div class="space-y-3">
         {DEFAULT_TRACKS.map((t) => (
@@ -75,7 +75,7 @@ if (admin) {
       {lastUpdated && <p class="text-[12px] text-muted mt-4">Last project update: {new Date(lastUpdated).toLocaleString()}</p>}
     </div>
 
-    <div class="bg-white border border-slate-200 rounded-[14px] p-6">
+    <div class="bg-white border border-slate-200 rounded-[14px] p-4 sm:p-6">
       <h2 class="text-[18px] font-display font-bold text-navy mb-4">Quick actions</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <a href="/admin/clinical" class="block px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">Edit Clinical Profile</a>
