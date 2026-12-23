@@ -423,7 +423,7 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
         solution:
           'Established a calm navy-and-off-white typographic system (Playfair Display + DM Sans) with subtle track-scoped accent tokens and progressive disclosure.',
         result:
-          'Delivered a cohesive, responsive static architecture that positions clinical authority first while guiding technical visitors into focused case studies.',
+          'Delivered a cohesive, responsive, server-rendered architecture that positions clinical authority first while guiding technical visitors into focused case studies.',
         role: 'Product Designer & Frontend Architect',
         timeline: '2 Weeks',
         tags: ['Design Tokens', 'Typography', 'Information Architecture', 'Tailwind CSS'],
@@ -487,16 +487,16 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
         slug: 'multi-track-portfolio-architecture',
         title: 'Clinical & Multi-Track Portfolio Architecture',
         summary:
-          'Static, data-driven Astro + TypeScript portfolio engineered with dynamic route generation, zero-runtime bloat, and strict accessibility.',
+          'Server-rendered, data-driven Astro + TypeScript portfolio backed by Supabase, with dynamic routes, lean client-side JavaScript, and strict accessibility.',
         problem:
           'Maintaining separate sites or hardcoded pages for clinical nursing and four technical tracks creates duplicated layouts and brittle updates.',
         solution:
-          'Architected a typed single-source-of-truth data model (src/data/portfolio.ts) powering static dynamic routes (/works/[slug]), modular Astro components, and Formspree/WhatsApp integrations.',
+          'Architected a typed data model with local defaults (src/data/portfolio.ts) and a Supabase CMS powering dynamic routes (/works/[slug]), modular Astro components, and Formspree/WhatsApp integrations.',
         result:
-          '100% static build with clean URLs, sub-second page loads, and effortless addition of new projects and CV assets.',
+          'Server-rendered pages with clean URLs, fast loads, and effortless addition of new projects and CV assets via the /admin CMS.',
         role: 'Full-Stack Web Engineer',
         timeline: '2 Weeks',
-        tags: ['Astro', 'TypeScript', 'Tailwind CSS', 'Static Generation'],
+        tags: ['Astro', 'TypeScript', 'Tailwind CSS', 'Supabase CMS'],
         coverImage: '/images/projects/swe-portfolio-architecture.svg',
         liveUrl: SITE_CONFIG.siteUrl,
         githubUrl: SITE_CONFIG.github,

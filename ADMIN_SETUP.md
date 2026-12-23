@@ -6,14 +6,14 @@ This project includes a self-hosted admin dashboard at `/admin` backed by Supaba
 1. Create a free project at https://supabase.com.
 2. In **SQL Editor**, run the full migration: `supabase/schema.sql`.
    - Creates tables: `site_settings`, `clinical_profile`, `tracks`, `projects`
-   - Enables RLS (public read for published content, authenticated write)
+   - Enables RLS (public read for published content, writes restricted to the single admin UID in `supabase/schema.sql`)
    - Creates public storage buckets: `project-images`, `cv-files`
    - Seeds your existing site settings, clinical profile, 4 tracks, and projects
 
 ## 2) Create the admin user
 1. In Supabase Dashboard go to **Authentication > Users**.
 2. Create a user with your email + password (this is the only admin account).
-3. (Optional hardening) Tighten RLS policies to your specific UID instead of `authenticated` for writes.
+3. Table and storage write policies in `supabase/schema.sql` are locked to your admin UID (`404dd4aa-b21d-4b05-bcbe-6d0fb75f327c`). If you already ran an older version of the schema, rerun the RLS policy blocks from `supabase/schema.sql` in the SQL Editor to replace the broader `authenticated` policies. If you ever change admin accounts, update that UID in the policies.
 
 ## 3) Environment variables
 Copy `.env.example` to `.env` and fill values from Supabase **Project Settings > API**:
@@ -41,7 +41,7 @@ If env vars are missing, public pages fall back to the local defaults in `src/da
 
 ## 5) What you can manage in `/admin`
 - **Clinical Profile**: headline, subheadline, availability, snapshot cards, featured milestone, timeline, and clinical CV PDF upload.
-- **Technical Tracks**: tagline, availability badge, services (3 bullets), skills, Calendly URL, and per-track PDF CV upload.
+- **Technical Tracks**: tagline, availability badge, services (3 bullets), skills, Calendly URL, and per-track PDF CV upload. Seeded `/cv/ritji-ishaku-*.pdf` paths are placeholders; upload each track's PDF here to replace the clinical CV fallback.
 - **Projects**: create/edit/delete case studies per track, publish/draft toggle, cover + gallery image uploads, video/live/github/figma links, problem/solution/result, testimonial.
 - **Settings**: name, email, WhatsApp, LinkedIn, site URL, OG image.
 

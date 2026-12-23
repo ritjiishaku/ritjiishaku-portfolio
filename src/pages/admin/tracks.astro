@@ -1,4 +1,6 @@
 ---
+import { existsSync } from 'node:fs';
+import { resolve } from 'node:path';
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
 import { DEFAULT_TRACKS } from '../../lib/content';
@@ -27,6 +29,10 @@ const tracks = DEFAULT_TRACKS.map((def, idx) => {
     calendly_url: row?.calendly_url ?? def.calendlyUrl,
     cv_url: row?.cv_url ?? def.cvPath,
     cv_label: row?.cv_label ?? def.cvLabel,
+    cv_missing: (() => {
+      const url = row?.cv_url ?? def.cvPath;
+      return Boolean(url && !/^https?:\/\//i.test(url) && url.startsWith('/') && !existsSync(resolve(process.cwd(), 'public', url.slice(1))));
+    })(),
     services: (row?.services ?? def.services).join('\n'),
     skills: (row?.skills ?? def.skills).join('\n'),
     sort_order: row?.sort_order ?? idx,
@@ -92,6 +98,9 @@ const tracks = DEFAULT_TRACKS.map((def, idx) => {
               </label>
             </div>
             <p class="text-[12px] text-muted mt-2" data-upload-status={t.slug}></p>
+            {t.cv_missing && (
+              <p class="text-[12px] text-amber-700 mt-1">Placeholder CV path — download buttons currently fall back to the clinical CV. Upload a PDF above to enable this track's CV.</p>
+            )}
           </div>
 
           <div class="flex items-center gap-3">

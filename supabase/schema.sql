@@ -131,15 +131,27 @@ create policy "Public read tracks" on public.tracks for select using (true);
 drop policy if exists "Public read published projects" on public.projects;
 create policy "Public read published projects" on public.projects for select using (published = true);
 
--- Authenticated admin writes (single-admin portfolio; tighten to specific UID if desired)
+-- Admin-only writes (single admin account: 404dd4aa-b21d-4b05-bcbe-6d0fb75f327c).
 drop policy if exists "Admin manage site_settings" on public.site_settings;
-create policy "Admin manage site_settings" on public.site_settings for all to authenticated using (true) with check (true);
+create policy "Admin manage site_settings" on public.site_settings
+  for all to authenticated
+  using (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid)
+  with check (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid);
 drop policy if exists "Admin manage clinical_profile" on public.clinical_profile;
-create policy "Admin manage clinical_profile" on public.clinical_profile for all to authenticated using (true) with check (true);
+create policy "Admin manage clinical_profile" on public.clinical_profile
+  for all to authenticated
+  using (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid)
+  with check (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid);
 drop policy if exists "Admin manage tracks" on public.tracks;
-create policy "Admin manage tracks" on public.tracks for all to authenticated using (true) with check (true);
+create policy "Admin manage tracks" on public.tracks
+  for all to authenticated
+  using (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid)
+  with check (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid);
 drop policy if exists "Admin manage projects" on public.projects;
-create policy "Admin manage projects" on public.projects for all to authenticated using (true) with check (true);
+create policy "Admin manage projects" on public.projects
+  for all to authenticated
+  using (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid)
+  with check (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid);
 
 -- =========================
 -- STORAGE BUCKETS
@@ -153,25 +165,39 @@ insert into storage.buckets (id, name, public)
 values ('cv-files', 'cv-files', true)
 on conflict (id) do nothing;
 
--- Storage policies (public read, authenticated write)
+-- Storage policies (public read, admin-only write)
 drop policy if exists "Public read project-images" on storage.objects;
 create policy "Public read project-images" on storage.objects for select using (bucket_id = 'project-images');
 drop policy if exists "Public read cv-files" on storage.objects;
 create policy "Public read cv-files" on storage.objects for select using (bucket_id = 'cv-files');
 
 drop policy if exists "Auth upload project-images" on storage.objects;
-create policy "Auth upload project-images" on storage.objects for insert to authenticated with check (bucket_id = 'project-images');
+create policy "Auth upload project-images" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'project-images' and auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid);
 drop policy if exists "Auth update project-images" on storage.objects;
-create policy "Auth update project-images" on storage.objects for update to authenticated using (bucket_id = 'project-images');
+create policy "Auth update project-images" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'project-images' and auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid)
+  with check (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid);
 drop policy if exists "Auth delete project-images" on storage.objects;
-create policy "Auth delete project-images" on storage.objects for delete to authenticated using (bucket_id = 'project-images');
+create policy "Auth delete project-images" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'project-images' and auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid);
 
 drop policy if exists "Auth upload cv-files" on storage.objects;
-create policy "Auth upload cv-files" on storage.objects for insert to authenticated with check (bucket_id = 'cv-files');
+create policy "Auth upload cv-files" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'cv-files' and auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid);
 drop policy if exists "Auth update cv-files" on storage.objects;
-create policy "Auth update cv-files" on storage.objects for update to authenticated using (bucket_id = 'cv-files');
+create policy "Auth update cv-files" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'cv-files' and auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid)
+  with check (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid);
 drop policy if exists "Auth delete cv-files" on storage.objects;
-create policy "Auth delete cv-files" on storage.objects for delete to authenticated using (bucket_id = 'cv-files');
+create policy "Auth delete cv-files" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'cv-files' and auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid);
 
 -- =========================
 -- SEED DATA
@@ -218,9 +244,9 @@ on conflict (slug) do nothing;
 insert into public.projects (track_slug, slug, title, summary, problem, solution, result, role, timeline, tags, cover_image_url, gallery_images, video_url, live_url, github_url, figma_url, testimonial, status, published, sort_order)
 values
 ('ux-ui','clinic-intake-ux-system','Clinic Front-Desk & Patient Intake UX System','Mobile-first intake and triage interface designed for private clinics transitioning away from paper forms and ad-hoc WhatsApp threads.','Front-desk staff and nurses spent up to 20 minutes manually transcribing paper intake forms while juggling walk-in patients and WhatsApp inquiries.','Mapped the end-to-end ward and reception flow to design a three-step mobile intake flow and staff dashboard built around clear visual hierarchy and zero-training usability.','Structured clinical intake screens ready for WhatsApp and web deployment, reducing perceived onboarding friction for non-technical clinic staff.','Lead UX/UI Designer','4 Weeks','["Clinical UX","Mobile-First UI","User Flows","Design System"]'::jsonb,'/images/projects/ux-clinic-intake.svg','[]'::jsonb,null,null,null,null,null,null,true,1),
-('ux-ui','unified-clinical-brand-system','Ritji Ishaku Unified Clinical & Technical Brand System','Editorial design system and multi-track information architecture unifying clinical credentials with four distinct technical disciplines.','Multidisciplinary practitioners often confuse recruiters and clients when clinical nursing credentials and software/AI portfolios compete on a single cluttered page.','Established a calm navy-and-off-white typographic system (Playfair Display + DM Sans) with subtle track-scoped accent tokens and progressive disclosure.','Delivered a cohesive, responsive static architecture that positions clinical authority first while guiding technical visitors into focused case studies.','Product Designer & Frontend Architect','2 Weeks','["Design Tokens","Typography","Information Architecture","Tailwind CSS"]'::jsonb,'/images/projects/ux-brand-system.svg','[]'::jsonb,null,'https://www.ritjiishaku.com',null,null,null,null,true,2),
+('ux-ui','unified-clinical-brand-system','Ritji Ishaku Unified Clinical & Technical Brand System','Editorial design system and multi-track information architecture unifying clinical credentials with four distinct technical disciplines.','Multidisciplinary practitioners often confuse recruiters and clients when clinical nursing credentials and software/AI portfolios compete on a single cluttered page.','Established a calm navy-and-off-white typographic system (Playfair Display + DM Sans) with subtle track-scoped accent tokens and progressive disclosure.','Delivered a cohesive, responsive, server-rendered architecture that positions clinical authority first while guiding technical visitors into focused case studies.','Product Designer & Frontend Architect','2 Weeks','["Design Tokens","Typography","Information Architecture","Tailwind CSS"]'::jsonb,'/images/projects/ux-brand-system.svg','[]'::jsonb,null,'https://www.ritjiishaku.com',null,null,null,null,true,2),
 ('ux-ui','perioperative-readiness-ui','Perioperative Checklist & Emergency Readiness UI','Tablet-friendly perioperative safety and remote clinic readiness checklist interface tailored for rapid pre-procedure verification.','Remote site clinics and busy surgical teams rely on dense paper checklists that are slow to audit under time pressure.','Designing a high-contrast, touch-friendly checklist prototype focused on airway readiness, medication verification, and rapid incident escalation.','Interactive Figma prototype and usability walkthrough currently in production.','Product & Clinical UX Designer','In Progress','["Healthcare UI","Prototyping","Airway Safety"]'::jsonb,'/images/projects/ux-perioperative-checklist.svg','[]'::jsonb,null,null,null,null,null,'coming-soon',true,3),
-('software-engineering','multi-track-portfolio-architecture','Clinical & Multi-Track Portfolio Architecture','Static, data-driven Astro + TypeScript portfolio engineered with dynamic route generation, zero-runtime bloat, and strict accessibility.','Maintaining separate sites or hardcoded pages for clinical nursing and four technical tracks creates duplicated layouts and brittle updates.','Architected a typed single-source-of-truth data model (src/data/portfolio.ts) powering static dynamic routes (/works/[slug]), modular Astro components, and Formspree/WhatsApp integrations.','100% static build with clean URLs, sub-second page loads, and effortless addition of new projects and CV assets.','Full-Stack Web Engineer','2 Weeks','["Astro","TypeScript","Tailwind CSS","Static Generation"]'::jsonb,'/images/projects/swe-portfolio-architecture.svg','[]'::jsonb,null,'https://www.ritjiishaku.com','https://github.com/ritjiishaku',null,null,null,true,1),
+('software-engineering','multi-track-portfolio-architecture','Clinical & Multi-Track Portfolio Architecture','Server-rendered, data-driven Astro + TypeScript portfolio backed by Supabase, with dynamic routes, lean client-side JavaScript, and strict accessibility.','Maintaining separate sites or hardcoded pages for clinical nursing and four technical tracks creates duplicated layouts and brittle updates.','Architected a typed data model with local defaults (src/data/portfolio.ts) and a Supabase CMS powering dynamic routes (/works/[slug]), modular Astro components, and Formspree/WhatsApp integrations.','Server-rendered pages with clean URLs, fast loads, and effortless addition of new projects and CV assets via the /admin CMS.','Full-Stack Web Engineer','2 Weeks','["Astro","TypeScript","Tailwind CSS","Supabase CMS"]'::jsonb,'/images/projects/swe-portfolio-architecture.svg','[]'::jsonb,null,'https://www.ritjiishaku.com','https://github.com/ritjiishaku',null,null,null,true,1),
 ('software-engineering','health-business-mvp-builds','Health & Business MVP Rapid Builds','End-to-end functional web prototypes and Streamlit/Gradio applications built through agentic coding workflows for early-stage founders.','Clinics and founders frequently stall between an operational idea and a testable software product due to slow, over-engineered build cycles.','Combined lean product scoping, API integration, and rapid full-stack prototyping to move from problem brief to deployed web interfaces quickly.','Delivered four portfolio-ready production applications during intensive engineering certification and client sprints.','MVP Software Engineer','8 Weeks','["MVP Development","Python","Streamlit","API Integration"]'::jsonb,'/images/projects/swe-mvp-builds.svg','[]'::jsonb,null,null,null,null,null,null,true,2),
 ('software-engineering','clinic-scheduling-micro-app','Clinic Scheduling & Notification Micro-App','Lightweight patient appointment portal with automated confirmation hooks and clinician schedule views for outpatient practices.','Small outpatient practices need clean web scheduling without paying for bloated enterprise EHR suites.','Building a TypeScript web frontend backed by webhook-driven calendar sync and automated patient reminders.','Repository, architecture diagram, and live deployment walkthrough currently being finalized.','Full-Stack Developer','In Progress','["TypeScript","Web App","REST APIs"]'::jsonb,'/images/projects/swe-clinic-scheduling.svg','[]'::jsonb,null,null,null,null,null,'coming-soon',true,3),
 ('ai-automation','whatsapp-clinic-receptionist-bot','24/7 AI WhatsApp Clinic Receptionist & Triage Bot','Automated WhatsApp Business assistant handling patient FAQs, appointment booking, and pre-visit reminders without overwhelming front-desk staff.','Private clinics lose patients and revenue daily when WhatsApp messages go unanswered after hours or appointments are forgotten without automated reminders.','Built a conversational workflow connecting WhatsApp Business API, structured LLM function calling, and calendar/CRM webhooks with clear escalation paths to human staff.','Continuous 24/7 response coverage for routine booking and clinic inquiries while keeping staff focused on in-person care.','AI Automation Engineer','3 Weeks','["WhatsApp API","n8n","OpenAI API","Healthcare Automation"]'::jsonb,'/images/projects/ai-whatsapp-bot.svg','[]'::jsonb,null,null,null,null,null,null,true,1),

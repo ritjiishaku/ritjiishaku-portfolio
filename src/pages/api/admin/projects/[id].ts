@@ -4,6 +4,47 @@ import { jsonResponse, str, optStr, parseStringArray, slugify } from '../../../.
 
 export const prerender = false;
 
+const PROJECT_IMAGES_URL = /\/storage\/v1\/object\/public\/project-images\/([^?#]+)/;
+
+function storagePathsFromProject(project: any): string[] {
+  const urls = [
+    project?.cover_image_url,
+    ...(Array.isArray(project?.gallery_images) ? project.gallery_images : []),
+  ].filter((u): u is string => typeof u === 'string');
+
+  const paths = new Set<string>();
+  for (const url of urls) {
+    const match = url.match(PROJECT_IMAGES_URL);
+    if (match) {
+      try {
+        paths.add(decodeURIComponent(match[1]));
+      } catch {
+        paths.add(match[1]);
+      }
+    }
+  }
+  return [...paths];
+}
+
+async function deleteProject(admin: NonNullable<ReturnType<typeof getSupabaseAdmin>>, id: string) {
+  // Capture uploaded media paths before deleting the row.
+  const { data: project } = await admin
+    .from('projects')
+    .select('cover_image_url, gallery_images')
+    .eq('id', id)
+    .maybeSingle();
+
+  const { error } = await admin.from('projects').delete().eq('id', id);
+  if (error) return error;
+
+  const paths = storagePathsFromProject(project);
+  if (paths.length) {
+    // Best-effort cleanup: the DB row is already gone, so don't fail the request if storage complains.
+    await admin.storage.from('project-images').remove(paths);
+  }
+  return null;
+}
+
 async function readPayload(request: Request) {
   const form = await request.formData();
   const title = str(form.get('title'));
@@ -47,7 +88,7 @@ export const POST: APIRoute = async ({ params, request }) => {
   const action = str(form.get('_action'));
 
   if (action === 'delete') {
-    const { error } = await admin.from('projects').delete().eq('id', id);
+    const error = await deleteProject(admin, id);
     if (error) return jsonResponse({ error: error.message }, 500);
     return jsonResponse({ ok: true });
   }
@@ -72,7 +113,7 @@ export const DELETE: APIRoute = async ({ params }) => {
   if (!admin) return jsonResponse({ error: 'Supabase admin not configured' }, 500);
   const id = params.id;
   if (!id) return jsonResponse({ error: 'Missing id' }, 400);
-  const { error } = await admin.from('projects').delete().eq('id', id);
+  const error = await deleteProject(admin, id);
   if (error) return jsonResponse({ error: error.message }, 500);
   return jsonResponse({ ok: true });
 };
