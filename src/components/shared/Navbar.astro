@@ -1,11 +1,13 @@
 ---
 import { SITE_CONFIG } from '../../data/portfolio';
+import type { TechnicalTrack } from '../../data/portfolio';
 import type { SiteSettings } from '../../lib/content';
 
 interface Props {
   solid?: boolean;
   currentPath?: string;
   site?: SiteSettings;
+  track?: Pick<TechnicalTrack, 'shortTitle' | 'calendlyUrl'>;
 }
 
 const {
@@ -20,13 +22,21 @@ const {
     siteUrl: SITE_CONFIG.siteUrl,
     ogImageUrl: `${SITE_CONFIG.siteUrl}/og/og-social-preview.png`,
   },
+  track,
 } = Astro.props;
 
-const navLinks = [
-  { name: 'Clinical Profile', href: '/' },
-  { name: 'Technical Works', href: '/#technical-works' },
-  { name: 'Contact', href: '/#contact' },
-];
+const navLinks = track
+  ? [
+      { name: 'Case Studies', href: '#case-studies' },
+      { name: 'Services', href: '#services' },
+      { name: 'Skills', href: '#skills' },
+    ]
+  : [
+      { name: 'Clinical Profile', href: '/' },
+      { name: 'Technical Works', href: '/#technical-works' },
+      { name: 'Contact', href: '/#contact' },
+    ];
+const calendlyUrl = track?.calendlyUrl ?? SITE_CONFIG.calendlyUrl;
 ---
 
 <header>
@@ -42,9 +52,16 @@ const navLinks = [
     aria-label="Main navigation"
   >
     <div class="max-w-container mx-auto flex items-center justify-between gap-4">
-      <a href="/" class="text-[18px] md:text-[20px] font-bold text-white font-display leading-tight tracking-tight">
-        {site.name}
-      </a>
+      <div class="flex flex-col">
+        <a href={track ? currentPath : '/'} class="text-[18px] md:text-[20px] font-bold text-white font-display leading-tight tracking-tight">
+          {site.name}
+        </a>
+        {track && (
+          <span class="text-[10px] text-white/65 font-body mt-0.5">
+            {track.shortTitle}
+          </span>
+        )}
+      </div>
 
       <!-- Desktop Nav -->
       <div class="hidden md:flex items-center gap-7">
@@ -65,7 +82,7 @@ const navLinks = [
           })}
         </div>
         <a
-          href={SITE_CONFIG.calendlyUrl}
+          href={calendlyUrl}
           target="_blank"
           rel="noopener noreferrer"
           class="inline-flex items-center justify-center px-5 py-2.5 min-h-[42px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[13px] font-medium font-body transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap"
@@ -104,7 +121,7 @@ const navLinks = [
         </a>
       ))}
       <a
-        href={SITE_CONFIG.calendlyUrl}
+        href={calendlyUrl}
         target="_blank"
         rel="noopener noreferrer"
         class="mt-8 w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[14px] font-medium font-body mobile-cta-anim"

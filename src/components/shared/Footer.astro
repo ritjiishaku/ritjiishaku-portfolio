@@ -5,6 +5,7 @@ import type { SiteSettings } from '../../lib/content';
 interface Props {
   site?: SiteSettings;
   tracks?: TechnicalTrack[];
+  minimalTrack?: boolean;
 }
 
 const {
@@ -18,11 +19,23 @@ const {
     ogImageUrl: `${SITE_CONFIG.siteUrl}/og/og-social-preview.png`,
   },
   tracks = TECHNICAL_TRACKS,
+  minimalTrack = false,
 } = Astro.props;
 ---
 
-<footer class="bg-navy-deep py-12 px-5 md:px-8 text-white border-t border-white/10">
-  <div class="max-w-container mx-auto">
+<footer class:list={['bg-navy-deep px-5 md:px-8 text-white border-t border-white/10', minimalTrack ? 'py-6' : 'py-12']}>
+  {minimalTrack ? (
+    <div class="max-w-container mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px]">
+      <nav aria-label="Connect" class="flex flex-wrap items-center justify-center gap-5">
+        <a href={`mailto:${site.email}`} class="text-white/70 hover:text-teal-300 transition-colors">Email</a>
+        <a href={site.linkedinUrl} target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-teal-300 transition-colors">LinkedIn</a>
+        <a href={SITE_CONFIG.github} target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-teal-300 transition-colors">GitHub</a>
+        <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-teal-300 transition-colors">WhatsApp</a>
+      </nav>
+      <span class="text-[12px] text-white/60">© 2026 {site.name}. All rights reserved.</span>
+    </div>
+  ) : (
+    <div class="max-w-container mx-auto">
     <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start pb-8 border-b border-white/10">
       <div>
         <a href="/" class="text-[18px] font-bold font-display text-white">
@@ -96,5 +109,6 @@ const {
         Back to Clinical Profile
       </a>
     </div>
-  </div>
+    </div>
+  )}
 </footer>

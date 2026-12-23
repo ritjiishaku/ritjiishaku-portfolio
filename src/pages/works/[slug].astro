@@ -4,7 +4,6 @@ import TrackHero from '../../components/works/TrackHero.astro';
 import TrackServices from '../../components/works/TrackServices.astro';
 import TrackStack from '../../components/works/TrackStack.astro';
 import CaseStudiesGrid from '../../components/works/CaseStudiesGrid.astro';
-import TrackSwitcher from '../../components/works/TrackSwitcher.astro';
 import { getTrackBySlug } from '../../lib/content';
 
 export const prerender = false;
@@ -22,10 +21,10 @@ if (!track) {
   description={track.positioningSummary}
   canonicalPath={`/works/${track.slug}`}
   includeCalendlyAssets={true}
+  trackPage={track}
 >
   <TrackHero track={track} />
   <CaseStudiesGrid track={track} />
   <TrackServices track={track} />
   <TrackStack track={track} />
-  <TrackSwitcher currentSlug={track.slug} />
 </Layout>

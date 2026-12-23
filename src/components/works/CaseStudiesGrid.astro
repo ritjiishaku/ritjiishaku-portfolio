@@ -9,7 +9,7 @@ const { track } = Astro.props;
 const theme = ACCENT_THEMES[track.accentColor];
 ---
 
-<section aria-label="Featured Case Studies" class="bg-off-white py-10 md:py-14 px-5 md:px-8">
+<section id="case-studies" aria-label="Featured Case Studies" class="scroll-mt-24 bg-off-white py-10 md:py-14 px-5 md:px-8">
   <div class="max-w-container mx-auto">
     <div class="reveal mb-8">
       <p class:list={['text-[11px] font-medium uppercase tracking-[0.14em] font-body mb-2', theme.accentText]}>

@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Navbar from '../components/shared/Navbar.astro';
 import Footer from '../components/shared/Footer.astro';
 import { activeProfile, SITE_CONFIG } from '../data/portfolio';
+import type { TechnicalTrack } from '../data/portfolio';
 import { DEFAULT_SITE_SETTINGS } from '../lib/content';
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
   canonicalPath?: string;
   solidNav?: boolean;
   noindex?: boolean;
+  trackPage?: Pick<TechnicalTrack, 'shortTitle' | 'calendlyUrl'>;
 }
 
 const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
@@ -22,6 +24,7 @@ const {
   canonicalPath = '/',
   solidNav = false,
   noindex = false,
+  trackPage,
 } = Astro.props;
 const canonicalUrl = new URL(canonicalPath, site.siteUrl).toString();
 const ogImageUrl = site.ogImageUrl || `${site.siteUrl}/og/og-social-preview.png`;
@@ -124,11 +127,11 @@ const personSchema = {
   </head>
   <body class="bg-off-white text-navy font-body antialiased selection:bg-teal-500/20 selection:text-navy">
     <a href="#main-content" class="skip-link">Skip to main content</a>
-    <Navbar solid={solidNav} currentPath={canonicalPath} site={site} />
+    <Navbar solid={solidNav} currentPath={canonicalPath} site={site} track={trackPage} />
     <main id="main-content">
       <slot />
     </main>
-    <Footer site={site} tracks={Astro.locals.content?.tracks} />
+    <Footer site={site} tracks={Astro.locals.content?.tracks} minimalTrack={Boolean(trackPage)} />
 
     <script>
       const observer = new IntersectionObserver(
