@@ -315,7 +315,7 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
       'Prototype and usability-test mobile-first workflows tailored for busy frontline teams.',
     ],
     cvPath: '/cv/ritji-ishaku-ux-ui-design.pdf',
-    cvLabel: 'Download UX/UI Design CV',
+    cvLabel: 'Download UX/UI CV',
     calendlyUrl: SITE_CONFIG.calendlyUrl,
     skills: [
       'UX Research',

@@ -24,7 +24,8 @@ const {
 const isRemote = /^https?:\/\//i.test(href);
 const localExists = href.startsWith('/') && existsSync(resolve(process.cwd(), 'public', href.slice(1)));
 const finalHref = isRemote || localExists ? href : activeProfile.cvPath;
-const finalLabel = isRemote || localExists || href === activeProfile.cvPath ? label : activeProfile.cvLabel;
+// Preserve the caller-provided label so track-specific buttons keep their own name.
+const finalLabel = label;
 
 const theme = ACCENT_THEMES[accent];
 const variantClasses =
