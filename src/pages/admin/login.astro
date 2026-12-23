@@ -32,7 +32,7 @@ const envMissing = !hasSupabaseEnv();
 
         {envMissing && (
           <div class="mb-4 rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">
-            Supabase env vars are missing. Add them to <code>.env</code> before signing in.
+            Supabase env vars are missing. Set <code>PUBLIC_SUPABASE_URL</code> and <code>PUBLIC_SUPABASE_ANON_KEY</code> in <code>.env</code> locally, or in Vercel Project Settings → Environment Variables, then redeploy.
           </div>
         )}
         {error && (
