@@ -114,6 +114,7 @@ export const SITE_CONFIG = {
   linkedin: 'https://www.linkedin.com/in/ritjiishaku',
   github: 'https://github.com/ritjiishaku',
   whatsappUrl: 'https://wa.me/2349064957884',
+  whatsappDisplay: '+234 906 495 7884',
   whatsappMessageUrl:
     'https://wa.me/2349064957884?text=Hi%20Ritji%2C%20I%20visited%20your%20portfolio%20and%20would%20like%20to%20connect.',
   calendlyUrl: 'https://calendly.com/ritjiishaku',

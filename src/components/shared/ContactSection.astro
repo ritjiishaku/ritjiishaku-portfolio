@@ -133,9 +133,9 @@ const whatsappMessageUrl = `${site.whatsappUrl}${site.whatsappUrl.includes('?') 
           </a>
         </div>
 
-        <div class="pt-4 border-t border-white/10 text-[12px] text-white/60 font-body space-y-1.5">
+        <div class="pt-4 border-t border-white/10 text-[12px] text-white/60 font-body space-y-1.5 break-words">
           <div>Email: <a href={`mailto:${site.email}`} class="text-white/85 hover:text-teal-300 transition-colors">{site.email}</a></div>
-          <div>WhatsApp: <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" class="text-white/85 hover:text-teal-300 transition-colors">{site.whatsappDisplay}</a></div>
+          <div>WhatsApp: <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" class="text-white/85 hover:text-teal-300 transition-colors">{site.whatsappDisplay || SITE_CONFIG.whatsappDisplay}</a></div>
           <div>Typical response window: under 24 hours (WAT)</div>
         </div>
       </div>
