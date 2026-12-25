@@ -27,6 +27,25 @@ export interface ClinicalSnapshotItem {
   label: string;
 }
 
+export interface ClinicalScopeItem {
+  title: string;
+  description: string;
+}
+
+export interface ClinicalEducationItem {
+  title: string;
+  institution: string;
+  detail?: string;
+}
+
+export interface ClinicalExperienceItem {
+  role: string;
+  organization: string;
+  period: string;
+  summary?: string;
+  highlights?: string[];
+}
+
 export interface ClinicalMilestoneData {
   eyebrow: string;
   title: string;
@@ -58,6 +77,9 @@ export interface ClinicalProfile {
   headshotUrl: string;
   testimonial?: ProjectTestimonial;
   snapshot: ClinicalSnapshotItem[];
+  scope?: ClinicalScopeItem[];
+  education?: ClinicalEducationItem[];
+  experience?: ClinicalExperienceItem[];
   milestone: ClinicalMilestoneData;
   timelineHeading: string;
   timelineSubtext: string;
@@ -81,15 +103,21 @@ export interface Project {
   role?: string;
   timeline?: string;
   tags: string[];
-  coverImage: string;          // e.g. "/images/projects/..."
-  galleryImages?: string[];    // Optional extra screenshots
-  videoUrl?: string;           // Unlisted YouTube or Loom embed URL (no local MP4s)
+  coverImage: string;
+  galleryImages?: string[];
+  videoUrl?: string;
   liveUrl?: string;
   githubUrl?: string;
   figmaUrl?: string;
   testimonial?: ProjectTestimonial;
   status?: 'coming-soon';
   published?: boolean;
+}
+
+export interface TrackCertification {
+  title: string;
+  subtitle: string;
+  details: string;
 }
 
 export interface TechnicalTrack {
@@ -103,9 +131,9 @@ export interface TechnicalTrack {
   positioningSummary: string;
   homeDescription: string;
   services: string[];
+  certification?: TrackCertification;
   cvPath: string;
   cvLabel: string;
-  calendlyUrl: string;
   skills: string[];
   projects: Project[];
 }
@@ -120,10 +148,11 @@ export const SITE_CONFIG = {
   whatsappDisplay: '+234 906 495 7884',
   whatsappMessageUrl:
     'https://wa.me/2349064957884?text=Hi%20Ritji%2C%20I%20visited%20your%20portfolio%20and%20would%20like%20to%20connect.',
-  calendlyUrl: 'https://calendly.com/ritjiishaku',
   siteUrl: 'https://www.ritjiishaku.com',
   website: 'https://www.ritjiishaku.com',
 } as const;
+
+export type SiteConfig = typeof SITE_CONFIG;
 
 export const ACCENT_THEMES: Record<AccentColor, AccentTheme> = {
   teal: {
@@ -203,10 +232,106 @@ export const ACCENT_THEMES: Record<AccentColor, AccentTheme> = {
   },
 };
 
+export const CLINICAL_SCOPE: ClinicalScopeItem[] = [
+  {
+    title: 'Perioperative & Anaesthesia',
+    description:
+      'Pre-operative assessment, airway readiness, intraoperative monitoring, and post-anaesthesia recovery support.',
+  },
+  {
+    title: 'Emergency & Resuscitation',
+    description:
+      'Acute trauma stabilization, BLS/ALS protocols, emergency triage, and air/sea medevac coordination.',
+  },
+  {
+    title: 'Readiness & Compliance',
+    description:
+      'Clinical documentation, infection prevention, equipment checklists, and regulatory preparedness briefings.',
+  },
+];
+
+export const CLINICAL_EDUCATION: ClinicalEducationItem[] = [
+  {
+    title: 'Registered Nurse Anaesthetist (RN, RNA)',
+    institution: 'Jos University Teaching Hospital, Jos, Plateau State',
+    detail: 'Nurse Anaesthesia Training · Apr 2028 – Nov 2029',
+  },
+  {
+    title: 'Registered Nurse (RN)',
+    institution: 'College of Nursing Mkar, Gboko, Benue State',
+    detail: 'Nov 2014 – May 2019 · Licensed Clinical Practice',
+  },
+  {
+    title: 'Life Support & Safety Compliance',
+    institution: 'BLS / ALS & Industrial Health Readiness',
+    detail: 'OSHA, IMCA & SOLAS Operational Exposure',
+  },
+];
+
+export const CLINICAL_EXPERIENCE: ClinicalExperienceItem[] = [
+  {
+    role: 'Site Medic (Onshore & Offshore)',
+    organization: 'Sterling Oil Exploration & Energy Production Co. Ltd.',
+    period: 'June 2025 – Present',
+    summary: '24/7 emergency and primary healthcare in high-risk oil and gas environments.',
+    highlights: [
+      'Rapid assessment and trauma management (burns, fractures, chemical exposure, offshore emergencies).',
+      'Emergency response leadership with HSE teams, rig personnel, and air/sea medevac units.',
+      'Advanced life support stabilisation in remote settings and audit-ready OSHA/IMCA/SOLAS records.',
+      'Occupational health programs, medical supply logistics, and staff first aid/CPR drills.',
+    ],
+  },
+  {
+    role: 'Onshore Nurse',
+    organization: 'Onshore Construction Company Pvt. Ltd. (OCCPL Clinic), Lekki FTZ',
+    period: 'Dec 2021 – May 2025',
+    summary: 'Continuous healthcare support for oil rig and construction personnel.',
+    highlights: [
+      'Patient assessments, vital-sign monitoring, and treatment administration.',
+      'Workplace emergency response interventions and medical records management.',
+      'Health awareness promotion, medical supply management, and safety compliance.',
+    ],
+  },
+  {
+    role: 'Staff Nurse',
+    organization: 'Famous Hospital, Ibeju-Lekki, Lagos',
+    period: 'Apr 2021 – Dec 2021',
+    summary: 'Acute and chronic patient care in a clinical hospital setting.',
+    highlights: [
+      'Wound care, aseptic dressing, and infection control procedures.',
+      'Medication administration and treatment-plan adherence.',
+      'Patient education on recovery and disease prevention.',
+    ],
+  },
+  {
+    role: 'Staff Nurse',
+    organization: 'Magani Clinic, Bauchi',
+    period: 'Sept 2019 – Oct 2020',
+    summary: 'Primary clinical care, patient assessment, and health education.',
+    highlights: [
+      'Patient assessments, vital monitoring, and medication administration.',
+      'Assistance with diagnostic procedures.',
+      'Patient education on disease management and treatment adherence.',
+    ],
+  },
+  {
+    role: 'Early Clinical Experience (2014–2016)',
+    organization: 'Rotational Placements',
+    period: '2014 – 2016',
+    summary:
+      'Rotational placements across general, psychiatric, and rehabilitation healthcare settings.',
+    highlights: [
+      'NKST Rehabilitation Centre, Mkar',
+      'General Hospital, Gboko',
+      'Comprehensive Health Centre, Gboko',
+      'Federal Medical Centre, Makurdi – Psychiatric Unit',
+    ],
+  },
+];
+
 /**
  * Active Clinical Profile (Live Site)
  * Ritji Ishaku, RN, RNA — Registered Nurse Anaesthetist
- * Built ahead of time for future clinical practice.
  */
 export const activeProfile: ClinicalProfile = {
   brandSubtitle: 'RN, RNA · Registered Nurse Anaesthetist',
@@ -214,12 +339,12 @@ export const activeProfile: ClinicalProfile = {
   availabilityBadge: 'Available for Clinical Roles',
   metaTitle: 'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
   metaDescription:
-    'Registered Nurse Anaesthetist with 7+ years of clinical experience across perioperative care and emergency response, building intelligent systems for healthcare and business.',
-  eyebrow: 'RN, RNA · Registered Nurse Anaesthetist',
-  headline: 'Clinical precision in care.',
-  headlineAccent: 'Structured systems beyond the bedside.',
+    'Registered Nurse Anaesthetist with 7+ years of frontline acute, hospital, and emergency care experience across perioperative and high-risk settings.',
+  eyebrow: 'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
+  headline: 'Safe perioperative care.',
+  headlineAccent: 'Calm emergency response.',
   subheadline:
-    'Registered Nurse Anaesthetist with 7+ years of clinical experience across perioperative care and emergency response, building intelligent systems for healthcare and business.',
+    'Registered Nurse Anaesthetist with 7+ years of frontline acute, hospital, and emergency care experience across perioperative and high-risk settings.',
   verificationBullets: [
     'Registered Nurse Anaesthetist (RN, RNA) · Active Practising Licence',
     '7+ Years Frontline Clinical & Emergency Response Experience',
@@ -227,7 +352,7 @@ export const activeProfile: ClinicalProfile = {
   ],
   cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
   cvLabel: 'Download Clinical CV',
-  headshotUrl: '',
+  headshotUrl: '/images/sample-headshot.jpg',
   snapshot: [
     {
       value: '7+ Years',
@@ -246,6 +371,9 @@ export const activeProfile: ClinicalProfile = {
       label: 'Hospitals, surgery & academia',
     },
   ],
+  scope: CLINICAL_SCOPE,
+  education: CLINICAL_EDUCATION,
+  experience: CLINICAL_EXPERIENCE,
   milestone: {
     eyebrow: 'Featured Clinical Milestone',
     title: 'Offshore & Maritime Ebola Virus Disease Preparedness Briefing',
@@ -258,47 +386,84 @@ export const activeProfile: ClinicalProfile = {
       'Bayelsa State Ministry of Health',
     ],
   },
-  timelineHeading: 'Clinical Practice & Systems.',
+  timelineHeading: 'Clinical & Academic Trajectory.',
   timelineSubtext:
     'Clinical anaesthesia, emergency response, and healthcare systems.',
   timeline: [
     {
-      phase: 'Current',
-      title: 'Registered Nurse Anaesthetist (RN, RNA)',
-      description:
-        'Perioperative anaesthesia, airway management, pain control, and emergency resuscitation.',
-      status: 'current',
-    },
-    {
-      phase: 'Qualification · Completed',
-      title: 'Post-Basic Nurse Anaesthesia Residency',
-      description:
-        '18-month specialty residency in anaesthesia, airway management, and resuscitation.',
-      status: 'current',
-    },
-    {
       phase: 'Experience',
       title: 'Site Medic — Industrial, Construction & Oil & Gas Operations',
       description:
-        '7+ years providing urgent and occupational care across industrial, construction, and oil & gas settings.',
+        '7+ years delivering frontline clinical care, trauma stabilization, occupational health, and emergency preparedness across diverse, high-risk environments.',
       highlights: [
-        'Sterling Oil (2025–present): Emergency response and medevac coordination.',
-        'OCCPL Clinic (2021–2025): Trauma care and occupational health.',
-        'Famous Hospital & Magani Clinic (2019–2021): Acute and ward nursing.',
+        'Sterling Oil Exploration & Energy Production Co. Ltd. (June 2025 — Present): 24/7 emergency response, air/sea medevac coordination, BLS/ALS protocols, and OSHA/IMCA/SOLAS-compliant EMR.',
+        'Onshore Construction Company Pvt. Ltd. (OCCPL Clinic, Lekki FTZ, Dec 2021 — May 2025): Continuous clinical support, trauma stabilization, and occupational health.',
+        'Famous Hospital, Ibeju-Lekki (Apr 2021 — Dec 2021) & Magani Clinic, Bauchi (Sept 2019 — Oct 2020): Acute and chronic hospital ward care.',
       ],
       status: 'current',
+    },
+    {
+      phase: '2028–2029',
+      title: 'Post-Basic Nurse Anaesthesia Residency',
+      description:
+        '18-month specialty clinical training in Northern Nigeria at Jos University Teaching Hospital, Jos, Plateau State.',
+      status: 'upcoming',
     },
     {
       phase: 'Postgraduate',
       title: 'BNSc / MSc Health Informatics & PhD',
       description:
-        'Applying health informatics and AI to perioperative and critical care.',
+        'Focusing on AI applications in perioperative and critical care.',
       status: 'future',
     },
   ],
   beyondClinicalIntro:
-    'Alongside clinical practice, I apply design and engineering to practical healthcare and operational challenges.',
+    'As a secondary capability, I design and deploy AI assistants, WhatsApp workflows, and rapid web/data systems for businesses and healthcare teams.',
 };
+
+export const CLINICAL_PROCEDURES = [
+  'Anaesthesia Machine Pre-Checks',
+  'Airway Adjuncts & Intubation Support',
+  'Multiparameter Monitoring',
+  'Trauma Triage & IV Cannulation',
+  'BLS / ALS Protocols',
+] as const;
+
+export const AI_SAFETY_GUARDRAILS = [
+  {
+    title: 'Human-in-the-Loop Escalation',
+    description:
+      'Urgent clinical inquiries, edge cases, and high-stakes decisions escalate immediately to human staff instead of guessing.',
+  },
+  {
+    title: 'Grounded RAG Retrieval',
+    description:
+      'Assistant responses stay anchored to verified clinic SOPs, service catalogs, and approved internal documentation to minimize hallucinations.',
+  },
+  {
+    title: 'Privacy & Audit Boundaries',
+    description:
+      'Minimal retention in chat logs, role-scoped API credentials, and structured handoff trails aligned with operational governance.',
+  },
+] as const;
+
+export const SUPPORTING_CAPABILITIES = [
+  {
+    title: 'Data Engineering',
+    description:
+      'Clean document chunking, SQL/Airtable schemas, and structured pipelines for accurate RAG and reporting.',
+  },
+  {
+    title: 'Rapid Web & Software',
+    description:
+      'Custom web apps, APIs, and webhooks (Python, TypeScript, Astro, Supabase) when no-code tools hit a limit.',
+  },
+  {
+    title: 'Human-Centered UI',
+    description:
+      'Clear, mobile-first interfaces designed around real frontline workflows so teams actually use what gets built.',
+  },
+] as const;
 
 export const TECHNICAL_TRACKS: TechnicalTrack[] = [
   {
@@ -320,7 +485,6 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
     ],
     cvPath: '/cv/ritji-ishaku-ux-ui-design.pdf',
     cvLabel: 'Download UX/UI CV',
-    calendlyUrl: SITE_CONFIG.calendlyUrl,
     skills: [
       'UX Research',
       'Information Architecture',
@@ -404,7 +568,6 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
     ],
     cvPath: '/cv/ritji-ishaku-software-engineering.pdf',
     cvLabel: 'Download Software Engineering CV',
-    calendlyUrl: SITE_CONFIG.calendlyUrl,
     skills: [
       'TypeScript',
       'Astro',
@@ -474,24 +637,29 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
   },
   {
     slug: 'ai-automation',
-    title: 'AI Automation',
+    title: 'AI Automation & Intelligent Workflows',
     shortTitle: 'AI Automation',
     tagline: 'LLMs, Agents & Workflows',
     accentColor: 'violet',
     availabilityBadge: 'Available for AI Agent & Workflow Builds',
-    heroHeadline: 'Intelligent Agents & Workflow Automations for Real Operations.',
+    heroHeadline: 'AI Automation & Intelligent Workflows',
     positioningSummary:
-      'Certified AI Automation Engineer building production LLM apps, RAG knowledge assistants, and multi-step n8n/WhatsApp workflows—grounded in firsthand clinical experience.',
+      'I build reliable LLM assistants, WhatsApp/Telegram bots, and automated workflows for businesses and healthcare teams—backed by custom web, data, and UI engineering.',
     homeDescription:
-      'Engineering LLM assistants, WhatsApp clinic bots, RAG systems, and n8n workflow automations.',
+      'As a secondary capability, I design and deploy AI assistants, WhatsApp workflows, and rapid web/data systems for businesses and healthcare teams.',
     services: [
-      'Deploy WhatsApp and Telegram assistants for patient or customer FAQs, sales leads, booking, and service inquiries.',
-      'Build grounded RAG assistants over clinical protocols, service catalogs, manuals, and internal documentation.',
-      'Automate intake, follow-ups, lead capture, and CRM syncing using n8n, LangGraph, and CrewAI.',
+      'Deploy 24/7 WhatsApp and Telegram AI assistants for customer inquiries, lead capture, triage, and appointment booking.',
+      'Build grounded RAG knowledge assistants over company SOPs, documents, and internal policies—minimizing hallucinations.',
+      'Automate repetitive operations—intake, follow-ups, CRM/Airtable syncing, and reporting—using n8n, LangGraph, and custom APIs.',
     ],
-    cvPath: '/cv/ritji-ishaku-ai-automation.pdf',
+    certification: {
+      title: 'AI Automation Engineer — Build LLM Apps and AI Agents',
+      subtitle: '8-Week Intensive Certification (Including 2-Week Capstone Hackathon)',
+      details:
+        'Hands-on certification covering LLM apps, RAG (ChromaDB & FAISS), n8n workflows, LangChain, LangGraph, CrewAI multi-agent systems, WhatsApp Business API, and production deployment.',
+    },
+    cvPath: '/cv/ritji-ishaku-ai-automation-cv.pdf',
     cvLabel: 'Download AI Automation CV',
-    calendlyUrl: SITE_CONFIG.calendlyUrl,
     skills: [
       'OpenAI API',
       'n8n',
@@ -576,7 +744,6 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
     ],
     cvPath: '/cv/ritji-ishaku-data-engineering.pdf',
     cvLabel: 'Download Data Engineering CV',
-    calendlyUrl: SITE_CONFIG.calendlyUrl,
     skills: [
       'Python',
       'SQL',
@@ -641,6 +808,98 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
     ],
   },
 ];
+
+export type BlogCategory = 'clinical' | 'ai-automation';
+
+export interface BlogPost {
+  slug: string;
+  title: string;
+  excerpt: string;
+  bodyMarkdown: string;
+  category: BlogCategory;
+  coverImageUrl?: string;
+  published: boolean;
+  publishedAt?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+}
+
+export const BLOG_POSTS: BlogPost[] = [
+  {
+    slug: 'what-makes-a-clinical-ai-assistant-safe',
+    title: 'What Makes a Clinical AI Assistant Safe to Deploy',
+    excerpt:
+      'A practical checklist for healthcare teams: grounded answers, human escalation, audit trails, and the failure modes to design for before go-live.',
+    category: 'ai-automation',
+    published: true,
+    publishedAt: '2026-03-01',
+    seoTitle: 'What Makes a Clinical AI Assistant Safe to Deploy | Ritji Ishaku',
+    seoDescription:
+      'A practical checklist for deploying clinical AI assistants safely: grounded retrieval, human escalation, audit trails, and common failure modes.',
+    bodyMarkdown: `## Safety starts before the model
+
+Most clinical AI failures are not "bad model" failures. They are system-design failures: the assistant was allowed to answer outside its knowledge, had no escalation path, and left no audit trail.
+
+## The baseline checklist
+
+### 1. Ground answers in approved sources
+Use retrieval over approved SOPs, service catalogs, and internal documents. If the source is missing, the assistant should say so and route to a human.
+
+### 2. Design human-in-the-loop escalation
+Define hard triggers: urgent symptoms, medication questions, uncertain intent, low retrieval confidence, or user frustration. Escalation should hand over context, not just a chat transcript.
+
+### 3. Keep an audit trail
+Log the question, retrieved sources, model response, and handoff outcome. Minimal retention is enough for operations and incident review without storing unnecessary sensitive data.
+
+### 4. Test failure modes, not just demos
+Before go-live, test prompt injection, empty retrieval, ambiguous questions, and out-of-scope requests. A safe assistant fails clearly.
+
+## The takeaway
+
+A useful clinical assistant is bounded. It answers what it can prove, escalates what it cannot, and leaves evidence behind.`,
+  },
+  {
+    slug: 'whatsapp-booking-workflows-that-dont-drop-leads',
+    title: 'WhatsApp Booking Workflows That Don’t Drop Leads',
+    excerpt:
+      'How to structure WhatsApp intake, qualification, and booking handoff so fast replies don’t turn into missed appointments or messy CRM data.',
+    category: 'ai-automation',
+    published: true,
+    publishedAt: '2026-02-15',
+    seoTitle: 'WhatsApp Booking Workflows That Don’t Drop Leads | Ritji Ishaku',
+    seoDescription:
+      'A practical guide to WhatsApp booking workflows: intake, qualification, booking handoff, reminders, and CRM sync without dropping leads.',
+    bodyMarkdown: `## Speed is not the same as completion
+
+WhatsApp makes first response fast. But many teams still lose leads after the first message because the workflow has no structure.
+
+## A reliable workflow
+
+### Capture the minimum intake
+Start with name, service needed, preferred time, and a contact fallback. Keep the first step short so users finish it.
+
+### Qualify before booking
+Use simple rules to route requests: new patient, returning patient, urgent issue, or non-clinical inquiry. Urgent cases should bypass automation and reach a human.
+
+### Confirm the handoff
+When a booking is created, send a clear confirmation and write the same data to the CRM or booking sheet. One source of truth prevents double-booking.
+
+### Close the loop
+Reminders, reschedule links, and no-response follow-ups should be automated, but every message needs an opt-out and a human contact path.
+
+## The takeaway
+
+Good WhatsApp automation feels quick to the user and orderly to the team. The real win is fewer dropped leads, not just faster replies.`,
+  },
+];
+
+export function getPostBySlug(slug: string): BlogPost | undefined {
+  return BLOG_POSTS.find((post) => post.slug === slug);
+}
+
+export function getPostsByCategory(category: BlogCategory): BlogPost[] {
+  return BLOG_POSTS.filter((post) => post.category === category && post.published);
+}
 
 export function getTrackBySlug(slug: string): TechnicalTrack | undefined {
   return TECHNICAL_TRACKS.find((track) => track.slug === slug);

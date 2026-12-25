@@ -1,5 +1,5 @@
 ---
-import { SITE_CONFIG, TECHNICAL_TRACKS, type TechnicalTrack } from '../../data/portfolio';
+import { SITE_CONFIG, type TechnicalTrack } from '../../data/portfolio';
 import type { SiteSettings } from '../../lib/content';
 
 interface Props {
@@ -14,11 +14,10 @@ const {
     email: SITE_CONFIG.email,
     linkedinUrl: SITE_CONFIG.linkedin,
     whatsappUrl: SITE_CONFIG.whatsappUrl,
-    whatsappDisplay: SITE_CONFIG.phone,
+    whatsappDisplay: SITE_CONFIG.whatsappDisplay,
     siteUrl: SITE_CONFIG.siteUrl,
     ogImageUrl: `${SITE_CONFIG.siteUrl}/og/og-social-preview.png`,
   },
-  tracks = TECHNICAL_TRACKS,
   minimalTrack = false,
 } = Astro.props;
 ---
@@ -36,79 +35,94 @@ const {
     </div>
   ) : (
     <div class="max-w-container mx-auto">
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start pb-8 border-b border-white/10">
-      <div>
-        <a href="/" class="text-[18px] font-bold font-display text-white">
-          {site.name}
-        </a>
-      </div>
-
-      <div>
-        <div class="text-[11px] uppercase tracking-[0.14em] text-white/60 font-body mb-3">
-          Technical Tracks
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-start pb-8 border-b border-white/10">
+        <div>
+          <a href="/" class="text-[18px] font-bold font-display text-white">
+            {site.name}
+          </a>
+          <p class="text-[13px] text-white/60 font-body mt-2 max-w-[280px] leading-relaxed">
+            RN, RNA · Registered Nurse Anaesthetist
+          </p>
         </div>
-        <ul class="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] font-body">
-          {tracks.map((track) => (
+
+        <div>
+          <div class="text-[11px] uppercase tracking-[0.14em] text-white/60 font-body mb-3">
+            Navigation
+          </div>
+          <ul class="grid grid-cols-2 gap-x-4 gap-y-2 text-[13px] font-body">
             <li>
-              <a
-                href={`/works/${track.slug}`}
-                class="text-white/70 hover:text-teal-300 transition-colors"
-              >
-                {track.shortTitle}
+              <a href="/" class="text-white/70 hover:text-teal-300 transition-colors">
+                Clinical Profile
               </a>
             </li>
-          ))}
-        </ul>
+            <li>
+              <a href="/#roadmap" class="text-white/70 hover:text-teal-300 transition-colors">
+                Experience
+              </a>
+            </li>
+            <li>
+              <a href="/works/ai-automation" class="text-white/70 hover:text-teal-300 transition-colors">
+                AI Automation
+              </a>
+            </li>
+            <li>
+              <a href="/#contact" class="text-white/70 hover:text-teal-300 transition-colors">
+                Contact
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="md:text-right">
+          <div class="text-[11px] uppercase tracking-[0.14em] text-white/60 font-body mb-3">
+            Connect
+          </div>
+          <div class="flex md:justify-end flex-wrap gap-5 text-[13px] font-body">
+            <a
+              href={`mailto:${site.email}`}
+              class="text-white/70 hover:text-teal-300 transition-colors"
+            >
+              Email
+            </a>
+            <a
+              href={site.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-white/70 hover:text-teal-300 transition-colors"
+            >
+              LinkedIn
+            </a>
+            <a
+              href={SITE_CONFIG.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-white/70 hover:text-teal-300 transition-colors"
+            >
+              GitHub
+            </a>
+            <a
+              href={site.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-white/70 hover:text-teal-300 transition-colors"
+            >
+              WhatsApp
+            </a>
+          </div>
+          <p class="text-[12px] text-white/60 font-body mt-3">
+            <a href={site.siteUrl} class="hover:text-teal-300 transition-colors">
+              {site.siteUrl.replace('https://', '')}
+            </a>
+          </p>
+        </div>
       </div>
 
-      <div class="md:text-right">
-        <div class="text-[11px] uppercase tracking-[0.14em] text-white/60 font-body mb-3">
-          Connect
-        </div>
-        <div class="flex md:justify-end flex-wrap gap-5 text-[13px] font-body">
-          <a
-            href={`mailto:${site.email}`}
-            class="text-white/70 hover:text-teal-300 transition-colors"
-          >
-            Email
-          </a>
-          <a
-            href={site.linkedinUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-white/70 hover:text-teal-300 transition-colors"
-          >
-            LinkedIn
-          </a>
-          <a
-            href={SITE_CONFIG.github}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-white/70 hover:text-teal-300 transition-colors"
-          >
-            GitHub
-          </a>
-          <a
-            href={site.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="text-white/70 hover:text-teal-300 transition-colors"
-          >
-            WhatsApp
-          </a>
-        </div>
-        <p class="text-[12px] text-white/60 font-body mt-3">
-          <a href={site.siteUrl} class="hover:text-teal-300 transition-colors">{site.siteUrl.replace('https://', '')}</a>
-        </p>
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-white/60 font-body">
+        <span>© 2026 {site.name}. All rights reserved.</span>
+        <a href="/" class="hover:text-white/80 transition-colors">
+          Back to Clinical Profile
+        </a>
       </div>
-    </div>
-
-    <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-white/60 font-body">
-      <span>© 2026 {site.name}. All rights reserved.</span>
-      <a href="/" class="hover:text-white/70 transition-colors">
-        Back to Clinical Profile
-      </a>
-    </div>
     </div>
   )}
 </footer>

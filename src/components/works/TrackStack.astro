@@ -9,8 +9,27 @@ const { track } = Astro.props;
 const theme = ACCENT_THEMES[track.accentColor];
 ---
 
-<section id="skills" aria-label="Capabilities and technical stack" class="scroll-mt-24 bg-off-white pt-4 md:pt-6 pb-6 px-5 md:px-8">
-  <div class="max-w-container mx-auto">
+<section id="skills" aria-label="Capabilities and technical stack" class="scroll-mt-24 bg-off-white pt-4 md:pt-6 pb-8 px-5 md:px-8">
+  <div class="max-w-container mx-auto space-y-5">
+    {track.certification && (
+      <div class:list={['reveal bg-white border border-slate-200 border-t-2 rounded-[14px] p-6 md:p-7 shadow-xs', theme.topAccent]}>
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <p class:list={['text-[11px] font-medium uppercase tracking-[0.14em] font-body', theme.accentText]}>
+            Verified Certification
+          </p>
+          <span class:list={['inline-flex items-center px-3 py-0.5 rounded-full border text-[11px] font-medium font-body', theme.badgeLight]}>
+            {track.certification.subtitle}
+          </span>
+        </div>
+        <h2 class="text-[19px] md:text-[22px] font-bold font-display text-navy mb-2">
+          {track.certification.title}
+        </h2>
+        <p class="text-[13px] md:text-[14px] text-slate-600 font-body leading-[1.65] max-w-[76ch]">
+          {track.certification.details}
+        </p>
+      </div>
+    )}
+
     <!-- Skills / Stack -->
     <div class="reveal bg-white border border-slate-200 rounded-[14px] p-6 md:p-7 shadow-xs">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">

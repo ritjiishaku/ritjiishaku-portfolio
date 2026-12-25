@@ -4,118 +4,56 @@ import { DEFAULT_SITE_SETTINGS, type SiteSettings } from '../../lib/content';
 
 interface Props {
   site?: SiteSettings;
+  eyebrow?: string;
+  heading?: string;
+  description?: string;
+  buttonLabel?: string;
+  whatsappMessage?: string;
 }
 
-const { site = DEFAULT_SITE_SETTINGS } = Astro.props;
+const {
+  site = DEFAULT_SITE_SETTINGS,
+  eyebrow = 'Contact',
+  heading = "Let's talk on WhatsApp.",
+  description = 'Clinical roles, collaboration, or technical builds — send a quick message and I\'ll get back to you.',
+  buttonLabel = 'Message on WhatsApp',
+  whatsappMessage = 'Hi Ritji, I visited your portfolio and would like to connect.',
+} = Astro.props;
+
+const whatsappBase = site.whatsappUrl || SITE_CONFIG.whatsappUrl;
+const whatsappHref = /[?&]text=/i.test(whatsappBase)
+  ? whatsappBase
+  : `${whatsappBase}${whatsappBase.includes('?') ? '&' : '?'}text=${encodeURIComponent(whatsappMessage)}`;
+const whatsappDisplay = site.whatsappDisplay || SITE_CONFIG.whatsappDisplay;
 ---
 
 <section id="contact" aria-label="Contact Ritji Ishaku" class="bg-off-white py-14 md:py-16 px-5 md:px-8 border-t border-slate-200">
-  <div class="max-w-2xl mx-auto">
-    <div class="reveal mb-7 text-center">
-      <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-teal-600 font-body mb-2">
-        Contact
+  <div class="reveal max-w-2xl mx-auto text-center">
+    <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-teal-600 font-body mb-2">
+      {eyebrow}
+    </p>
+    <h2 class="text-[26px] md:text-[32px] font-bold font-display text-navy leading-[1.2]">
+      {heading}
+    </h2>
+    <p class="text-[14px] md:text-[15px] text-slate-600 font-body mt-3 max-w-lg mx-auto leading-relaxed">
+      {description}
+    </p>
+
+    <div class="mt-7 bg-white border border-slate-200 rounded-[12px] p-6 md:p-8 shadow-xs">
+      <a
+        href={whatsappHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center gap-2.5 w-full sm:w-auto px-7 py-3.5 min-h-[48px] rounded-[8px] bg-teal-600 hover:bg-teal-700 text-white text-[14px] font-medium font-body transition-colors focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/40"
+      >
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38a9.9 9.9 0 0 0 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 18.13h-.01a8.24 8.24 0 0 1-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.36c0-4.55 3.7-8.25 8.26-8.25 2.2 0 4.28.86 5.84 2.42a8.2 8.2 0 0 1 2.42 5.84c0 4.55-3.7 8.21-8.26 8.21Zm4.53-6.17c-.25-.13-1.47-.72-1.7-.81-.23-.08-.4-.13-.56.13-.17.25-.65.81-.8.98-.15.16-.29.18-.54.05-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.48-1.39-1.73-.15-.25-.02-.38.11-.51.11-.11.25-.29.37-.44.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.56-1.35-.77-1.85-.2-.49-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.88.86-.88 2.1s.9 2.43 1.03 2.6c.13.16 1.78 2.72 4.32 3.81.6.26 1.07.42 1.44.54.6.19 1.15.17 1.58.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29Z" />
+        </svg>
+        {buttonLabel}
+      </a>
+      <p class="text-[13px] text-muted font-body mt-3">
+        {whatsappDisplay}
       </p>
-      <h2 class="text-[26px] md:text-[32px] font-bold font-display text-navy leading-[1.2]">
-        Clinical roles, collaboration, or technical builds.
-      </h2>
     </div>
-
-    <form
-      id="contact-form"
-      class="reveal grid grid-cols-1 sm:grid-cols-2 gap-4 bg-white border border-slate-200 rounded-[12px] p-5 md:p-6 shadow-xs"
-    >
-      <div class="flex flex-col gap-1.5">
-        <label for="name" class="text-[13px] font-medium text-navy font-body">Name</label>
-        <input
-          type="text"
-          id="name"
-          name="name"
-          required
-          autocomplete="name"
-          placeholder="Your name"
-          class="w-full px-4 py-3 min-h-[44px] text-[14px] text-navy bg-white border border-slate-200 rounded-[8px] font-body focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 transition"
-        />
-      </div>
-      <div class="flex flex-col gap-1.5">
-        <label for="contact-detail" class="text-[13px] font-medium text-navy font-body">
-          Email or WhatsApp
-        </label>
-        <input
-          type="text"
-          id="contact-detail"
-          name="contact-detail"
-          required
-          autocomplete="email"
-          placeholder="you@example.com or +234..."
-          class="w-full px-4 py-3 min-h-[44px] text-[14px] text-navy bg-white border border-slate-200 rounded-[8px] font-body focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 transition"
-        />
-      </div>
-      <div class="sm:col-span-2 flex flex-col gap-1.5">
-        <label for="message" class="text-[13px] font-medium text-navy font-body">Message</label>
-        <textarea
-          id="message"
-          name="message"
-          rows="4"
-          required
-          placeholder="How can I help?"
-          class="w-full px-4 py-3 text-[14px] text-navy bg-white border border-slate-200 rounded-[8px] font-body focus:outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-500/20 transition resize-y"
-        ></textarea>
-      </div>
-      <div class="sm:col-span-2">
-        <button
-          type="submit"
-          id="submit-btn"
-          class="inline-flex items-center justify-center px-6 py-3 min-h-[46px] rounded-[8px] bg-teal-600 hover:bg-teal-700 text-white text-[14px] font-medium font-body transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/40"
-        >
-          Send Message
-        </button>
-      </div>
-    </form>
-
-    <nav aria-label="Direct contact links" class="reveal mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[13px] font-body">
-      <a href={`mailto:${site.email}`} class="text-slate-600 hover:text-teal-700 transition-colors">Email</a>
-      <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-teal-700 transition-colors">
-        WhatsApp ({site.whatsappDisplay || SITE_CONFIG.whatsappDisplay})
-      </a>
-      <a href={SITE_CONFIG.calendlyUrl} target="_blank" rel="noopener noreferrer" class="text-slate-600 hover:text-teal-700 transition-colors">
-        Book a Call (Calendly)
-      </a>
-    </nav>
   </div>
 </section>
-
-<script>
-  const form = document.getElementById('contact-form') as HTMLFormElement | null;
-  const btn = document.getElementById('submit-btn') as HTMLButtonElement | null;
-
-  form?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!btn) return;
-    const original = btn.textContent;
-    btn.textContent = 'Sending...';
-    btn.disabled = true;
-
-    const data = new FormData(form);
-
-    try {
-      const response = await fetch('https://formspree.io/f/mvzdeljo', {
-        method: 'POST',
-        body: data,
-        headers: { Accept: 'application/json' },
-      });
-
-      if (response.ok) {
-        btn.textContent = 'Message sent — redirecting...';
-        btn.classList.remove('bg-teal-600', 'hover:bg-teal-700');
-        btn.classList.add('bg-emerald-600');
-        window.location.assign('/success');
-        return;
-      }
-      btn.textContent = 'Something went wrong — please message via WhatsApp';
-      btn.disabled = false;
-    } catch {
-      btn.textContent = 'Something went wrong — please message via WhatsApp';
-      btn.disabled = false;
-    }
-  });
-</script>

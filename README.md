@@ -12,12 +12,16 @@ For Supabase, admin account, environment variables, and Vercel deployment setup,
 - `/works/ai-automation` — AI Automation case studies.
 - `/works/data-engineering` — Data Engineering case studies.
 - `/works/[slug]/[projectSlug]` — Individual case-study page for each published project.
+- `/blog` — Shared writing index.
+- `/blog/clinical`, `/blog/ai-automation` — Category-filtered views (old `?category=` links redirect here).
+- `/blog/[slug]` — Individual post page (Markdown rendered server-side).
+- `/blog/[slug]/og.png` — Dynamically generated 1200×630 social card per post.
 - `/success` — Contact form confirmation page.
-- `/admin` — Self-hosted CMS dashboard (login at `/admin/login`), covering clinical profile, technical tracks, projects, and site settings.
+- `/admin` — Self-hosted CMS dashboard (login at `/admin/login`), covering clinical profile, technical tracks, projects, posts, and site settings.
 
 ## Content sources
 
-- `src/data/portfolio.ts` — local single source of truth and fallback content (`SITE_CONFIG`, `activeProfile`, `TECHNICAL_TRACKS`, and the `Project` schema).
+- `src/data/portfolio.ts` — local single source of truth and fallback content (`SITE_CONFIG`, `activeProfile`, `TECHNICAL_TRACKS`, `BLOG_POSTS`, and the `Project` / `BlogPost` schemas).
 - `supabase/schema.sql` — Postgres tables, RLS policies, storage buckets, and seed data for live CMS content.
 - `src/lib/content.ts` — maps Supabase rows into the same types as `src/data/portfolio.ts`, falling back to local defaults when Supabase is unavailable.
 - `activeProfile` is the single source of truth for the clinical profile rendered site-wide (RN, RNA — Registered Nurse Anaesthetist); brand subtitle, metadata, hero, timeline, CV, and structured data all follow from it.
@@ -41,5 +45,5 @@ Case-study cards and detail pages render cover images, screenshots, embedded You
 
 - CV PDFs: `public/cv/` holds the clinical CV. Track-specific PDFs can be uploaded through `/admin/tracks` to Supabase Storage (`cv-files`); until one is uploaded, its download button falls back to the clinical CV with the clinical label.
 - Project media: local defaults in `public/images/projects/`; uploaded media lives in the Supabase Storage `project-images` bucket.
-- SEO assets: `public/og/og-social-preview.png`, `public/apple-touch-icon.png`, `public/robots.txt`, `public/sitemap.xml`.
+- SEO assets: `public/og/og-social-preview.png`, `public/apple-touch-icon.png`, `public/robots.txt`, and the dynamic `src/pages/sitemap.xml.ts` (includes published blog posts).
 - Contact form posts to Formspree and redirects to `/success` (noindex); direct email, WhatsApp, LinkedIn, and Calendly links come from site settings / `SITE_CONFIG`.

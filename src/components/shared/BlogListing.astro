@@ -1,0 +1,116 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getPosts } from '../../lib/content';
+import type { BlogCategory } from '../../data/portfolio';
+
+interface Props {
+  category?: BlogCategory;
+}
+
+const { category } = Astro.props;
+const posts = await getPosts(category ? { category } : undefined);
+const title = category === 'clinical'
+  ? 'Clinical Writing | Ritji Ishaku'
+  : category === 'ai-automation'
+  ? 'AI Automation Writing | Ritji Ishaku'
+  : 'Writing | Ritji Ishaku';
+const description = category === 'clinical'
+  ? 'Evidence-linked clinical notes and briefings by Ritji Ishaku, RN, RNA.'
+  : category === 'ai-automation'
+  ? 'Practical notes on AI automation, workflow design, RAG, and clinical/data safety by Ritji Ishaku.'
+  : 'Writing on clinical practice and AI automation by Ritji Ishaku.';
+const heroHeading = category === 'clinical'
+  ? 'Clinical notes & briefings'
+  : category === 'ai-automation'
+  ? 'AI automation, in practice'
+  : 'Notes on care and systems';
+const canonicalPath = category ? `/blog/${category}` : '/blog';
+
+const filters: { label: string; href: string; key: BlogCategory | 'all' }[] = [
+  { label: 'All', href: '/blog', key: 'all' },
+  { label: 'Clinical', href: '/blog/clinical', key: 'clinical' },
+  { label: 'AI Automation', href: '/blog/ai-automation', key: 'ai-automation' },
+];
+
+function formatDate(value?: string) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+const categoryLabel = (c: BlogCategory) => (c === 'clinical' ? 'Clinical' : 'AI Automation');
+---
+<Layout title={title} description={description} canonicalPath={canonicalPath}>
+  <section class="bg-navy text-white pt-[128px] md:pt-[144px] pb-12 md:pb-14 px-5 md:px-8">
+    <div class="max-w-container mx-auto">
+      <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-teal-300 font-body mb-3">Writing</p>
+      <h1 class="text-[34px] sm:text-[42px] md:text-[48px] font-bold font-display leading-[1.12] mb-4">
+        {heroHeading}
+      </h1>
+      <p class="text-[15px] md:text-[17px] text-white/75 font-body leading-[1.7] max-w-[680px]">
+        {description}
+      </p>
+    </div>
+  </section>
+
+  <section class="bg-off-white py-10 md:py-14 px-5 md:px-8">
+    <div class="max-w-container mx-auto">
+      <nav class="flex flex-wrap gap-2 mb-8" aria-label="Filter posts by category">
+        {filters.map((f) => (
+          <a
+            href={f.href}
+            class:list={[
+              'inline-flex items-center px-4 py-2 rounded-full text-[13px] font-medium font-body border transition-colors',
+              category === f.key || (!category && f.key === 'all')
+                ? 'bg-navy text-white border-navy'
+                : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:text-navy',
+            ]}
+            aria-current={category === f.key || (!category && f.key === 'all') ? 'page' : undefined}
+          >
+            {f.label}
+          </a>
+        ))}
+      </nav>
+
+      {posts.length === 0 ? (
+        <div class="bg-white border border-slate-200 rounded-[14px] p-8 text-center">
+          <p class="text-[16px] font-display font-semibold text-navy mb-2">No posts yet</p>
+          <p class="text-[14px] text-slate-600 font-body">
+            {category === 'clinical'
+              ? 'Clinical writing will appear here when published.'
+              : 'New writing will appear here soon.'}
+          </p>
+        </div>
+      ) : (
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {posts.map((post) => (
+            <article class="bg-white border border-slate-200 rounded-[14px] p-6 shadow-xs hover:shadow-sm transition-shadow">
+              <div class="flex flex-wrap items-center gap-2 mb-3">
+                <span class:list={[
+                  'inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-medium font-body',
+                  post.category === 'clinical'
+                    ? 'bg-teal-50 text-teal-700 border-teal-200'
+                    : 'bg-violet-50 text-violet-700 border-violet-200',
+                ]}>
+                  {categoryLabel(post.category)}
+                </span>
+                {post.publishedAt && (
+                  <time datetime={post.publishedAt} class="text-[12px] text-muted font-body">{formatDate(post.publishedAt)}</time>
+                )}
+              </div>
+              <h2 class="text-[20px] md:text-[22px] font-bold font-display text-navy leading-[1.25] mb-2">
+                <a href={`/blog/${post.slug}`} class="hover:text-teal-700 transition-colors">{post.title}</a>
+              </h2>
+              <p class="text-[14px] text-slate-600 font-body leading-[1.7] mb-4">{post.excerpt}</p>
+              <a href={`/blog/${post.slug}`} class="inline-flex items-center gap-1.5 text-[13px] font-medium text-teal-700 hover:text-teal-800 font-body">
+                <span>Read post</span>
+                <span aria-hidden="true">→</span>
+              </a>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+</Layout>

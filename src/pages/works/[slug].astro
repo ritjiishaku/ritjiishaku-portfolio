@@ -2,9 +2,13 @@
 import Layout from '../../layouts/Layout.astro';
 import TrackHero from '../../components/works/TrackHero.astro';
 import TrackServices from '../../components/works/TrackServices.astro';
+import SupportingCapabilities from '../../components/works/SupportingCapabilities.astro';
+import SafetyGuardrails from '../../components/works/SafetyGuardrails.astro';
 import TrackStack from '../../components/works/TrackStack.astro';
 import CaseStudiesGrid from '../../components/works/CaseStudiesGrid.astro';
-import { getTrackBySlug } from '../../lib/content';
+import LatestWriting from '../../components/shared/LatestWriting.astro';
+import ContactSection from '../../components/shared/ContactSection.astro';
+import { getTrackBySlug, getPosts, DEFAULT_SITE_SETTINGS } from '../../lib/content';
 
 export const prerender = false;
 
@@ -14,17 +18,31 @@ const track = await getTrackBySlug(slug);
 if (!track) {
   return Astro.redirect('/');
 }
+const aiPosts = track.slug === 'ai-automation' ? await getPosts({ category: 'ai-automation' }) : [];
+const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
 ---
 
 <Layout
   title={`${track.title} | Ritji Ishaku`}
   description={track.positioningSummary}
   canonicalPath={`/works/${track.slug}`}
-  includeCalendlyAssets={true}
   trackPage={track}
 >
-  <TrackHero track={track} />
+  <TrackHero track={track} site={site} />
   <CaseStudiesGrid track={track} />
   <TrackServices track={track} />
+  <SupportingCapabilities track={track} />
+  {track.slug === 'ai-automation' && <SafetyGuardrails track={track} />}
+  {track.slug === 'ai-automation' && <LatestWriting category="ai-automation" posts={aiPosts} heading="AI automation, in practice" className="bg-white border-t border-slate-200" />}
   <TrackStack track={track} />
+  {track.slug === 'ai-automation' && (
+    <ContactSection
+      site={site}
+      eyebrow="AI Automation"
+      heading="Let's build a smarter workflow."
+      description="Planning an AI assistant, WhatsApp workflow, or business automation? Send a quick message and tell me what you want to improve."
+      buttonLabel="Discuss an AI project"
+      whatsappMessage="Hi Ritji, I'd like to discuss an AI automation project."
+    />
+  )}
 </Layout>

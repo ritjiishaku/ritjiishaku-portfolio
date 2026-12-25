@@ -7,7 +7,7 @@ interface Props {
   solid?: boolean;
   currentPath?: string;
   site?: SiteSettings;
-  track?: Pick<TechnicalTrack, 'shortTitle' | 'calendlyUrl'>;
+  track?: Pick<TechnicalTrack, 'shortTitle'>;
 }
 
 const {
@@ -18,7 +18,7 @@ const {
     email: SITE_CONFIG.email,
     linkedinUrl: SITE_CONFIG.linkedin,
     whatsappUrl: SITE_CONFIG.whatsappUrl,
-    whatsappDisplay: SITE_CONFIG.phone,
+    whatsappDisplay: SITE_CONFIG.whatsappDisplay,
     siteUrl: SITE_CONFIG.siteUrl,
     ogImageUrl: `${SITE_CONFIG.siteUrl}/og/og-social-preview.png`,
   },
@@ -29,14 +29,19 @@ const navLinks = track
   ? [
       { name: 'Case Studies', href: '#case-studies' },
       { name: 'Services', href: '#services' },
-      { name: 'Skills', href: '#skills' },
+      { name: 'Stack', href: '#skills' },
     ]
   : [
       { name: 'Clinical Profile', href: '/' },
-      { name: 'Technical Works', href: '/#technical-works' },
+      { name: 'Experience', href: '/#roadmap' },
+      { name: 'Writing', href: '/blog' },
       { name: 'Contact', href: '/#contact' },
     ];
-const calendlyUrl = track?.calendlyUrl ?? SITE_CONFIG.calendlyUrl;
+const whatsappMessage = 'Hi Ritji, I visited your portfolio and would like to connect.';
+const whatsappBase = site.whatsappUrl || SITE_CONFIG.whatsappUrl;
+const whatsappUrl = /[?&]text=/i.test(whatsappBase)
+  ? whatsappBase
+  : `${whatsappBase}${whatsappBase.includes('?') ? '&' : '?'}text=${encodeURIComponent(whatsappMessage)}`;
 ---
 
 <header>
@@ -52,13 +57,13 @@ const calendlyUrl = track?.calendlyUrl ?? SITE_CONFIG.calendlyUrl;
     aria-label="Main navigation"
   >
     <div class="max-w-container mx-auto flex items-center justify-between gap-4">
-      <div class="flex flex-col">
-        <a href={track ? currentPath : '/'} class="text-[18px] md:text-[20px] font-bold text-white font-display leading-tight tracking-tight">
+      <div class="flex items-baseline gap-2 min-w-0">
+        <a href={track ? currentPath : '/'} class="text-[18px] md:text-[20px] font-bold text-white font-display leading-tight tracking-tight whitespace-nowrap">
           {site.name}
         </a>
         {track && (
-          <span class="text-[10px] text-white/65 font-body mt-0.5">
-            {track.shortTitle}
+          <span class="text-[12px] text-white/65 font-body whitespace-nowrap">
+            · {track.shortTitle}
           </span>
         )}
       </div>
@@ -67,13 +72,18 @@ const calendlyUrl = track?.calendlyUrl ?? SITE_CONFIG.calendlyUrl;
       <div class="hidden md:flex items-center gap-7">
         <div class="flex items-center gap-6">
           {navLinks.map((link) => {
-            const isActive = link.href === '/' ? currentPath === '/' : currentPath.startsWith('/works') && link.href === '/#technical-works';
+            const isActive =
+              link.href === '/'
+                ? currentPath === '/'
+                : currentPath === link.href || (link.href === '/blog' && currentPath.startsWith('/blog'));
             return (
               <a
                 href={link.href}
                 class:list={[
-                  'text-[13px] transition-colors font-body',
-                  isActive ? 'text-teal-300 font-medium' : 'text-white/85 hover:text-teal-300',
+                  'text-[13px] transition-colors font-body whitespace-nowrap',
+                  isActive
+                    ? 'text-teal-300 font-medium'
+                    : 'text-white/85 hover:text-teal-300',
                 ]}
               >
                 {link.name}
@@ -82,12 +92,12 @@ const calendlyUrl = track?.calendlyUrl ?? SITE_CONFIG.calendlyUrl;
           })}
         </div>
         <a
-          href={calendlyUrl}
+          href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center justify-center px-5 py-2.5 min-h-[42px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[13px] font-medium font-body transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap"
+          class="inline-flex items-center justify-center px-4 py-2.5 min-h-[42px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[13px] font-medium font-body transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap"
         >
-          Book a Call
+          WhatsApp
         </a>
       </div>
 
@@ -121,12 +131,12 @@ const calendlyUrl = track?.calendlyUrl ?? SITE_CONFIG.calendlyUrl;
         </a>
       ))}
       <a
-        href={calendlyUrl}
+        href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
         class="mt-8 w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[14px] font-medium font-body mobile-cta-anim"
       >
-        Book a Call
+        WhatsApp
       </a>
     </div>
   </div>

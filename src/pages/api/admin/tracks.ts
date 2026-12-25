@@ -22,7 +22,6 @@ export const POST: APIRoute = async ({ request }) => {
     hero_headline: str(form.get('hero_headline')),
     positioning_summary: str(form.get('positioning_summary')),
     home_description: str(form.get('home_description')),
-    calendly_url: str(form.get('calendly_url')),
     cv_url: str(form.get('cv_url')),
     cv_label: str(form.get('cv_label')),
     services: parseStringArray(form.get('services')),

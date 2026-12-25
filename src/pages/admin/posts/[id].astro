@@ -1,0 +1,22 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PostForm from '../../../components/admin/PostForm.astro';
+import { getSupabaseAdmin } from '../../../lib/supabase';
+
+export const prerender = false;
+
+const id = Astro.params.id || '';
+const admin = getSupabaseAdmin();
+const { data: post } = admin
+  ? await admin.from('posts').select('*').eq('id', id).maybeSingle()
+  : { data: null };
+---
+<AdminLayout title="Edit Post" active="posts">
+  {!post ? (
+    <div class="bg-white border border-slate-200 rounded-[14px] p-6 text-[14px] text-slate-600">
+      Post not found in Supabase. <a href="/admin/posts" class="text-teal-700 underline">Back to posts</a>
+    </div>
+  ) : (
+    <PostForm post={post} action={`/api/admin/posts/${id}`} />
+  )}
+</AdminLayout>

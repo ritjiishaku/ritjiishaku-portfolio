@@ -1,0 +1,49 @@
+---
+import { activeProfile, CLINICAL_EDUCATION, type ClinicalProfile } from '../../data/portfolio';
+
+interface Props {
+  profile?: ClinicalProfile;
+}
+
+const { profile = activeProfile } = Astro.props;
+const education = profile.education && profile.education.length > 0 ? profile.education : CLINICAL_EDUCATION;
+---
+
+<section aria-label="Education and Qualifications" class="bg-off-white pb-12 md:pb-14 px-5 md:px-8">
+  <div class="max-w-container mx-auto">
+    <div class="reveal mb-5">
+      <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-teal-600 font-body mb-1">
+        Education &amp; Credentials
+      </p>
+      <h2 class="text-[22px] md:text-[26px] font-bold font-display text-navy leading-[1.2]">
+        Verified Clinical Qualifications
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {education.map((item, idx) => (
+        <div
+          class:list={[
+            'reveal bg-white border border-slate-200 rounded-[12px] p-5 shadow-xs flex flex-col justify-between gap-2',
+            idx === 1 && 'reveal-delay-1',
+            idx === 2 && 'reveal-delay-2',
+          ]}
+        >
+          <div>
+            <h3 class="text-[15px] md:text-[16px] font-bold font-display text-navy leading-snug mb-1">
+              {item.title}
+            </h3>
+            <p class="text-[13px] text-slate-700 font-body font-medium">
+              {item.institution}
+            </p>
+          </div>
+          {item.detail && (
+            <p class="text-[12px] text-muted font-body pt-2 border-t border-slate-100">
+              {item.detail}
+            </p>
+          )}
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

@@ -12,12 +12,23 @@ let draftProjects = 0;
 let perTrack: Record<string, number> = {};
 let lastUpdated: string | null = null;
 let dbError: string | null = null;
+let clinicalRow: any = null;
+let aiTrackRow: any = null;
+let aiProjectRows: any[] = [];
 
 if (admin) {
-  const { data: projects, error } = await admin
-    .from('projects')
-    .select('id, track_slug, published, updated_at, created_at')
-    .order('updated_at', { ascending: false });
+  const [{ data: projects, error }, { data: clin }, { data: aiTrack }] = await Promise.all([
+    admin
+      .from('projects')
+      .select('id, track_slug, published, live_url, video_url, github_url, updated_at, created_at')
+      .order('updated_at', { ascending: false }),
+    admin.from('clinical_profile').select('headshot_url, cv_url, testimonial').limit(1).maybeSingle(),
+    admin.from('tracks').select('cv_url').eq('slug', 'ai-automation').maybeSingle(),
+  ]);
+
+  clinicalRow = clin;
+  aiTrackRow = aiTrack;
+
   if (error) {
     dbError = error.message;
   } else if (projects) {
@@ -26,10 +37,57 @@ if (admin) {
     draftProjects = totalProjects - publishedProjects;
     for (const p of projects as any[]) {
       perTrack[p.track_slug] = (perTrack[p.track_slug] || 0) + 1;
+      if (p.track_slug === 'ai-automation') aiProjectRows.push(p);
     }
     lastUpdated = projects[0]?.updated_at || projects[0]?.created_at || null;
   }
 }
+
+const hasRealHeadshot = Boolean(
+  clinicalRow?.headshot_url && !String(clinicalRow.headshot_url).includes('sample-headshot')
+);
+const hasClinicalCv = Boolean(clinicalRow?.cv_url);
+const hasAiCv = Boolean(aiTrackRow?.cv_url);
+const hasClinicalTestimonial = Boolean(clinicalRow?.testimonial?.quote?.trim());
+const hasAiProofLinks = aiProjectRows.some(
+  (p) =>
+    Boolean(p.live_url || p.video_url || p.github_url) &&
+    !String(p.live_url || '').includes('demo.ritjiishaku.com') &&
+    !String(p.video_url || '').includes('sample-walkthrough-id')
+);
+
+const checklist = [
+  {
+    label: 'Upload real portrait headshot',
+    done: hasRealHeadshot,
+    href: '/admin/clinical',
+    hint: 'Replaces /images/sample-headshot.jpg',
+  },
+  {
+    label: 'Clinical CV PDF configured',
+    done: hasClinicalCv,
+    href: '/admin/clinical',
+    hint: 'Upload updated RN, RNA Clinical CV PDF when ready',
+  },
+  {
+    label: 'AI Automation CV PDF configured',
+    done: hasAiCv,
+    href: '/admin/tracks',
+    hint: 'Starter PDF active at /cv/ritji-ishaku-ai-automation-cv.pdf',
+  },
+  {
+    label: 'Add clinical testimonial (optional)',
+    done: hasClinicalTestimonial,
+    href: '/admin/clinical',
+    hint: 'Auto-shows above Contact when filled',
+  },
+  {
+    label: 'Add live demo / Loom links to AI projects',
+    done: hasAiProofLinks,
+    href: '/admin/projects',
+    hint: 'Optional walkthrough & GitHub links appear automatically',
+  },
+];
 ---
 <AdminLayout title="Overview" active="overview">
   {dbError && (
@@ -58,17 +116,17 @@ if (admin) {
     </div>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
     <div class="bg-white border border-slate-200 rounded-[14px] p-4 sm:p-6">
       <h2 class="text-[18px] font-display font-bold text-navy mb-4">Projects per track</h2>
       <div class="space-y-3">
         {DEFAULT_TRACKS.map((t) => (
           <div class="flex items-center justify-between gap-4 py-2 border-b border-slate-100 last:border-0">
-            <div>
+            <div class="min-w-0">
               <div class="text-[14px] font-medium text-navy">{t.title}</div>
-              <div class="text-[12px] text-muted">/works/{t.slug}</div>
+              <div class="text-[12px] text-muted break-all">/works/{t.slug}</div>
             </div>
-            <div class="text-[14px] font-semibold text-navy">{perTrack[t.slug] || 0}</div>
+            <div class="text-[14px] font-semibold text-navy shrink-0">{perTrack[t.slug] || 0}</div>
           </div>
         ))}
       </div>
@@ -78,15 +136,50 @@ if (admin) {
     <div class="bg-white border border-slate-200 rounded-[14px] p-4 sm:p-6">
       <h2 class="text-[18px] font-display font-bold text-navy mb-4">Quick actions</h2>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <a href="/admin/clinical" class="block px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">Edit Clinical Profile</a>
-        <a href="/admin/tracks" class="block px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">Edit Technical Tracks</a>
-        <a href="/admin/projects/new" class="block px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">+ New Project</a>
-        <a href="/admin/settings" class="block px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">Global Settings</a>
+        <a href="/admin/clinical" class="flex items-center min-h-[44px] px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">Edit Clinical Profile</a>
+        <a href="/admin/tracks" class="flex items-center min-h-[44px] px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">Edit Technical Tracks</a>
+        <a href="/admin/projects/new" class="flex items-center min-h-[44px] px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">+ New Project</a>
+        <a href="/admin/posts" class="flex items-center min-h-[44px] px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">Manage Blog Posts</a>
+        <a href="/admin/settings" class="flex items-center min-h-[44px] px-4 py-3 rounded-[10px] border border-slate-200 hover:border-teal-500 hover:bg-teal-50/40 text-[14px] font-medium text-navy transition-colors">Global Settings</a>
       </div>
       <div class="mt-5 pt-4 border-t border-slate-100 text-[13px] text-slate-600 space-y-1">
         <p><span class="font-medium text-navy">Tip:</span> Upload CV PDFs in Clinical/Tracks, then add projects per track.</p>
         <p>After running SQL, create your admin user in Supabase Auth (email/password).</p>
       </div>
     </div>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-[14px] p-4 sm:p-6">
+    <div class="flex items-center justify-between gap-4 mb-4">
+      <div>
+        <h2 class="text-[18px] font-display font-bold text-navy">Launch Readiness Checklist</h2>
+        <p class="text-[13px] text-slate-600 mt-0.5">Replace sample placeholders with your real media, CVs, and links.</p>
+      </div>
+    </div>
+    <ul class="divide-y divide-slate-100">
+      {checklist.map((item) => (
+        <li class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 sm:gap-3">
+          <div class="flex items-start gap-3 min-w-0">
+            <span
+              class:list={[
+                'mt-0.5 w-5 h-5 shrink-0 rounded-full inline-flex items-center justify-center text-[11px] font-bold border',
+                item.done
+                  ? 'bg-teal-50 text-teal-700 border-teal-200'
+                  : 'bg-amber-50 text-amber-700 border-amber-200',
+              ]}
+            >
+              {item.done ? '✓' : '!'}
+            </span>
+            <div class="min-w-0">
+              <div class="text-[14px] font-medium text-navy break-words">{item.label}</div>
+              <div class="text-[12px] text-muted break-words">{item.hint}</div>
+            </div>
+          </div>
+          <a href={item.href} class="self-start sm:self-auto ml-8 sm:ml-0 inline-flex items-center min-h-[44px] shrink-0 text-[13px] font-medium text-teal-700 hover:underline">
+            {item.done ? 'Review →' : 'Update →'}
+          </a>
+        </li>
+      ))}
+    </ul>
   </div>
 </AdminLayout>

@@ -1,21 +1,45 @@
 ---
-import type { TechnicalTrack } from '../../data/portfolio';
+import { ACCENT_THEMES, type TechnicalTrack } from '../../data/portfolio';
+import type { SiteSettings } from '../../lib/content';
 import DownloadCVButton from '../shared/DownloadCVButton.astro';
 
 interface Props {
   track: TechnicalTrack;
+  site: SiteSettings;
 }
 
-const { track } = Astro.props;
+const { track, site } = Astro.props;
+const theme = ACCENT_THEMES[track.accentColor];
+const whatsappMessage = `Hi Ritji, I'd like to discuss ${track.shortTitle}.`;
+const whatsappBase = site.whatsappUrl;
+const whatsappUrl = /[?&]text=/i.test(whatsappBase)
+  ? whatsappBase
+  : `${whatsappBase}${whatsappBase.includes('?') ? '&' : '?'}text=${encodeURIComponent(whatsappMessage)}`;
 ---
 
-<section class="bg-navy text-white pt-[128px] md:pt-[144px] pb-12 md:pb-14 px-5 md:px-8">
+<section class="bg-navy text-white pt-[128px] md:pt-[144px] pb-12 md:pb-16 px-5 md:px-8">
   <div class="max-w-container mx-auto">
+    <div class="flex flex-wrap items-center gap-2.5 mb-5">
+      <a
+        href="/"
+        class="inline-flex items-center gap-1.5 text-[13px] font-medium text-white/75 hover:text-white transition-colors font-body"
+      >
+        <span aria-hidden="true">←</span>
+        <span>Clinical Profile</span>
+      </a>
+      {track.availabilityBadge && (
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/15 bg-white/5 text-white/90 text-[11px] font-medium font-body">
+          <span class:list={['w-2 h-2 rounded-full', theme.dot]} aria-hidden="true"></span>
+          <span>{track.availabilityBadge}</span>
+        </span>
+      )}
+    </div>
+
     <h1 class="text-[32px] sm:text-[40px] md:text-[46px] font-bold font-display leading-[1.12] text-white max-w-[820px] mb-4">
-      {track.title}
+      {track.heroHeadline || track.title}
     </h1>
 
-    <p class="text-[15px] md:text-[16px] text-white/75 font-body leading-[1.6] max-w-[680px] line-clamp-2 mb-6">
+    <p class="text-[15px] md:text-[17px] text-white/75 font-body leading-[1.65] max-w-[680px] mb-7">
       {track.positioningSummary}
     </p>
 
@@ -26,12 +50,12 @@ const { track } = Astro.props;
         accent={track.accentColor}
       />
       <a
-        href={track.calendlyUrl}
+        href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[48px] rounded-[8px] border border-white/25 bg-white/5 hover:bg-white/10 text-white text-[14px] font-medium font-body transition-all duration-200 hover:-translate-y-0.5"
+        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[48px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[14px] font-medium font-body transition-all duration-200 hover:-translate-y-0.5"
       >
-        <span>Book a Consultation</span>
+        <span>Chat on WhatsApp</span>
         <span aria-hidden="true">↗</span>
       </a>
     </div>

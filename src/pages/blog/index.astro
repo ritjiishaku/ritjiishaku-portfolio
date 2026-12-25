@@ -1,0 +1,11 @@
+---
+import BlogListing from '../../components/shared/BlogListing.astro';
+
+export const prerender = false;
+
+const categoryParam = Astro.url.searchParams.get('category');
+if (categoryParam === 'clinical' || categoryParam === 'ai-automation') {
+  return Astro.redirect(`/blog/${categoryParam}`, 301);
+}
+---
+<BlogListing />

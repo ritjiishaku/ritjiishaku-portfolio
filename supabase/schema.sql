@@ -37,6 +37,8 @@ create table if not exists public.clinical_profile (
   meta_description text,
   verification_bullets jsonb not null default '[]'::jsonb,
   snapshot_cards jsonb not null default '[]'::jsonb,
+  education jsonb not null default '[]'::jsonb,
+  clinical_experience jsonb not null default '[]'::jsonb,
   featured_milestone jsonb not null default '{}'::jsonb,
   timeline_heading text,
   timeline_subtext text,
@@ -48,6 +50,8 @@ create table if not exists public.clinical_profile (
 
 alter table public.clinical_profile add column if not exists headshot_url text;
 alter table public.clinical_profile add column if not exists testimonial jsonb;
+alter table public.clinical_profile add column if not exists education jsonb not null default '[]'::jsonb;
+alter table public.clinical_profile add column if not exists clinical_experience jsonb not null default '[]'::jsonb;
 
 create table if not exists public.tracks (
   id uuid primary key default gen_random_uuid(),
@@ -99,6 +103,23 @@ create table if not exists public.projects (
 
 create index if not exists projects_track_slug_idx on public.projects(track_slug);
 create index if not exists projects_published_idx on public.projects(published);
+create table if not exists public.posts (
+  id uuid primary key default gen_random_uuid(),
+  slug text not null unique,
+  title text not null,
+  excerpt text not null default '',
+  body_markdown text not null default '',
+  category text not null check (category in ('clinical', 'ai-automation')),
+  cover_image_url text,
+  published boolean not null default false,
+  published_at timestamptz,
+  seo_title text,
+  seo_description text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists posts_category_published_idx on public.posts(category, published, published_at desc);
 
 -- updated_at helper
 create or replace function public.set_updated_at()
@@ -117,6 +138,8 @@ drop trigger if exists set_tracks_updated_at on public.tracks;
 create trigger set_tracks_updated_at before update on public.tracks for each row execute function public.set_updated_at();
 drop trigger if exists set_projects_updated_at on public.projects;
 create trigger set_projects_updated_at before update on public.projects for each row execute function public.set_updated_at();
+drop trigger if exists set_posts_updated_at on public.posts;
+create trigger set_posts_updated_at before update on public.posts for each row execute function public.set_updated_at();
 
 -- =========================
 -- RLS
@@ -125,6 +148,7 @@ alter table public.site_settings enable row level security;
 alter table public.clinical_profile enable row level security;
 alter table public.tracks enable row level security;
 alter table public.projects enable row level security;
+alter table public.posts enable row level security;
 
 -- Public read (published/visible content)
 drop policy if exists "Public read site_settings" on public.site_settings;
@@ -135,6 +159,9 @@ drop policy if exists "Public read tracks" on public.tracks;
 create policy "Public read tracks" on public.tracks for select using (true);
 drop policy if exists "Public read published projects" on public.projects;
 create policy "Public read published projects" on public.projects for select using (published = true);
+
+drop policy if exists "Public read published posts" on public.posts;
+create policy "Public read published posts" on public.posts for select using (published = true);
 
 -- Admin-only writes (single admin account: 404dd4aa-b21d-4b05-bcbe-6d0fb75f327c).
 drop policy if exists "Admin manage site_settings" on public.site_settings;
@@ -157,11 +184,15 @@ create policy "Admin manage projects" on public.projects
   for all to authenticated
   using (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid)
   with check (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid);
+drop policy if exists "Admin manage posts" on public.posts;
+create policy "Admin manage posts" on public.posts
+  for all to authenticated
+  using (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid)
+  with check (auth.uid() = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c'::uuid);
 
 -- =========================
 -- STORAGE BUCKETS
 -- =========================
--- Create buckets in Supabase Dashboard > Storage, or via SQL:
 insert into storage.buckets (id, name, public)
 values ('project-images', 'project-images', true)
 on conflict (id) do nothing;
@@ -214,42 +245,59 @@ where not exists (select 1 from public.site_settings);
 
 insert into public.clinical_profile (
   active_title, role_label, eyebrow, headline, headline_accent, subheadline, availability_badge,
-  cv_url, cv_label, meta_title, meta_description, verification_bullets, snapshot_cards, featured_milestone,
+  cv_url, cv_label, headshot_url, meta_title, meta_description, verification_bullets, snapshot_cards, education, clinical_experience, featured_milestone,
   timeline_heading, timeline_subtext, timeline, beyond_clinical_intro
 )
 select
   'RN, RNA · Registered Nurse Anaesthetist',
   'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
-  'RN, RNA · Registered Nurse Anaesthetist',
-  'Clinical precision in care.',
-  'Structured systems beyond the bedside.',
-  'Registered Nurse Anaesthetist with 7+ years of clinical experience across perioperative care and emergency response, building intelligent systems for healthcare and business.',
+  'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
+  'Safe perioperative care.',
+  'Calm emergency response.',
+  'Registered Nurse Anaesthetist with 7+ years of frontline acute, hospital, and emergency care experience across perioperative and high-risk settings.',
   'Available for Clinical Roles',
   '/cv/ritji-ishaku-clinical-cv.pdf',
   'Download Clinical CV',
+  '/images/sample-headshot.jpg',
   'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
-  'Registered Nurse Anaesthetist with 7+ years of clinical experience across perioperative care and emergency response, building intelligent systems for healthcare and business.',
+  'Registered Nurse Anaesthetist with 7+ years of frontline acute, hospital, and emergency care experience across perioperative and high-risk settings.',
   '["Registered Nurse Anaesthetist (RN, RNA) · Active Practising Licence","7+ Years Frontline Clinical & Emergency Response Experience","Open to Hospital, Surgical & Academic Roles"]'::jsonb,
   '[{"value":"7+ Years","label":"Perioperative & emergency care"},{"value":"RN, RNA","label":"Registered Nurse Anaesthetist"},{"value":"Core Scope","label":"Anaesthesia, airway & resuscitation"},{"value":"Versatile Roles","label":"Hospitals, surgery & academia"}]'::jsonb,
+  '[{"title":"Registered Nurse Anaesthetist (RN, RNA)","institution":"Jos University Teaching Hospital, Jos, Plateau State","detail":"Nurse Anaesthesia Training · Apr 2028 – Nov 2029"},{"title":"Registered Nurse (RN)","institution":"College of Nursing Mkar, Gboko, Benue State","detail":"Nov 2014 – May 2019 · Licensed Clinical Practice"},{"title":"Life Support & Safety Compliance","institution":"BLS / ALS & Industrial Health Readiness","detail":"OSHA, IMCA & SOLAS Operational Exposure"}]'::jsonb,
+  '[{"role":"Site Medic (Onshore & Offshore)","organization":"Sterling Oil Exploration & Energy Production Co. Ltd.","period":"June 2025 – Present","summary":"24/7 emergency and primary healthcare in high-risk oil and gas environments.","highlights":["Rapid assessment and trauma management (burns, fractures, chemical exposure, offshore emergencies).","Emergency response leadership with HSE teams, rig personnel, and air/sea medevac units.","Advanced life support stabilisation in remote settings and audit-ready OSHA/IMCA/SOLAS records.","Occupational health programs, medical supply logistics, and staff first aid/CPR drills."]},{"role":"Onshore Nurse","organization":"Onshore Construction Company Pvt. Ltd. (OCCPL Clinic), Lekki FTZ","period":"Dec 2021 – May 2025","summary":"Continuous healthcare support for oil rig and construction personnel.","highlights":["Patient assessments, vital-sign monitoring, and treatment administration.","Workplace emergency response interventions and medical records management.","Health awareness promotion, medical supply management, and safety compliance."]},{"role":"Staff Nurse","organization":"Famous Hospital, Ibeju-Lekki, Lagos","period":"Apr 2021 – Dec 2021","summary":"Acute and chronic patient care in a clinical hospital setting.","highlights":["Wound care, aseptic dressing, and infection control procedures.","Medication administration and treatment-plan adherence.","Patient education on recovery and disease prevention."]},{"role":"Staff Nurse","organization":"Magani Clinic, Bauchi","period":"Sept 2019 – Oct 2020","summary":"Primary clinical care, patient assessment, and health education.","highlights":["Patient assessments, vital monitoring, and medication administration.","Assistance with diagnostic procedures.","Patient education on disease management and treatment adherence."]},{"role":"Early Clinical Experience (2014–2016)","organization":"Rotational Placements","period":"2014 – 2016","summary":"Rotational placements across general, psychiatric, and rehabilitation healthcare settings.","highlights":["NKST Rehabilitation Centre, Mkar","General Hospital, Gboko","Comprehensive Health Centre, Gboko","Federal Medical Centre, Makurdi – Psychiatric Unit"]}]'::jsonb,
   '{"eyebrow":"Featured Clinical Milestone","title":"Offshore & Maritime Ebola Virus Disease Preparedness Briefing","description":"Represented Tununak Oil and Gas Field and STOIL Management in delivering an operational EVD preparedness briefing to regulators including the Federal Ministry of Health, Port Health Services, WHO, and the Bayelsa State Ministry of Health.","stakeholders":["Federal Ministry of Health","Port Health Services","World Health Organization (WHO)","Bayelsa State Ministry of Health"]}'::jsonb,
-  'Clinical Practice & Systems.',
+  'Clinical & Academic Trajectory.',
   'Clinical anaesthesia, emergency response, and healthcare systems.',
-  '[{"phase":"Current","title":"Registered Nurse Anaesthetist (RN, RNA)","description":"Perioperative anaesthesia, airway management, pain control, and emergency resuscitation.","status":"current"},{"phase":"Qualification · Completed","title":"Post-Basic Nurse Anaesthesia Residency","description":"18-month specialty residency in anaesthesia, airway management, and resuscitation.","status":"current"},{"phase":"Experience","title":"Site Medic — Industrial, Construction & Oil & Gas Operations","description":"7+ years providing urgent and occupational care across industrial, construction, and oil & gas settings.","highlights":["Sterling Oil (2025–present): Emergency response and medevac coordination.","OCCPL Clinic (2021–2025): Trauma care and occupational health.","Famous Hospital & Magani Clinic (2019–2021): Acute and ward nursing."],"status":"current"},{"phase":"Postgraduate","title":"BNSc / MSc Health Informatics & PhD","description":"Applying health informatics and AI to perioperative and critical care.","status":"future"}]'::jsonb,
-  'Alongside clinical practice, I apply design and engineering to practical healthcare and operational challenges.'
+  '[{"phase":"Experience","title":"Site Medic — Industrial, Construction & Oil & Gas Operations","description":"7+ years delivering frontline clinical care, trauma stabilization, occupational health, and emergency preparedness across diverse, high-risk environments.","highlights":["Sterling Oil Exploration & Energy Production Co. Ltd. (June 2025 — Present): 24/7 emergency response, air/sea medevac coordination, BLS/ALS protocols, and OSHA/IMCA/SOLAS-compliant EMR.","Onshore Construction Company Pvt. Ltd. (OCCPL Clinic, Lekki FTZ, Dec 2021 — May 2025): Continuous clinical support, trauma stabilization, and occupational health.","Famous Hospital, Ibeju-Lekki (Apr 2021 — Dec 2021) & Magani Clinic, Bauchi (Sept 2019 — Oct 2020): Acute and chronic hospital ward care."],"status":"current"},{"phase":"2028–2029","title":"Post-Basic Nurse Anaesthesia Residency","description":"18-month specialty clinical training in Northern Nigeria at Jos University Teaching Hospital, Jos, Plateau State.","status":"upcoming"},{"phase":"Postgraduate","title":"BNSc / MSc Health Informatics & PhD","description":"Focusing on AI applications in perioperative and critical care.","status":"future"}]'::jsonb,
+  'As a secondary capability, I design and deploy AI assistants, WhatsApp workflows, and rapid web/data systems for businesses and healthcare teams.'
 where not exists (select 1 from public.clinical_profile);
+
+update public.clinical_profile
+set education = '[{"title":"Registered Nurse Anaesthetist (RN, RNA)","institution":"Jos University Teaching Hospital, Jos, Plateau State","detail":"Nurse Anaesthesia Training · Apr 2028 – Nov 2029"},{"title":"Registered Nurse (RN)","institution":"College of Nursing Mkar, Gboko, Benue State","detail":"Nov 2014 – May 2019 · Licensed Clinical Practice"},{"title":"Life Support & Safety Compliance","institution":"BLS / ALS & Industrial Health Readiness","detail":"OSHA, IMCA & SOLAS Operational Exposure"}]'::jsonb,
+    clinical_experience = '[{"role":"Site Medic (Onshore & Offshore)","organization":"Sterling Oil Exploration & Energy Production Co. Ltd.","period":"June 2025 – Present","summary":"24/7 emergency and primary healthcare in high-risk oil and gas environments.","highlights":["Rapid assessment and trauma management (burns, fractures, chemical exposure, offshore emergencies).","Emergency response leadership with HSE teams, rig personnel, and air/sea medevac units.","Advanced life support stabilisation in remote settings and audit-ready OSHA/IMCA/SOLAS records.","Occupational health programs, medical supply logistics, and staff first aid/CPR drills."]},{"role":"Onshore Nurse","organization":"Onshore Construction Company Pvt. Ltd. (OCCPL Clinic), Lekki FTZ","period":"Dec 2021 – May 2025","summary":"Continuous healthcare support for oil rig and construction personnel.","highlights":["Patient assessments, vital-sign monitoring, and treatment administration.","Workplace emergency response interventions and medical records management.","Health awareness promotion, medical supply management, and safety compliance."]},{"role":"Staff Nurse","organization":"Famous Hospital, Ibeju-Lekki, Lagos","period":"Apr 2021 – Dec 2021","summary":"Acute and chronic patient care in a clinical hospital setting.","highlights":["Wound care, aseptic dressing, and infection control procedures.","Medication administration and treatment-plan adherence.","Patient education on recovery and disease prevention."]},{"role":"Staff Nurse","organization":"Magani Clinic, Bauchi","period":"Sept 2019 – Oct 2020","summary":"Primary clinical care, patient assessment, and health education.","highlights":["Patient assessments, vital monitoring, and medication administration.","Assistance with diagnostic procedures.","Patient education on disease management and treatment adherence."]},{"role":"Early Clinical Experience (2014–2016)","organization":"Rotational Placements","period":"2014 – 2016","summary":"Rotational placements across general, psychiatric, and rehabilitation healthcare settings.","highlights":["NKST Rehabilitation Centre, Mkar","General Hospital, Gboko","Comprehensive Health Centre, Gboko","Federal Medical Centre, Makurdi – Psychiatric Unit"]}]'::jsonb
+where education = '[]'::jsonb or clinical_experience = '[]'::jsonb;
+
+update public.clinical_profile
+set timeline = '[{"phase":"Experience","title":"Site Medic — Industrial, Construction & Oil & Gas Operations","description":"7+ years delivering frontline clinical care, trauma stabilization, occupational health, and emergency preparedness across diverse, high-risk environments.","highlights":["Sterling Oil Exploration & Energy Production Co. Ltd. (June 2025 — Present): 24/7 emergency response, air/sea medevac coordination, BLS/ALS protocols, and OSHA/IMCA/SOLAS-compliant EMR.","Onshore Construction Company Pvt. Ltd. (OCCPL Clinic, Lekki FTZ, Dec 2021 — May 2025): Continuous clinical support, trauma stabilization, and occupational health.","Famous Hospital, Ibeju-Lekki (Apr 2021 — Dec 2021) & Magani Clinic, Bauchi (Sept 2019 — Oct 2020): Acute and chronic hospital ward care."],"status":"current"},{"phase":"2028–2029","title":"Post-Basic Nurse Anaesthesia Residency","description":"18-month specialty clinical training in Northern Nigeria at Jos University Teaching Hospital, Jos, Plateau State.","status":"upcoming"},{"phase":"Postgraduate","title":"BNSc / MSc Health Informatics & PhD","description":"Focusing on AI applications in perioperative and critical care.","status":"future"}]'::jsonb
+where timeline->0->>'phase' = 'Current';
 
 insert into public.tracks (slug, title, short_title, tagline, accent_color, availability_badge, hero_headline, positioning_summary, home_description, services, skills, calendly_url, cv_url, cv_label, sort_order)
 values
 ('ux-ui', 'UX/UI Design', 'UX/UI Design', 'Product & Clinical UX', 'rose', 'Available for UX/UI & Product Design', 'Human-Centered Interfaces Built for High-Stakes Clarity.', 'I design calm, intuitive digital products and clinical interfaces grounded in real frontline workflows—eliminating cognitive friction for nurses, clinicians, and busy operational teams.', 'Designing friction-free clinical interfaces, patient journeys, and web product systems.', '["Audit clinic or SaaS user journeys to eliminate intake, booking, and onboarding friction.","Design responsive Figma wireframes, high-contrast clinical UIs, and reusable design systems.","Prototype and usability-test mobile-first workflows tailored for busy frontline teams."]'::jsonb, '["UX Research","Information Architecture","Wireframing & Prototyping","Design Systems","Figma","Responsive Web UI","Clinical Workflow Mapping","Accessibility (WCAG)","Usability Testing"]'::jsonb, 'https://calendly.com/ritjiishaku', '/cv/ritji-ishaku-ux-ui-design.pdf', 'Download UX/UI Design CV', 1),
 ('software-engineering', 'Software Development & Engineering', 'Software Engineering', 'Full-Stack & Web Systems', 'indigo', 'Available for Software & MVP Builds', 'Reliable Web Software & Lean MVPs Engineered to Ship.', 'I build fast, maintainable web applications and MVPs using modern TypeScript, Astro, Python, and agentic engineering workflows—translating operational bottlenecks into clean production software.', 'Building fast, maintainable web applications, internal tools, and lean health-tech MVPs.', '["Build fast, SEO-ready web applications and conversion landing pages using Astro, TypeScript, and Tailwind.","Ship functional health-tech or B2B MVPs rapidly with Python, Streamlit, REST APIs, and modern tooling.","Connect web frontends cleanly with forms, booking flows, CRMs, and webhook-driven backends."]'::jsonb, '["TypeScript","Astro","JavaScript (ES6+)","HTML5 & CSS3","Tailwind CSS","Python","REST APIs","Streamlit & Gradio","Git & GitHub","Vercel Deployment","Agentic Coding"]'::jsonb, 'https://calendly.com/ritjiishaku', '/cv/ritji-ishaku-software-engineering.pdf', 'Download Software Engineering CV', 2),
-('ai-automation', 'AI Automation', 'AI Automation', 'LLMs, Agents & Workflows', 'violet', 'Available for AI Agent & Workflow Builds', 'Intelligent Agents & Workflow Automations for Real Operations.', 'Certified AI Automation Engineer building production LLM apps, RAG knowledge assistants, and multi-step n8n/WhatsApp workflows—grounded in firsthand clinical experience.', 'Engineering LLM assistants, WhatsApp clinic bots, RAG systems, and n8n workflow automations.', '["Deploy WhatsApp and Telegram assistants for patient or customer FAQs, sales leads, booking, and service inquiries.","Build grounded RAG assistants over clinical protocols, service catalogs, manuals, and internal documentation.","Automate intake, follow-ups, lead capture, and CRM syncing using n8n, LangGraph, and CrewAI."]'::jsonb, '["OpenAI API","n8n","LangChain","LangGraph","CrewAI","Flowise","RAG & ChromaDB","FAISS","WhatsApp Business API","Telegram Bot API","Make & Zapier","Prompt Engineering"]'::jsonb, 'https://calendly.com/ritjiishaku', '/cv/ritji-ishaku-ai-automation.pdf', 'Download AI Automation CV', 3),
+('ai-automation', 'AI Automation & Intelligent Workflows', 'AI Automation', 'LLMs, Agents & Workflows', 'violet', 'Available for AI Agent & Workflow Builds', 'AI Automation & Intelligent Workflows', 'I build reliable LLM assistants, WhatsApp/Telegram bots, and automated workflows for businesses and healthcare teams—backed by custom web, data, and UI engineering.', 'As a secondary capability, I design and deploy AI assistants, WhatsApp workflows, and rapid web/data systems for businesses and healthcare teams.', '["Deploy 24/7 WhatsApp and Telegram AI assistants for customer inquiries, lead capture, triage, and appointment booking.","Build grounded RAG knowledge assistants over company SOPs, documents, and internal policies—minimizing hallucinations.","Automate repetitive operations—intake, follow-ups, CRM/Airtable syncing, and reporting—using n8n, LangGraph, and custom APIs."]'::jsonb, '["OpenAI API","n8n","LangChain","LangGraph","CrewAI","Flowise","RAG & ChromaDB","FAISS","WhatsApp Business API","Telegram Bot API","Make & Zapier","Prompt Engineering"]'::jsonb, 'https://calendly.com/ritjiishaku', '/cv/ritji-ishaku-ai-automation-cv.pdf', 'Download AI Automation CV', 3),
 ('data-engineering', 'Data Engineering', 'Data Engineering', 'Pipelines & Clinical Analytics', 'emerald', 'Available for Data Pipeline & Analytics Work', 'Structured Pipelines Turning Operational Noise into Insight.', 'I build clean data ingestion pipelines, structured schemas, and operational reporting workflows so healthcare and service teams can track utilization, bottlenecks, and outcomes reliably.', 'Structuring ingestion pipelines, relational schemas, and operational reporting for decision-making.', '["Build ETL/ELT pipelines for healthcare and service businesses, syncing APIs, forms, Airtable, and spreadsheets.","Build document chunking, metadata extraction, and vector indexing workflows for AI/RAG readiness.","Create operational reports for bookings, sales, utilization, no-shows, and service quality."]'::jsonb, '["Python","SQL","ETL / ELT Pipelines","Data Modeling","Vector Indexing (ChromaDB / FAISS)","API Data Ingestion","Airtable & Google Sheets Sync","Data Quality & Validation","Operational Dashboards"]'::jsonb, 'https://calendly.com/ritjiishaku', '/cv/ritji-ishaku-data-engineering.pdf', 'Download Data Engineering CV', 4)
 on conflict (slug) do nothing;
 
 update public.tracks
-set services = '["Deploy WhatsApp and Telegram assistants for patient or customer FAQs, sales leads, booking, and service inquiries.","Build grounded RAG assistants over clinical protocols, service catalogs, manuals, and internal documentation.","Automate intake, follow-ups, lead capture, and CRM syncing using n8n, LangGraph, and CrewAI."]'::jsonb
+set title = 'AI Automation & Intelligent Workflows',
+    hero_headline = 'AI Automation & Intelligent Workflows',
+    positioning_summary = 'I build reliable LLM assistants, WhatsApp/Telegram bots, and automated workflows for businesses and healthcare teams—backed by custom web, data, and UI engineering.',
+    home_description = 'As a secondary capability, I design and deploy AI assistants, WhatsApp workflows, and rapid web/data systems for businesses and healthcare teams.',
+    services = '["Deploy 24/7 WhatsApp and Telegram AI assistants for customer inquiries, lead capture, triage, and appointment booking.","Build grounded RAG knowledge assistants over company SOPs, documents, and internal policies—minimizing hallucinations.","Automate repetitive operations—intake, follow-ups, CRM/Airtable syncing, and reporting—using n8n, LangGraph, and custom APIs."]'::jsonb,
+    cv_url = '/cv/ritji-ishaku-ai-automation-cv.pdf'
 where slug = 'ai-automation'
-  and services = '["Deploy 24/7 AI WhatsApp and Telegram bots for patient triage, FAQ handling, and appointment booking.","Build grounded RAG knowledge assistants over clinic SOPs, manuals, and internal documentation.","Automate intake, follow-up reminders, and CRM/Airtable syncing using n8n, LangGraph, and CrewAI."]'::jsonb;
+  and (cv_url = '/cv/ritji-ishaku-ai-automation.pdf' or cv_url = 'https://ritjiishaku.vercel.app/cv/ritji-ishaku-ai-automation-cv.pdf');
 
 update public.tracks
 set services = '["Build ETL/ELT pipelines for healthcare and service businesses, syncing APIs, forms, Airtable, and spreadsheets.","Build document chunking, metadata extraction, and vector indexing workflows for AI/RAG readiness.","Create operational reports for bookings, sales, utilization, no-shows, and service quality."]'::jsonb
@@ -282,3 +330,47 @@ where track_slug = 'software-engineering'
   and title = 'Clinical & Multi-Track Portfolio Architecture'
   and summary = 'Server-rendered, data-driven Astro + TypeScript portfolio backed by Supabase, with dynamic routes, lean client-side JavaScript, and strict accessibility.'
   and tags = '["Astro","TypeScript","Tailwind CSS","Supabase CMS"]'::jsonb;
+
+insert into public.posts (slug, title, excerpt, body_markdown, category, published, published_at, seo_title, seo_description)
+values
+('what-makes-a-clinical-ai-assistant-safe', 'What Makes a Clinical AI Assistant Safe to Deploy', 'A practical checklist for healthcare teams: grounded answers, human escalation, audit trails, and the failure modes to design for before go-live.', '## Safety starts before the model
+
+Most clinical AI failures are not "bad model" failures. They are system-design failures: the assistant was allowed to answer outside its knowledge, had no escalation path, and left no audit trail.
+
+## The baseline checklist
+
+### 1. Ground answers in approved sources
+Use retrieval over approved SOPs, service catalogs, and internal documents. If the source is missing, the assistant should say so and route to a human.
+
+### 2. Design human-in-the-loop escalation
+Define hard triggers: urgent symptoms, medication questions, uncertain intent, low retrieval confidence, or user frustration. Escalation should hand over context, not just a chat transcript.
+
+### 3. Keep an audit trail
+Log the question, retrieved sources, model response, and handoff outcome. Minimal retention is enough for operations and incident review without storing unnecessary sensitive data.
+
+### 4. Test failure modes, not just demos
+Before go-live, test prompt injection, empty retrieval, ambiguous questions, and out-of-scope requests. A safe assistant fails clearly.
+
+## The takeaway
+A useful clinical assistant is bounded. It answers what it can prove, escalates what it cannot, and leaves evidence behind.', 'ai-automation', true, '2026-03-01T00:00:00Z', 'What Makes a Clinical AI Assistant Safe to Deploy | Ritji Ishaku', 'A practical checklist for deploying clinical AI assistants safely: grounded retrieval, human escalation, audit trails, and common failure modes.'),
+('whatsapp-booking-workflows-that-dont-drop-leads', 'WhatsApp Booking Workflows That Don''t Drop Leads', 'How to structure WhatsApp intake, qualification, and booking handoff so fast replies don''t turn into missed appointments or messy CRM data.', '## Speed is not the same as completion
+
+WhatsApp makes first response fast. But many teams still lose leads after the first message because the workflow has no structure.
+
+## A reliable workflow
+
+### Capture the minimum intake
+Start with name, service needed, preferred time, and a contact fallback. Keep the first step short so users finish it.
+
+### Qualify before booking
+Use simple rules to route requests: new patient, returning patient, urgent issue, or non-clinical inquiry. Urgent cases should bypass automation and reach a human.
+
+### Confirm the handoff
+When a booking is created, send a clear confirmation and write the same data to the CRM or booking sheet. One source of truth prevents double-booking.
+
+### Close the loop
+Reminders, reschedule links, and no-response follow-ups should be automated, but every message needs an opt-out and a human contact path.
+
+## The takeaway
+Good WhatsApp automation feels quick to the user and orderly to the team. The real win is fewer dropped leads, not just faster replies.', 'ai-automation', true, '2026-02-15T00:00:00Z', 'WhatsApp Booking Workflows That Don''t Drop Leads | Ritji Ishaku', 'A practical guide to WhatsApp booking workflows: intake, qualification, booking handoff, reminders, and CRM sync without dropping leads.')
+on conflict (slug) do nothing;

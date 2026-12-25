@@ -1,0 +1,201 @@
+---
+interface PostFormValues {
+  id?: string;
+  slug?: string;
+  title?: string;
+  excerpt?: string;
+  body_markdown?: string;
+  category?: 'clinical' | 'ai-automation';
+  cover_image_url?: string | null;
+  published?: boolean;
+  published_at?: string | null;
+  seo_title?: string | null;
+  seo_description?: string | null;
+}
+
+interface Props {
+  post?: PostFormValues;
+  action: string;
+  isNew?: boolean;
+}
+
+const { post = {}, action, isNew = false } = Astro.props;
+const category = post.category === 'clinical' ? 'clinical' : 'ai-automation';
+const publishedAtValue = post.published_at ? String(post.published_at).slice(0, 10) : '';
+---
+<form action={action} method="POST" data-post-form class="space-y-5 max-w-[900px]">
+  <div class="bg-white border border-slate-200 rounded-[14px] p-5 md:p-6 space-y-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <label class="block">
+        <span class="text-[13px] font-medium text-navy">Title</span>
+        <input name="title" required value={post.title ?? ''} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" placeholder="Post title" />
+      </label>
+      <label class="block">
+        <span class="text-[13px] font-medium text-navy">Slug (auto-generated from title if blank)</span>
+        <input name="slug" value={post.slug ?? ''} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" placeholder="post-slug" />
+      </label>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <label class="block">
+        <span class="text-[13px] font-medium text-navy">Category</span>
+        <select name="category" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px] bg-white">
+          <option value="ai-automation" selected={category === 'ai-automation'}>AI Automation</option>
+          <option value="clinical" selected={category === 'clinical'}>Clinical</option>
+        </select>
+      </label>
+      <label class="block">
+        <span class="text-[13px] font-medium text-navy">Cover image URL (optional)</span>
+        <input name="cover_image_url" value={post.cover_image_url ?? ''} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" placeholder="https://... or /images/..." />
+      </label>
+    </div>
+
+    <label class="block">
+      <span class="text-[13px] font-medium text-navy">Excerpt</span>
+      <textarea name="excerpt" rows="2" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{post.excerpt ?? ''}</textarea>
+    </label>
+
+    <div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+        <span class="text-[13px] font-medium text-navy">Body (Markdown)</span>
+        <div class="inline-flex rounded-[8px] border border-slate-200 overflow-hidden">
+          <button type="button" data-editor-tab="write" class="px-3 py-1.5 text-[12px] font-medium bg-navy text-white">Write</button>
+          <button type="button" data-editor-tab="preview" class="px-3 py-1.5 text-[12px] font-medium bg-white text-slate-600 hover:text-navy">Preview</button>
+        </div>
+      </div>
+
+      <div data-editor-write class="space-y-2">
+        <div class="flex flex-wrap gap-1.5" aria-label="Markdown formatting">
+          <button type="button" data-md="h2" class="px-2.5 py-1 rounded-[6px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[12px] font-medium text-navy">H2</button>
+          <button type="button" data-md="h3" class="px-2.5 py-1 rounded-[6px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[12px] font-medium text-navy">H3</button>
+          <button type="button" data-md="bold" class="px-2.5 py-1 rounded-[6px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[12px] font-bold text-navy">B</button>
+          <button type="button" data-md="italic" class="px-2.5 py-1 rounded-[6px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[12px] italic text-navy">I</button>
+          <button type="button" data-md="link" class="px-2.5 py-1 rounded-[6px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[12px] font-medium text-navy">Link</button>
+          <button type="button" data-md="list" class="px-2.5 py-1 rounded-[6px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[12px] font-medium text-navy">List</button>
+          <button type="button" data-md="quote" class="px-2.5 py-1 rounded-[6px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[12px] font-medium text-navy">Quote</button>
+          <button type="button" data-md="code" class="px-2.5 py-1 rounded-[6px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[12px] font-medium text-navy">Code</button>
+          <button type="button" data-md="hr" class="px-2.5 py-1 rounded-[6px] border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[12px] font-medium text-navy">Rule</button>
+        </div>
+        <textarea name="body_markdown" data-md-input rows="18" class="w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[13px] font-mono" placeholder="## Heading&#10;&#10;Write your post in Markdown.">{post.body_markdown ?? ''}</textarea>
+      </div>
+
+      <div data-editor-preview class="hidden bg-off-white border border-slate-200 rounded-[8px] p-5 min-h-[360px]"></div>
+    </div>
+  </div>
+
+  <div class="bg-white border border-slate-200 rounded-[14px] p-5 md:p-6 space-y-4">
+    <p class="text-[13px] font-medium text-navy">SEO &amp; publishing</p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <label class="block">
+        <span class="text-[12px] text-muted">SEO title (optional)</span>
+        <input name="seo_title" value={post.seo_title ?? ''} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" />
+      </label>
+      <label class="block">
+        <span class="text-[12px] text-muted">Published date (optional)</span>
+        <input type="date" name="published_at" value={publishedAtValue} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" />
+      </label>
+    </div>
+    <label class="block">
+      <span class="text-[12px] text-muted">SEO description (optional)</span>
+      <textarea name="seo_description" rows="2" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{post.seo_description ?? ''}</textarea>
+    </label>
+    <label class="inline-flex items-center gap-2 text-[14px] text-navy cursor-pointer">
+      <input type="checkbox" name="published" value="true" checked={Boolean(post.published)} class="w-4 h-4" />
+      <span>Published (visible on /blog)</span>
+    </label>
+  </div>
+
+  <div class="flex flex-wrap items-center gap-3">
+    <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-[8px] bg-teal-600 hover:bg-teal-700 text-white text-[14px] font-medium">
+      {isNew ? 'Create Post' : 'Save Post'}
+    </button>
+    <a href="/admin/posts" class="inline-flex items-center min-h-[44px] px-2 text-[13px] font-medium text-slate-600 hover:text-navy">Cancel</a>
+    <span data-post-status class="text-[13px] text-muted break-words"></span>
+  </div>
+</form>
+
+<script>
+  import { renderMarkdown } from '../../lib/markdown';
+
+  const form = document.querySelector<HTMLFormElement>('[data-post-form]');
+  const status = document.querySelector<HTMLElement>('[data-post-status]');
+  const input = document.querySelector<HTMLTextAreaElement>('[data-md-input]');
+  const writePane = document.querySelector<HTMLElement>('[data-editor-write]');
+  const previewPane = document.querySelector<HTMLElement>('[data-editor-preview]');
+  const tabs = document.querySelectorAll<HTMLButtonElement>('[data-editor-tab]');
+
+  const setTab = (tab: 'write' | 'preview') => {
+    tabs.forEach((btn) => {
+      const active = btn.dataset.editorTab === tab;
+      btn.classList.toggle('bg-navy', active);
+      btn.classList.toggle('text-white', active);
+      btn.classList.toggle('bg-white', !active);
+      btn.classList.toggle('text-slate-600', !active);
+    });
+    writePane?.classList.toggle('hidden', tab !== 'write');
+    previewPane?.classList.toggle('hidden', tab !== 'preview');
+    if (tab === 'preview' && input && previewPane) {
+      previewPane.innerHTML = renderMarkdown(input.value);
+    }
+  };
+
+  tabs.forEach((btn) => btn.addEventListener('click', () => setTab(btn.dataset.editorTab === 'preview' ? 'preview' : 'write')));
+
+  const wraps: Record<string, [string, string, string]> = {
+    bold: ['**', '**', 'bold text'],
+    italic: ['*', '*', 'italic text'],
+    link: ['[', '](https://example.com)', 'link text'],
+    code: ['`', '`', 'code'],
+  };
+  const prefixes: Record<string, string> = {
+    h2: '## ',
+    h3: '### ',
+    list: '- ',
+    quote: '> ',
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-md]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      if (!input) return;
+      const action = btn.dataset.md || '';
+      const start = input.selectionStart;
+      const end = input.selectionEnd;
+      const selected = input.value.slice(start, end);
+      let replacement = '';
+      let cursorStart = start;
+      let cursorEnd = end;
+
+      if (wraps[action]) {
+        const [before, after, placeholder] = wraps[action];
+        const text = selected || placeholder;
+        replacement = `${before}${text}${after}`;
+        cursorStart = start + before.length;
+        cursorEnd = cursorStart + text.length;
+      } else if (prefixes[action]) {
+        const prefix = prefixes[action];
+        replacement = `${prefix}${selected || 'Text'}`;
+        cursorStart = start + prefix.length;
+        cursorEnd = cursorStart + (selected || 'Text').length;
+      } else if (action === 'hr') {
+        replacement = '\n---\n';
+        cursorStart = cursorEnd = start + replacement.length;
+      }
+
+      input.value = input.value.slice(0, start) + replacement + input.value.slice(end);
+      input.focus();
+      input.setSelectionRange(cursorStart, cursorEnd);
+    });
+  });
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (status) status.textContent = 'Saving...';
+    const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+    const json = await res.json().catch(() => ({}));
+    if (res.ok) {
+      window.location.href = '/admin/posts';
+    } else {
+      if (status) status.textContent = json.error || 'Save failed.';
+    }
+  });
+</script>

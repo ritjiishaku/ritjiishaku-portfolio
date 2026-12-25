@@ -1,6 +1,6 @@
 ---
 import Layout from '../../../layouts/Layout.astro';
-import { getProjectBySlug, getTrackBySlug } from '../../../lib/content';
+import { getProjectBySlug, getTrackBySlug, DEFAULT_SITE_SETTINGS } from '../../../lib/content';
 import { ACCENT_THEMES } from '../../../data/portfolio';
 
 export const prerender = false;
@@ -15,6 +15,12 @@ if (!result) {
 
 const { track, project } = result;
 const theme = ACCENT_THEMES[track.accentColor];
+const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
+const whatsappMessage = `Hi Ritji, I'd like to discuss a project similar to ${project.title}.`;
+const whatsappBase = site.whatsappUrl;
+const whatsappUrl = /[?&]text=/i.test(whatsappBase)
+  ? whatsappBase
+  : `${whatsappBase}${whatsappBase.includes('?') ? '&' : '?'}text=${encodeURIComponent(whatsappMessage)}`;
 
 function toEmbedUrl(url: string): string {
   try {
@@ -136,7 +142,7 @@ function toEmbedUrl(url: string): string {
         <div class="bg-navy rounded-[14px] p-6 text-white">
           <h2 class="text-[20px] font-display font-bold mb-2">Need something similar?</h2>
           <p class="text-[14px] text-white/75 font-body leading-[1.7] mb-4">I can scope and build this kind of solution for your team.</p>
-          <a href={track.calendlyUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[14px] font-medium font-body transition-colors">Book a Consultation</a>
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[14px] font-medium font-body transition-colors">Chat on WhatsApp</a>
         </div>
       </aside>
     </div>

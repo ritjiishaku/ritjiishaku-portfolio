@@ -24,12 +24,12 @@ const trackMap = new Map(DEFAULT_TRACKS.map((t) => [t.slug, t.shortTitle]));
   <div class="max-w-[1100px]">
     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
       <div class="flex flex-wrap items-center gap-2">
-        <button type="button" data-filter="all" class="px-3.5 py-2 rounded-[8px] text-[13px] font-medium bg-navy text-white border border-navy">All</button>
+        <button type="button" data-filter="all" class="min-h-[44px] px-3.5 py-2 rounded-[8px] text-[13px] font-medium bg-navy text-white border border-navy">All</button>
         {DEFAULT_TRACKS.map((t) => (
-          <button type="button" data-filter={t.slug} class="px-3.5 py-2 rounded-[8px] text-[13px] font-medium bg-white text-navy border border-slate-200 hover:border-teal-500">{t.shortTitle}</button>
+          <button type="button" data-filter={t.slug} class="min-h-[44px] px-3.5 py-2 rounded-[8px] text-[13px] font-medium bg-white text-navy border border-slate-200 hover:border-teal-500">{t.shortTitle}</button>
         ))}
       </div>
-      <a href="/admin/projects/new" class="inline-flex items-center justify-center px-4 py-2.5 rounded-[8px] bg-teal-600 hover:bg-teal-700 text-white text-[13px] font-medium">+ New Project</a>
+      <a href="/admin/projects/new" class="w-full sm:w-auto inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-[8px] bg-teal-600 hover:bg-teal-700 text-white text-[13px] font-medium">+ New Project</a>
     </div>
 
     {dbError && (
@@ -38,52 +38,85 @@ const trackMap = new Map(DEFAULT_TRACKS.map((t) => [t.slug, t.shortTitle]));
 
     <div class="bg-white border border-slate-200 rounded-[14px] overflow-hidden">
       {projects.length === 0 ? (
-        <div class="p-10 text-center text-[14px] text-slate-600">
+        <div class="p-6 sm:p-10 text-center text-[14px] text-slate-600">
           No projects yet. <a href="/admin/projects/new" class="text-teal-700 underline">Create your first project</a>.
         </div>
       ) : (
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-[13px]">
-            <thead class="bg-slate-50 text-[11px] uppercase tracking-[0.08em] text-muted">
-              <tr>
-                <th class="px-4 py-3 font-medium">Project</th>
-                <th class="px-4 py-3 font-medium">Track</th>
-                <th class="px-4 py-3 font-medium">Status</th>
-                <th class="px-4 py-3 font-medium text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-slate-100">
-              {projects.map((p) => (
-                <tr data-track-row={p.track_slug}>
-                  <td class="px-4 py-3">
-                    <div class="font-medium text-navy">{p.title}</div>
-                    <div class="text-[12px] text-muted">/works/{p.track_slug}/{p.slug}</div>
-                  </td>
-                  <td class="px-4 py-3 text-slate-600">{trackMap.get(p.track_slug) || p.track_slug}</td>
-                  <td class="px-4 py-3">
-                    <form method="POST" action={`/api/admin/projects/${p.id}`} data-toggle-form>
-                      <input type="hidden" name="_action" value="toggle-publish" />
-                      <input type="hidden" name="published" value={p.published ? 'false' : 'true'} />
-                      <button type="submit"
-                        class:list={['px-2.5 py-1 rounded-full text-[11px] font-medium border', p.published ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-slate-100 text-slate-600 border-slate-200']}>
-                        {p.published ? 'Published' : 'Draft'}
-                      </button>
-                    </form>
-                  </td>
-                  <td class="px-4 py-3">
-                    <div class="flex items-center justify-end gap-3">
-                      <a href={`/admin/projects/${p.id}`} class="text-teal-700 hover:underline">Edit</a>
-                      <form method="POST" action={`/api/admin/projects/${p.id}`} data-delete-form>
-                        <input type="hidden" name="_action" value="delete" />
-                        <button type="submit" class="text-red-600 hover:underline" onclick="return confirm('Delete this project?')">Delete</button>
-                      </form>
-                    </div>
-                  </td>
+        <>
+          <!-- Mobile card list -->
+          <div class="md:hidden divide-y divide-slate-100">
+            {projects.map((p) => (
+              <article data-track-row={p.track_slug} class="p-4 space-y-3">
+                <div class="min-w-0">
+                  <div class="font-medium text-navy break-words">{p.title}</div>
+                  <div class="text-[12px] text-muted break-all">/works/{p.track_slug}/{p.slug}</div>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[12px] text-muted">Track: <span class="font-medium text-slate-700">{trackMap.get(p.track_slug) || p.track_slug}</span></span>
+                  <form method="POST" action={`/api/admin/projects/${p.id}`} data-toggle-form>
+                    <input type="hidden" name="_action" value="toggle-publish" />
+                    <input type="hidden" name="published" value={p.published ? 'false' : 'true'} />
+                    <button type="submit"
+                      class:list={['min-h-[44px] px-3 py-1.5 rounded-full text-[12px] font-medium border', p.published ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-slate-100 text-slate-600 border-slate-200']}>
+                      {p.published ? 'Published' : 'Draft'}
+                    </button>
+                  </form>
+                </div>
+                <div class="flex items-center gap-4 pt-2 border-t border-slate-100">
+                  <a href={`/admin/projects/${p.id}`} class="inline-flex items-center min-h-[44px] text-[14px] font-medium text-teal-700 hover:underline">Edit</a>
+                  <form method="POST" action={`/api/admin/projects/${p.id}`} data-delete-form>
+                    <input type="hidden" name="_action" value="delete" />
+                    <button type="submit" class="inline-flex items-center min-h-[44px] text-[14px] font-medium text-red-600 hover:underline" onclick="return confirm('Delete this project?')">Delete</button>
+                  </form>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          <!-- Desktop table -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left text-[13px]">
+              <thead class="bg-slate-50 text-[11px] uppercase tracking-[0.08em] text-muted">
+                <tr>
+                  <th class="px-4 py-3 font-medium">Project</th>
+                  <th class="px-4 py-3 font-medium">Track</th>
+                  <th class="px-4 py-3 font-medium">Status</th>
+                  <th class="px-4 py-3 font-medium text-right">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                {projects.map((p) => (
+                  <tr data-track-row={p.track_slug}>
+                    <td class="px-4 py-3">
+                      <div class="font-medium text-navy">{p.title}</div>
+                      <div class="text-[12px] text-muted">/works/{p.track_slug}/{p.slug}</div>
+                    </td>
+                    <td class="px-4 py-3 text-slate-600">{trackMap.get(p.track_slug) || p.track_slug}</td>
+                    <td class="px-4 py-3">
+                      <form method="POST" action={`/api/admin/projects/${p.id}`} data-toggle-form>
+                        <input type="hidden" name="_action" value="toggle-publish" />
+                        <input type="hidden" name="published" value={p.published ? 'false' : 'true'} />
+                        <button type="submit"
+                          class:list={['px-2.5 py-1 rounded-full text-[11px] font-medium border', p.published ? 'bg-teal-50 text-teal-700 border-teal-200' : 'bg-slate-100 text-slate-600 border-slate-200']}>
+                          {p.published ? 'Published' : 'Draft'}
+                        </button>
+                      </form>
+                    </td>
+                    <td class="px-4 py-3">
+                      <div class="flex items-center justify-end gap-3">
+                        <a href={`/admin/projects/${p.id}`} class="text-teal-700 hover:underline">Edit</a>
+                        <form method="POST" action={`/api/admin/projects/${p.id}`} data-delete-form>
+                          <input type="hidden" name="_action" value="delete" />
+                          <button type="submit" class="text-red-600 hover:underline" onclick="return confirm('Delete this project?')">Delete</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </div>
   </div>

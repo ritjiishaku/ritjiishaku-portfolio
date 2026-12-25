@@ -1,11 +1,9 @@
 /// <reference path="../.astro/types.d.ts" />
 
-import type { User } from '@supabase/supabase-js';
-import type { ContentBundle } from './lib/content';
-
 interface ImportMetaEnv {
   readonly PUBLIC_SUPABASE_URL?: string;
   readonly PUBLIC_SUPABASE_ANON_KEY?: string;
+  readonly PUBLIC_CLARITY_ID?: string;
   readonly SUPABASE_SERVICE_ROLE_KEY?: string;
 }
 
@@ -15,7 +13,7 @@ interface ImportMeta {
 
 declare namespace App {
   interface Locals {
-    adminUser?: User;
-    content?: ContentBundle;
+    adminUser?: import('@supabase/supabase-js').User;
+    content?: import('./lib/content').ContentBundle;
   }
 }

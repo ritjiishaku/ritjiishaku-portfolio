@@ -3,11 +3,13 @@ import {
   SITE_CONFIG as DEFAULT_SITE,
   activeProfile as DEFAULT_PROFILE,
   TECHNICAL_TRACKS as DEFAULT_TRACKS,
+  BLOG_POSTS as DEFAULT_POSTS,
   type ClinicalProfile,
   type Project,
-  type SiteConfig,
   type TechnicalTrack,
   type TrackSlug,
+  type BlogPost,
+  type BlogCategory,
 } from '../data/portfolio';
 
 export interface SiteSettings {
@@ -101,9 +103,12 @@ function mapClinicalProfile(row: any): ClinicalProfile {
     verificationBullets: publicProfileData(row.verification_bullets, DEFAULT_PROFILE.verificationBullets),
     cvPath: row.cv_url ?? DEFAULT_PROFILE.cvPath,
     cvLabel: row.cv_label ?? DEFAULT_PROFILE.cvLabel,
-    headshotUrl: row.headshot_url ?? DEFAULT_PROFILE.headshotUrl,
+    headshotUrl: row.headshot_url || DEFAULT_PROFILE.headshotUrl,
     testimonial: mapTestimonial(row.testimonial),
     snapshot: publicProfileData(row.snapshot_cards, DEFAULT_PROFILE.snapshot),
+    scope: DEFAULT_PROFILE.scope,
+    education: safeJson(row.education, DEFAULT_PROFILE.education),
+    experience: safeJson(row.clinical_experience, DEFAULT_PROFILE.experience),
     milestone: safeJson(row.featured_milestone, DEFAULT_PROFILE.milestone),
     timelineHeading: row.timeline_heading ?? DEFAULT_PROFILE.timelineHeading,
     timelineSubtext: row.timeline_subtext ?? DEFAULT_PROFILE.timelineSubtext,
@@ -149,9 +154,9 @@ function mapTrack(row: any, projects: Project[]): TechnicalTrack {
     positioningSummary: row.positioning_summary ?? def?.positioningSummary ?? '',
     homeDescription: row.home_description ?? def?.homeDescription ?? '',
     services: safeJson(row.services, def?.services ?? []),
+    certification: def?.certification,
     cvPath: row.cv_url ?? def?.cvPath ?? '',
     cvLabel: row.cv_label ?? def?.cvLabel ?? 'Download CV',
-    calendlyUrl: row.calendly_url ?? def?.calendlyUrl ?? DEFAULT_SITE.calendlyUrl,
     skills: safeJson(row.skills, def?.skills ?? []),
     projects,
   };
@@ -216,10 +221,67 @@ export async function getProjectBySlug(trackSlug: string, projectSlug: string): 
   return { track, project };
 }
 
+function mapPost(row: any): BlogPost {
+  const category: BlogCategory = row.category === 'clinical' ? 'clinical' : 'ai-automation';
+  return {
+    slug: row.slug,
+    title: row.title ?? '',
+    excerpt: row.excerpt ?? '',
+    bodyMarkdown: row.body_markdown ?? '',
+    category,
+    coverImageUrl: row.cover_image_url ?? undefined,
+    published: row.published ?? false,
+    publishedAt: row.published_at ?? undefined,
+    seoTitle: row.seo_title ?? undefined,
+    seoDescription: row.seo_description ?? undefined,
+  };
+}
+
+export async function getPosts(options?: { category?: BlogCategory; includeUnpublished?: boolean }): Promise<BlogPost[]> {
+  const supabase = getPublicSupabase();
+  const fallback = DEFAULT_POSTS
+    .filter((p) => (options?.includeUnpublished ? true : p.published))
+    .filter((p) => (options?.category ? p.category === options.category : true))
+    .sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
+
+  if (!supabase) return fallback;
+
+  let query = supabase
+    .from('posts')
+    .select('*')
+    .order('published_at', { ascending: false, nullsFirst: false })
+    .order('created_at', { ascending: false });
+  if (!options?.includeUnpublished) query = query.eq('published', true);
+  if (options?.category) query = query.eq('category', options.category);
+
+  const { data, error } = await query;
+  if (error || !data) return fallback;
+
+  // When Supabase is configured, its posts table is the source of truth.
+  return data.map(mapPost);
+}
+
+export async function getPostBySlug(slug: string): Promise<BlogPost | undefined> {
+  const supabase = getPublicSupabase();
+  if (!supabase) {
+    return DEFAULT_POSTS.find((p) => p.slug === slug && p.published);
+  }
+
+  const { data, error } = await supabase
+    .from('posts')
+    .select('*')
+    .eq('slug', slug)
+    .eq('published', true)
+    .maybeSingle();
+
+  if (error) return DEFAULT_POSTS.find((p) => p.slug === slug && p.published);
+  return data ? mapPost(data) : undefined;
+}
+
 export async function getContentBundle(): Promise<ContentBundle> {
   const [site, profile, tracks] = await Promise.all([getSiteSettings(), getClinicalProfile(), getTracks()]);
   return { site, profile, tracks };
 }
 
 // Re-export defaults for admin forms / fallbacks
-export { DEFAULT_SITE_SETTINGS, DEFAULT_PROFILE, DEFAULT_TRACKS };
+export { DEFAULT_SITE_SETTINGS, DEFAULT_PROFILE, DEFAULT_TRACKS, DEFAULT_POSTS };

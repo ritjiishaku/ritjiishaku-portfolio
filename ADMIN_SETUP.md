@@ -5,10 +5,10 @@ This project includes a self-hosted admin dashboard at `/admin` backed by Supaba
 ## 1) Create Supabase project
 1. Create a free project at https://supabase.com.
 2. In **SQL Editor**, run the full migration: `supabase/schema.sql`.
-   - Creates tables: `site_settings`, `clinical_profile`, `tracks`, `projects`
+   - Creates tables: `site_settings`, `clinical_profile`, `tracks`, `projects`, `posts`
    - Enables RLS (public read for published content, writes restricted to the single admin UID in `supabase/schema.sql`)
    - Creates public storage buckets: `project-images`, `cv-files`
-   - Seeds your existing site settings, clinical profile, 4 tracks, and projects
+   - Seeds your existing site settings, clinical profile, 4 tracks, projects, and 2 starter AI Automation posts
 
 ## 2) Create the admin user
 1. In Supabase Dashboard go to **Authentication > Users**.
@@ -43,6 +43,7 @@ If env vars are missing, public pages fall back to the local defaults in `src/da
 - **Clinical Profile**: headline, subheadline, availability, snapshot cards, featured milestone, timeline, clinical CV PDF, optional headshot upload, and optional homepage testimonial.
 - **Technical Tracks**: tagline, availability badge, services (3 bullets), skills, Calendly URL, and per-track PDF CV upload. Seeded `/cv/ritji-ishaku-*.pdf` paths are placeholders; upload each track's PDF here to replace the clinical CV fallback.
 - **Projects**: create/edit/delete case studies per track, publish/draft toggle, cover + gallery image uploads, video/live/github/figma links, problem/solution/result, testimonial.
+- **Posts**: create/edit/delete Markdown blog posts in the shared `clinical` / `ai-automation` blog, formatting toolbar and live preview, publish/draft toggle, publish date, SEO fields.
 - **Settings**: name, email, WhatsApp, LinkedIn, site URL, OG image.
 
 ## 6) Deploy (Vercel)

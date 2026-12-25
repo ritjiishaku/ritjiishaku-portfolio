@@ -1,0 +1,42 @@
+---
+import { ACCENT_THEMES, SUPPORTING_CAPABILITIES, type TechnicalTrack } from '../../data/portfolio';
+
+interface Props {
+  track: TechnicalTrack;
+}
+
+const { track } = Astro.props;
+const theme = ACCENT_THEMES[track.accentColor];
+---
+
+<section aria-label="Supporting Capabilities" class="bg-off-white pt-6 pb-2 px-5 md:px-8">
+  <div class="max-w-container mx-auto">
+    <div class="reveal mb-4">
+      <p class:list={['text-[11px] font-medium uppercase tracking-[0.14em] font-body mb-1', theme.accentText]}>
+        Supporting Capabilities
+      </p>
+      <h2 class="text-[20px] md:text-[24px] font-bold font-display text-navy">
+        Why My Builds Go Further
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {SUPPORTING_CAPABILITIES.map((cap, idx) => (
+        <div
+          class:list={[
+            'reveal bg-white/80 border border-slate-200 rounded-[12px] p-5 flex flex-col gap-1.5',
+            idx === 1 && 'reveal-delay-1',
+            idx === 2 && 'reveal-delay-2',
+          ]}
+        >
+          <h3 class="text-[15px] font-bold font-display text-navy">
+            {cap.title}
+          </h3>
+          <p class="text-[13px] text-slate-600 font-body leading-[1.6]">
+            {cap.description}
+          </p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

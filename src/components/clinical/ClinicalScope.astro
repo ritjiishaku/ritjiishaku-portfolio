@@ -1,0 +1,54 @@
+---
+import { activeProfile, CLINICAL_PROCEDURES, CLINICAL_SCOPE, type ClinicalProfile } from '../../data/portfolio';
+
+interface Props {
+  profile?: ClinicalProfile;
+}
+
+const { profile = activeProfile } = Astro.props;
+const scopeItems = profile.scope && profile.scope.length > 0 ? profile.scope : CLINICAL_SCOPE;
+---
+
+<section aria-label="Clinical and Emergency Scope" class="bg-off-white py-6 md:py-8 px-5 md:px-8">
+  <div class="max-w-container mx-auto">
+    <div class="reveal mb-5">
+      <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-teal-600 font-body mb-1">
+        Clinical &amp; Emergency Scope
+      </p>
+      <h2 class="text-[22px] md:text-[26px] font-bold font-display text-navy leading-[1.2]">
+        Perioperative Practice &amp; Acute Readiness
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {scopeItems.map((item, idx) => (
+        <div
+          class:list={[
+            'reveal bg-white/80 border border-slate-200/80 rounded-[12px] p-5 flex flex-col gap-2',
+            idx === 1 && 'reveal-delay-1',
+            idx === 2 && 'reveal-delay-2',
+          ]}
+        >
+          <h3 class="text-[16px] font-bold font-display text-navy leading-snug">
+            {item.title}
+          </h3>
+          <p class="text-[13px] md:text-[14px] text-slate-600 font-body leading-[1.6]">
+            {item.description}
+          </p>
+        </div>
+      ))}
+    </div>
+
+    <ul
+      aria-label="Perioperative procedures and equipment familiarity"
+      class="reveal mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] md:text-[12px] text-slate-500 font-body"
+    >
+      {CLINICAL_PROCEDURES.map((procedure, idx) => (
+        <li class="inline-flex items-center gap-3">
+          {idx > 0 && <span aria-hidden="true" class="text-slate-300">·</span>}
+          <span>{procedure}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

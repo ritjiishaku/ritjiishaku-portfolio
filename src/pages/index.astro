@@ -2,16 +2,21 @@
 import Layout from '../layouts/Layout.astro';
 import ClinicalHero from '../components/clinical/ClinicalHero.astro';
 import ClinicalSnapshot from '../components/clinical/ClinicalSnapshot.astro';
+import ClinicalScope from '../components/clinical/ClinicalScope.astro';
 import ClinicalTestimonial from '../components/clinical/ClinicalTestimonial.astro';
 import ClinicalMilestone from '../components/clinical/ClinicalMilestone.astro';
 import CareerRoadmap from '../components/clinical/CareerRoadmap.astro';
+import ClinicalExperience from '../components/clinical/ClinicalExperience.astro';
+import ClinicalEducation from '../components/clinical/ClinicalEducation.astro';
 import BeyondClinical from '../components/clinical/BeyondClinical.astro';
+import LatestWriting from '../components/shared/LatestWriting.astro';
 import ContactSection from '../components/shared/ContactSection.astro';
-import { getContentBundle } from '../lib/content';
+import { getContentBundle, getPosts } from '../lib/content';
 
 export const prerender = false;
 
 const { profile, tracks, site } = Astro.locals.content ?? await getContentBundle();
+const clinicalPosts = await getPosts({ category: 'clinical' });
 ---
 
 <Layout
@@ -21,9 +26,13 @@ const { profile, tracks, site } = Astro.locals.content ?? await getContentBundle
 >
   <ClinicalHero profile={profile} />
   <ClinicalSnapshot profile={profile} />
+  <ClinicalScope profile={profile} />
   <ClinicalMilestone profile={profile} />
   <CareerRoadmap profile={profile} />
+  <ClinicalExperience profile={profile} />
+  <ClinicalEducation profile={profile} />
   <BeyondClinical profile={profile} tracks={tracks} />
+  <LatestWriting category="clinical" posts={clinicalPosts} heading="Clinical notes & briefings" className="bg-white border-t border-slate-200" />
   <ClinicalTestimonial profile={profile} />
   <ContactSection site={site} />
 </Layout>

@@ -58,15 +58,15 @@ const { profile = activeProfile } = Astro.props;
                 <h3 class="text-[16px] md:text-[17px] font-bold font-display text-navy leading-snug mb-1">
                   {step.title}
                 </h3>
-                <p class="text-[13px] text-slate-600 font-body leading-[1.5] line-clamp-2">
+                <p class="text-[13px] text-slate-600 font-body leading-[1.5]">
                   {step.description}
                 </p>
                 {step.highlights && step.highlights.length > 0 && (
-                  <ul class="mt-2 space-y-1 text-[12px] text-slate-600 font-body">
+                  <ul class="mt-2 space-y-1.5 text-[12px] text-slate-600 font-body">
                     {step.highlights.map((item) => (
                       <li class="flex items-start gap-2">
-                        <span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-[7px] shrink-0" aria-hidden="true"></span>
-                        <span class="line-clamp-2">{item}</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-[6px] shrink-0" aria-hidden="true"></span>
+                        <span>{item}</span>
                       </li>
                     ))}
                   </ul>

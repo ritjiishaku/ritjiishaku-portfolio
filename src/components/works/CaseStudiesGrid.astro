@@ -60,22 +60,6 @@ const projects = track.projects.filter(
               </div>
             )}
 
-            {/* Optional Embedded Demo Video */}
-            {project.videoUrl && (
-              <div class="px-5 pt-4">
-                <div class="relative aspect-video rounded-[10px] overflow-hidden border border-slate-200 bg-navy">
-                  <iframe
-                    src={project.videoUrl}
-                    title={`${project.title} demo video`}
-                    loading="lazy"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowfullscreen
-                    class="w-full h-full border-0"
-                  ></iframe>
-                </div>
-              </div>
-            )}
-
             <!-- Card Body -->
             <div class="p-6 flex flex-col gap-4">
               <div>
@@ -91,7 +75,9 @@ const projects = track.projects.filter(
                 </div>
 
                 <h3 class="text-[20px] font-bold font-display text-navy leading-[1.25] mb-2">
-                  {project.title}
+                  <a href={`/works/${track.slug}/${project.slug}`} class="hover:underline">
+                    {project.title}
+                  </a>
                 </h3>
 
                 <p class="text-[13px] md:text-[14px] text-slate-600 font-body leading-[1.6]">
@@ -147,43 +133,64 @@ const projects = track.projects.filter(
               ))}
             </div>
 
-            {(project.liveUrl || project.githubUrl || project.figmaUrl) && (
-              <div class="flex flex-wrap items-center gap-4 text-[13px] font-medium font-body">
-                {project.liveUrl && (
-                  <a
-                    href={project.liveUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}
-                  >
-                    <span>Live Demo</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                )}
-                {project.githubUrl && (
-                  <a
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}
-                  >
-                    <span>GitHub</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                )}
-                {project.figmaUrl && (
-                  <a
-                    href={project.figmaUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}
-                  >
-                    <span>Figma</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
-                )}
-              </div>
-            )}
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <a
+                href={`/works/${track.slug}/${project.slug}`}
+                class="inline-flex items-center gap-1 text-[13px] font-medium font-body text-navy hover:underline"
+              >
+                <span>Read Case Study</span>
+                <span aria-hidden="true">→</span>
+              </a>
+
+              {(project.liveUrl || project.githubUrl || project.videoUrl || project.figmaUrl) && (
+                <div class="flex flex-wrap items-center gap-4 text-[13px] font-medium font-body">
+                  {project.liveUrl && (
+                    <a
+                      href={project.liveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}
+                    >
+                      <span>Live Demo</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                  {project.githubUrl && (
+                    <a
+                      href={project.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}
+                    >
+                      <span>GitHub</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                  {project.videoUrl && (
+                    <a
+                      href={project.videoUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}
+                    >
+                      <span>Walkthrough</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                  {project.figmaUrl && (
+                    <a
+                      href={project.figmaUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}
+                    >
+                      <span>Figma</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         </article>
       ))}

@@ -36,6 +36,8 @@ export const POST: APIRoute = async ({ request }) => {
     beyond_clinical_intro: str(form.get('beyond_clinical_intro')),
     verification_bullets: parseStringArray(form.get('verification_bullets')),
     snapshot_cards: parseJsonField(form.get('snapshot_cards'), []),
+    education: parseJsonField(form.get('education'), []),
+    clinical_experience: parseJsonField(form.get('clinical_experience'), []),
     featured_milestone: parseJsonField(form.get('featured_milestone'), {}),
     timeline: parseJsonField(form.get('timeline'), []),
     updated_at: new Date().toISOString(),

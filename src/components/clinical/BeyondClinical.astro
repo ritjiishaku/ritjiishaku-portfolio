@@ -1,62 +1,46 @@
 ---
-import { ACCENT_THEMES, activeProfile, TECHNICAL_TRACKS, type ClinicalProfile, type TechnicalTrack } from '../../data/portfolio';
+import { activeProfile, type ClinicalProfile, type TechnicalTrack } from '../../data/portfolio';
 
 interface Props {
   profile?: ClinicalProfile;
   tracks?: TechnicalTrack[];
 }
 
-const { profile = activeProfile, tracks = TECHNICAL_TRACKS } = Astro.props;
+const { profile = activeProfile } = Astro.props;
 ---
 
 <section
   id="technical-works"
-  aria-label="Technical Works Beyond Clinical Practice"
+  aria-label="Beyond Clinical Practice"
   class="bg-white py-12 md:py-14 px-5 md:px-8 border-t border-slate-200"
 >
   <div class="max-w-container mx-auto">
-    <div class="reveal max-w-[700px] mb-6">
-      <h2 class="text-[23px] md:text-[28px] font-semibold font-display text-navy leading-[1.2] mb-2">
+    <div class="reveal mb-5">
+      <p class="text-[11px] font-medium uppercase tracking-[0.14em] text-teal-600 font-body mb-1.5">
         Beyond Clinical Practice
-      </h2>
-      <p class="text-[14px] md:text-[15px] text-muted font-body leading-[1.6]">
-        {profile.beyondClinicalIntro}
       </p>
+      <h2 class="text-[23px] md:text-[28px] font-semibold font-display text-navy leading-[1.2]">
+        Selected Technical Capability
+      </h2>
     </div>
 
-    <div class="divide-y divide-slate-200 border-y border-slate-200">
-      {tracks.map((track, idx) => {
-        const theme = ACCENT_THEMES[track.accentColor];
-        return (
-          <div
-            class:list={[
-              'reveal flex items-center justify-between gap-5 py-4 md:py-[18px]',
-              idx === 1 && 'reveal-delay-1',
-              idx === 2 && 'reveal-delay-2',
-              idx === 3 && 'reveal-delay-3',
-            ]}
-          >
-            <div class="min-w-0">
-              <h3 class="text-[15px] md:text-[16px] font-semibold font-body text-navy">
-                {track.shortTitle}
-              </h3>
-              <p class="text-[13px] text-slate-600 font-body leading-[1.5] line-clamp-1">
-                {track.homeDescription}
-              </p>
-            </div>
-            <a
-              href={`/works/${track.slug}`}
-              class:list={[
-                'inline-flex items-center gap-1 shrink-0 text-[13px] font-medium font-body transition-transform duration-200 hover:translate-x-1',
-                theme.accentText,
-              ]}
-              aria-label={`View ${track.shortTitle}`}
-            >
-              View <span aria-hidden="true">→</span>
-            </a>
-          </div>
-        );
-      })}
+    <div class="reveal bg-off-white/70 border border-slate-200 hover:border-violet-500/50 rounded-[14px] p-6 md:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5 transition-colors">
+      <div class="max-w-[680px]">
+        <h3 class="text-[19px] md:text-[21px] font-bold font-display text-navy mb-2">
+          AI Automation &amp; Intelligent Workflows
+        </h3>
+        <p class="text-[14px] md:text-[15px] text-slate-600 font-body leading-[1.65]">
+          {profile.beyondClinicalIntro}
+        </p>
+      </div>
+
+      <a
+        href="/works/ai-automation"
+        class="inline-flex items-center gap-1.5 shrink-0 text-[14px] font-medium font-body text-violet-600 hover:text-violet-700 transition-transform duration-200 hover:translate-x-1"
+      >
+        <span>Explore AI Automation</span>
+        <span aria-hidden="true">→</span>
+      </a>
     </div>
   </div>
 </section>

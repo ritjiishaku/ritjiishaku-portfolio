@@ -1,0 +1,9 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import PostForm from '../../../components/admin/PostForm.astro';
+
+export const prerender = false;
+---
+<AdminLayout title="New Post" active="posts">
+  <PostForm action="/api/admin/posts" isNew={true} />
+</AdminLayout>
