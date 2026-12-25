@@ -2,6 +2,7 @@
 import { SITE_CONFIG } from '../../data/portfolio';
 import type { TechnicalTrack } from '../../data/portfolio';
 import type { SiteSettings } from '../../lib/content';
+import { getWhatsAppUrl } from '../../lib/contact';
 
 interface Props {
   solid?: boolean;
@@ -35,13 +36,9 @@ const navLinks = track
       { name: 'Clinical Profile', href: '/' },
       { name: 'Experience', href: '/#roadmap' },
       { name: 'Writing', href: '/blog' },
-      { name: 'Contact', href: '/#contact' },
     ];
-const whatsappMessage = 'Hi Ritji, I visited your portfolio and would like to connect.';
 const whatsappBase = site.whatsappUrl || SITE_CONFIG.whatsappUrl;
-const whatsappUrl = /[?&]text=/i.test(whatsappBase)
-  ? whatsappBase
-  : `${whatsappBase}${whatsappBase.includes('?') ? '&' : '?'}text=${encodeURIComponent(whatsappMessage)}`;
+const whatsappUrl = getWhatsAppUrl(whatsappBase, 'Hi Ritji, I visited your portfolio and would like to connect.');
 ---
 
 <header>
@@ -97,7 +94,7 @@ const whatsappUrl = /[?&]text=/i.test(whatsappBase)
           rel="noopener noreferrer"
           class="inline-flex items-center justify-center px-4 py-2.5 min-h-[42px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[13px] font-medium font-body transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap"
         >
-          WhatsApp
+          Chat on WhatsApp
         </a>
       </div>
 
@@ -136,7 +133,7 @@ const whatsappUrl = /[?&]text=/i.test(whatsappBase)
         rel="noopener noreferrer"
         class="mt-8 w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[14px] font-medium font-body mobile-cta-anim"
       >
-        WhatsApp
+        Chat on WhatsApp
       </a>
     </div>
   </div>

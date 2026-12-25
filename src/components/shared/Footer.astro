@@ -1,6 +1,7 @@
 ---
 import { SITE_CONFIG, type TechnicalTrack } from '../../data/portfolio';
 import type { SiteSettings } from '../../lib/content';
+import { getWhatsAppUrl } from '../../lib/contact';
 
 interface Props {
   site?: SiteSettings;
@@ -20,6 +21,7 @@ const {
   },
   minimalTrack = false,
 } = Astro.props;
+const whatsappUrl = getWhatsAppUrl(site.whatsappUrl, 'Hi Ritji, I visited your portfolio and would like to connect.');
 ---
 
 <footer class:list={['bg-navy-deep px-5 md:px-8 text-white border-t border-white/10', minimalTrack ? 'py-6' : 'py-12']}>
@@ -29,7 +31,7 @@ const {
         <a href={`mailto:${site.email}`} class="text-white/70 hover:text-teal-300 transition-colors">Email</a>
         <a href={site.linkedinUrl} target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-teal-300 transition-colors">LinkedIn</a>
         <a href={SITE_CONFIG.github} target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-teal-300 transition-colors">GitHub</a>
-        <a href={site.whatsappUrl} target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-teal-300 transition-colors">WhatsApp</a>
+        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-teal-300 transition-colors">Chat on WhatsApp</a>
       </nav>
       <span class="text-[12px] text-white/60">© 2026 {site.name}. All rights reserved.</span>
     </div>
@@ -101,12 +103,12 @@ const {
               GitHub
             </a>
             <a
-              href={site.whatsappUrl}
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               class="text-white/70 hover:text-teal-300 transition-colors"
             >
-              WhatsApp
+              Chat on WhatsApp
             </a>
           </div>
           <p class="text-[12px] text-white/60 font-body mt-3">

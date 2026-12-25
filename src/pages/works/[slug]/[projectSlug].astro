@@ -2,6 +2,7 @@
 import Layout from '../../../layouts/Layout.astro';
 import { getProjectBySlug, getTrackBySlug, DEFAULT_SITE_SETTINGS } from '../../../lib/content';
 import { ACCENT_THEMES } from '../../../data/portfolio';
+import { getWhatsAppUrl } from '../../../lib/contact';
 
 export const prerender = false;
 
@@ -18,9 +19,7 @@ const theme = ACCENT_THEMES[track.accentColor];
 const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
 const whatsappMessage = `Hi Ritji, I'd like to discuss a project similar to ${project.title}.`;
 const whatsappBase = site.whatsappUrl;
-const whatsappUrl = /[?&]text=/i.test(whatsappBase)
-  ? whatsappBase
-  : `${whatsappBase}${whatsappBase.includes('?') ? '&' : '?'}text=${encodeURIComponent(whatsappMessage)}`;
+const whatsappUrl = getWhatsAppUrl(whatsappBase, whatsappMessage);
 
 function toEmbedUrl(url: string): string {
   try {

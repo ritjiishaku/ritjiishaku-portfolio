@@ -1,20 +1,13 @@
 ---
 import { ACCENT_THEMES, type TechnicalTrack } from '../../data/portfolio';
-import type { SiteSettings } from '../../lib/content';
 import DownloadCVButton from '../shared/DownloadCVButton.astro';
 
 interface Props {
   track: TechnicalTrack;
-  site: SiteSettings;
 }
 
-const { track, site } = Astro.props;
+const { track } = Astro.props;
 const theme = ACCENT_THEMES[track.accentColor];
-const whatsappMessage = `Hi Ritji, I'd like to discuss ${track.shortTitle}.`;
-const whatsappBase = site.whatsappUrl;
-const whatsappUrl = /[?&]text=/i.test(whatsappBase)
-  ? whatsappBase
-  : `${whatsappBase}${whatsappBase.includes('?') ? '&' : '?'}text=${encodeURIComponent(whatsappMessage)}`;
 ---
 
 <section class="bg-navy text-white pt-[128px] md:pt-[144px] pb-12 md:pb-16 px-5 md:px-8">
@@ -49,15 +42,6 @@ const whatsappUrl = /[?&]text=/i.test(whatsappBase)
         label={track.cvLabel}
         accent={track.accentColor}
       />
-      <a
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[48px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[14px] font-medium font-body transition-all duration-200 hover:-translate-y-0.5"
-      >
-        <span>Chat on WhatsApp</span>
-        <span aria-hidden="true">↗</span>
-      </a>
     </div>
   </div>
 </section>

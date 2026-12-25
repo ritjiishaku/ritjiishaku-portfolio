@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import { getPostBySlug, DEFAULT_SITE_SETTINGS } from '../../lib/content';
 import { renderMarkdown } from '../../lib/markdown';
+import { getWhatsAppUrl } from '../../lib/contact';
 
 export const prerender = false;
 
@@ -19,6 +20,7 @@ const canonicalPath = `/blog/${slug}`;
 const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
 const categoryLabel = post?.category === 'clinical' ? 'Clinical' : 'AI Automation';
 const categoryHref = post ? `/blog/${post.category}` : '/blog';
+const whatsappUrl = getWhatsAppUrl(site.whatsappUrl, 'Hi Ritji, I read one of your posts and would like to connect.');
 const formatDate = (value?: string) => {
   if (!value) return '';
   const d = new Date(value);
@@ -66,7 +68,7 @@ const formatDate = (value?: string) => {
 
         <div class="mt-10 pt-6 border-t border-slate-200 flex flex-wrap gap-4 items-center justify-between">
           <a href={categoryHref} class="text-[14px] font-medium text-teal-700 hover:text-teal-800 font-body">More {categoryLabel.toLowerCase()} writing →</a>
-          <a href="/#contact" class="text-[14px] font-medium text-slate-600 hover:text-navy font-body">Get in touch</a>
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="text-[14px] font-medium text-slate-600 hover:text-navy font-body">Chat on WhatsApp</a>
         </div>
       </div>
     </article>

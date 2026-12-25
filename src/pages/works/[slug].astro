@@ -28,21 +28,20 @@ const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
   canonicalPath={`/works/${track.slug}`}
   trackPage={track}
 >
-  <TrackHero track={track} site={site} />
+  <TrackHero track={track} />
   <CaseStudiesGrid track={track} />
   <TrackServices track={track} />
   <SupportingCapabilities track={track} />
   {track.slug === 'ai-automation' && <SafetyGuardrails track={track} />}
   {track.slug === 'ai-automation' && <LatestWriting category="ai-automation" posts={aiPosts} heading="AI automation, in practice" className="bg-white border-t border-slate-200" />}
   <TrackStack track={track} />
-  {track.slug === 'ai-automation' && (
-    <ContactSection
-      site={site}
-      eyebrow="AI Automation"
-      heading="Let's build a smarter workflow."
-      description="Planning an AI assistant, WhatsApp workflow, or business automation? Send a quick message and tell me what you want to improve."
-      buttonLabel="Discuss an AI project"
-      whatsappMessage="Hi Ritji, I'd like to discuss an AI automation project."
-    />
-  )}
+  <ContactSection
+    site={site}
+    eyebrow={track.slug === 'ai-automation' ? 'AI Automation' : 'Contact'}
+    heading={track.slug === 'ai-automation' ? "Let's build a smarter workflow." : `Discuss ${track.shortTitle}.`}
+    description={track.slug === 'ai-automation'
+      ? 'Planning an AI assistant, WhatsApp workflow, or business automation? Send a quick message and tell me what you want to improve.'
+      : `Interested in ${track.shortTitle}? Send a quick message and tell me what you are working on.`}
+    whatsappMessage={`Hi Ritji, I'd like to discuss ${track.shortTitle}.`}
+  />
 </Layout>

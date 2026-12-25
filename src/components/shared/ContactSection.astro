@@ -1,6 +1,7 @@
 ---
 import { SITE_CONFIG } from '../../data/portfolio';
 import { DEFAULT_SITE_SETTINGS, type SiteSettings } from '../../lib/content';
+import { getWhatsAppUrl } from '../../lib/contact';
 
 interface Props {
   site?: SiteSettings;
@@ -16,14 +17,12 @@ const {
   eyebrow = 'Contact',
   heading = "Let's talk on WhatsApp.",
   description = 'Clinical roles, collaboration, or technical builds — send a quick message and I\'ll get back to you.',
-  buttonLabel = 'Message on WhatsApp',
+  buttonLabel = 'Chat on WhatsApp',
   whatsappMessage = 'Hi Ritji, I visited your portfolio and would like to connect.',
 } = Astro.props;
 
 const whatsappBase = site.whatsappUrl || SITE_CONFIG.whatsappUrl;
-const whatsappHref = /[?&]text=/i.test(whatsappBase)
-  ? whatsappBase
-  : `${whatsappBase}${whatsappBase.includes('?') ? '&' : '?'}text=${encodeURIComponent(whatsappMessage)}`;
+const whatsappHref = getWhatsAppUrl(whatsappBase, whatsappMessage);
 const whatsappDisplay = site.whatsappDisplay || SITE_CONFIG.whatsappDisplay;
 ---
 
