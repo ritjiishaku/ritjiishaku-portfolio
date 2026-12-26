@@ -16,6 +16,8 @@ create table if not exists public.site_settings (
   whatsapp_display text,
   site_url text,
   og_image_url text,
+  custom_fields jsonb not null default '[]'::jsonb,
+  custom_sections jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -44,6 +46,8 @@ create table if not exists public.clinical_profile (
   timeline_subtext text,
   timeline jsonb not null default '[]'::jsonb,
   beyond_clinical_intro text,
+  custom_fields jsonb not null default '[]'::jsonb,
+  custom_sections jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -70,6 +74,8 @@ create table if not exists public.tracks (
   cv_url text,
   cv_label text,
   sort_order int not null default 0,
+  custom_fields jsonb not null default '[]'::jsonb,
+  custom_sections jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -96,6 +102,8 @@ create table if not exists public.projects (
   status text,
   published boolean not null default false,
   sort_order int not null default 0,
+  custom_fields jsonb not null default '[]'::jsonb,
+  custom_sections jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   unique (track_slug, slug)
@@ -115,9 +123,22 @@ create table if not exists public.posts (
   published_at timestamptz,
   seo_title text,
   seo_description text,
+  custom_fields jsonb not null default '[]'::jsonb,
+  custom_sections jsonb not null default '[]'::jsonb,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.site_settings add column if not exists custom_fields jsonb not null default '[]'::jsonb;
+alter table public.site_settings add column if not exists custom_sections jsonb not null default '[]'::jsonb;
+alter table public.clinical_profile add column if not exists custom_fields jsonb not null default '[]'::jsonb;
+alter table public.clinical_profile add column if not exists custom_sections jsonb not null default '[]'::jsonb;
+alter table public.tracks add column if not exists custom_fields jsonb not null default '[]'::jsonb;
+alter table public.tracks add column if not exists custom_sections jsonb not null default '[]'::jsonb;
+alter table public.projects add column if not exists custom_fields jsonb not null default '[]'::jsonb;
+alter table public.projects add column if not exists custom_sections jsonb not null default '[]'::jsonb;
+alter table public.posts add column if not exists custom_fields jsonb not null default '[]'::jsonb;
+alter table public.posts add column if not exists custom_sections jsonb not null default '[]'::jsonb;
 
 create index if not exists posts_category_published_idx on public.posts(category, published, published_at desc);
 
@@ -289,6 +310,9 @@ values
 ('ai-automation', 'AI Automation & Intelligent Workflows', 'AI Automation', 'LLMs, Agents & Workflows', 'violet', 'Available for AI Agent & Workflow Builds', 'AI Automation & Intelligent Workflows', 'I build reliable LLM assistants, WhatsApp/Telegram bots, and automated workflows for businesses and healthcare teams—backed by custom web, data, and UI engineering.', 'As a secondary capability, I design and deploy AI assistants, WhatsApp workflows, and rapid web/data systems for businesses and healthcare teams.', '["Deploy 24/7 WhatsApp and Telegram AI assistants for customer inquiries, lead capture, triage, and appointment booking.","Build grounded RAG knowledge assistants over company SOPs, documents, and internal policies—minimizing hallucinations.","Automate repetitive operations—intake, follow-ups, CRM/Airtable syncing, and reporting—using n8n, LangGraph, and custom APIs."]'::jsonb, '["OpenAI API","n8n","LangChain","LangGraph","CrewAI","Flowise","RAG & ChromaDB","FAISS","WhatsApp Business API","Telegram Bot API","Make & Zapier","Prompt Engineering"]'::jsonb, 'https://calendly.com/ritjiishaku', 'https://ritjiishaku.vercel.app/cv/ritji-ishaku-ai-automation-cv.pdf', 'Download AI Automation CV', 3),
 ('data-engineering', 'Data Engineering', 'Data Engineering', 'Pipelines & Clinical Analytics', 'emerald', 'Available for Data Pipeline & Analytics Work', 'Structured Pipelines Turning Operational Noise into Insight.', 'I build clean data ingestion pipelines, structured schemas, and operational reporting workflows so healthcare and service teams can track utilization, bottlenecks, and outcomes reliably.', 'Structuring ingestion pipelines, relational schemas, and operational reporting for decision-making.', '["Build ETL/ELT pipelines for healthcare and service businesses, syncing APIs, forms, Airtable, and spreadsheets.","Build document chunking, metadata extraction, and vector indexing workflows for AI/RAG readiness.","Create operational reports for bookings, sales, utilization, no-shows, and service quality."]'::jsonb, '["Python","SQL","ETL / ELT Pipelines","Data Modeling","Vector Indexing (ChromaDB / FAISS)","API Data Ingestion","Airtable & Google Sheets Sync","Data Quality & Validation","Operational Dashboards"]'::jsonb, 'https://calendly.com/ritjiishaku', '/cv/ritji-ishaku-data-engineering.pdf', 'Download Data Engineering CV', 4)
 on conflict (slug) do nothing;
+
+-- Refresh PostgREST so newly added columns are available to the CMS immediately.
+NOTIFY pgrst, 'reload schema';
 
 update public.tracks
 set title = 'AI Automation & Intelligent Workflows',

@@ -2,10 +2,12 @@
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import ProjectForm from '../../../components/admin/ProjectForm.astro';
 import { getSupabaseAdmin } from '../../../lib/supabase';
+import { getAdminTrackOptions } from '../../../lib/admin-tracks';
 
 export const prerender = false;
 
 const admin = getSupabaseAdmin();
+const tracks = await getAdminTrackOptions();
 const id = Astro.params.id;
 let project: any = null;
 let error: string | null = null;
@@ -20,7 +22,7 @@ if (admin && id) {
   {error && <div class="mb-4 rounded-[10px] border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700">{error}</div>}
   {!admin && <div class="mb-4 rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">Supabase admin is not configured.</div>}
   {project ? (
-    <ProjectForm action={`/api/admin/projects/${id}`} project={project} />
+    <ProjectForm action={`/api/admin/projects/${id}`} project={project} tracks={tracks} />
   ) : (
     !error && <div class="bg-white border border-slate-200 rounded-[14px] p-6 text-[14px] text-slate-600">Project not found.</div>
   )}

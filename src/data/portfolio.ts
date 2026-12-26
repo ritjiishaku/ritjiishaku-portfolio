@@ -87,6 +87,18 @@ export interface ClinicalProfile {
   timelineSubtext: string;
   timeline: TimelineItem[];
   beyondClinicalIntro: string;
+  customFields?: FlexibleField[];
+  customSections?: FlexibleSection[];
+}
+
+export interface FlexibleField {
+  name: string;
+  value: string;
+}
+
+export interface FlexibleSection {
+  title: string;
+  body: string;
 }
 
 export interface ProjectTestimonial {
@@ -114,6 +126,8 @@ export interface Project {
   testimonial?: ProjectTestimonial;
   status?: 'coming-soon';
   published?: boolean;
+  customFields?: FlexibleField[];
+  customSections?: FlexibleSection[];
 }
 
 export interface TrackCertification {
@@ -138,6 +152,8 @@ export interface TechnicalTrack {
   cvLabel: string;
   skills: string[];
   projects: Project[];
+  customFields?: FlexibleField[];
+  customSections?: FlexibleSection[];
 }
 
 export const SITE_CONFIG = {
@@ -800,6 +816,8 @@ export interface BlogPost {
   publishedAt?: string;
   seoTitle?: string;
   seoDescription?: string;
+  customFields?: FlexibleField[];
+  customSections?: FlexibleSection[];
 }
 
 export const BLOG_POSTS: BlogPost[] = [

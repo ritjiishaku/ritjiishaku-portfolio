@@ -1,6 +1,15 @@
 import type { APIRoute } from 'astro';
 import { getSupabaseAdmin } from '../../../../lib/supabase';
-import { jsonResponse, str, optStr, parseStringArray, parseJsonField, slugify } from '../../../../lib/admin';
+import {
+  jsonResponse,
+  str,
+  optStr,
+  parseStringArray,
+  slugify,
+  parseJsonField,
+  saveWithColumnRetry,
+  skippedColumnsWarning,
+} from '../../../../lib/admin';
 
 export const prerender = false;
 
@@ -39,10 +48,16 @@ export const POST: APIRoute = async ({ request }) => {
     published: form.get('published') === 'on' || form.get('published') === 'true',
     sort_order: Number(form.get('sort_order') || 0),
     status: optStr(form.get('status')),
+    custom_fields: parseJsonField(form.get('custom_fields'), [], 'Custom fields'),
+    custom_sections: parseJsonField(form.get('custom_sections'), [], 'Custom sections'),
     updated_at: new Date().toISOString(),
   };
 
-  const { data, error } = await admin.from('projects').insert(payload).select().single();
-  if (error) return jsonResponse({ error: error.message }, 500);
-  return jsonResponse({ ok: true, data });
+  const outcome = await saveWithColumnRetry('projects', payload, (attempt) =>
+    admin.from('projects').insert(attempt).select().single()
+  );
+
+  if ('error' in outcome) return jsonResponse({ error: outcome.error }, 500);
+  const warning = skippedColumnsWarning(outcome.skippedColumns, 'projects');
+  return jsonResponse({ ok: true, data: outcome.result.data, ...(warning ? { warning } : {}) });
 };

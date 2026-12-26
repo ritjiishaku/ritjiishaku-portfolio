@@ -9,6 +9,7 @@ import CaseStudiesGrid from '../../components/works/CaseStudiesGrid.astro';
 import LatestWriting from '../../components/shared/LatestWriting.astro';
 import ContactSection from '../../components/shared/ContactSection.astro';
 import { getTrackBySlug, getPosts, DEFAULT_SITE_SETTINGS } from '../../lib/content';
+import FlexibleContent from '../../components/shared/FlexibleContent.astro';
 
 export const prerender = false;
 
@@ -35,6 +36,7 @@ const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
   {track.slug === 'ai-automation' && <SafetyGuardrails track={track} />}
   {track.slug === 'ai-automation' && <LatestWriting category="ai-automation" posts={aiPosts} heading="AI automation, in practice" className="bg-white border-t border-slate-200" />}
   <TrackStack track={track} />
+  <FlexibleContent fields={track.customFields} sections={track.customSections} />
   <ContactSection
     site={site}
     eyebrow={track.slug === 'ai-automation' ? 'AI Automation' : 'Contact'}

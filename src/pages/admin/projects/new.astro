@@ -1,10 +1,12 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 import ProjectForm from '../../../components/admin/ProjectForm.astro';
+import { getAdminTrackOptions } from '../../../lib/admin-tracks';
 
 export const prerender = false;
+const tracks = await getAdminTrackOptions();
 ---
 <AdminLayout title="New Project" active="projects">
   <p class="text-[13px] text-slate-600 mb-3"><a href="/admin/projects" class="inline-flex items-center min-h-[44px] text-teal-700 hover:underline">← Back to projects</a></p>
-  <ProjectForm action="/api/admin/projects" />
+  <ProjectForm action="/api/admin/projects" tracks={tracks} />
 </AdminLayout>

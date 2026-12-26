@@ -1,4 +1,4 @@
-import { str, optStr, slugify } from './admin';
+import { str, optStr, slugify, parseJsonField } from './admin';
 
 interface ExistingPost {
   published_at?: string | null;
@@ -34,6 +34,8 @@ export async function readPostPayload(request: Request, existing?: ExistingPost 
     published_at: publishedAt,
     seo_title: optStr(form.get('seo_title')),
     seo_description: optStr(form.get('seo_description')),
+    custom_fields: parseJsonField(form.get('custom_fields'), [], 'Custom fields'),
+    custom_sections: parseJsonField(form.get('custom_sections'), [], 'Custom sections'),
     updated_at: new Date().toISOString(),
   };
 }

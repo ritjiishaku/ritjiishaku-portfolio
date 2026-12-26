@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getSupabaseAdmin } from '../../../../lib/supabase';
-import { jsonResponse } from '../../../../lib/admin';
+import { jsonResponse, saveWithColumnRetry, skippedColumnsWarning } from '../../../../lib/admin';
 import { readPostPayload } from '../../../../lib/admin-posts';
 
 export const prerender = false;
@@ -18,7 +18,10 @@ export const POST: APIRoute = async ({ request }) => {
 
   if (!payload.title || !payload.slug) return jsonResponse({ error: 'Title is required' }, 400);
 
-  const { data, error } = await admin.from('posts').insert(payload).select().single();
-  if (error) return jsonResponse({ error: error.message }, 500);
-  return jsonResponse({ ok: true, data });
+  const outcome = await saveWithColumnRetry('posts', payload, (attempt) =>
+    admin.from('posts').insert(attempt).select().single()
+  );
+  if ('error' in outcome) return jsonResponse({ error: outcome.error }, 500);
+  const warning = skippedColumnsWarning(outcome.skippedColumns, 'posts');
+  return jsonResponse({ ok: true, data: outcome.result.data, ...(warning ? { warning } : {}) });
 };

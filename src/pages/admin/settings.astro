@@ -2,6 +2,7 @@
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
 import { DEFAULT_SITE_SETTINGS } from '../../lib/content';
+import FlexibleContentEditor from '../../components/admin/FlexibleContentEditor.astro';
 
 export const prerender = false;
 
@@ -65,43 +66,99 @@ const s = {
           <p id="og_status" class="text-[12px] text-muted mt-2 break-words"></p>
         </div>
 
-        <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-[8px] bg-teal-600 hover:bg-teal-700 text-white text-[14px] font-medium">Save settings</button>
+        <FlexibleContentEditor fields={row?.custom_fields} sections={row?.custom_sections} />
+
+        <button id="save-button" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-[8px] bg-teal-600 hover:bg-teal-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[14px] font-medium">Save settings</button>
+        <p id="save-status-bottom" role="status" aria-live="polite" class="text-[12px] text-muted"></p>
+        <div id="save-warning" role="alert" class="hidden rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] text-amber-800"></div>
       </form>
     </div>
   </div>
 
   <script>
-    const form = document.getElementById('settings-form');
+    const form = document.getElementById('settings-form') as HTMLFormElement | null;
     const status = document.getElementById('save-status');
-    const ogFile = document.getElementById('og_file');
-    const ogUrl = document.getElementById('og_image_url');
-    const ogPreview = document.getElementById('og_preview');
+    const statusBottom = document.getElementById('save-status-bottom');
+    const warningBox = document.getElementById('save-warning');
+    const saveButton = document.getElementById('save-button') as HTMLButtonElement | null;
+    const ogFile = document.getElementById('og_file') as HTMLInputElement | null;
+    const ogUrl = document.getElementById('og_image_url') as HTMLInputElement | null;
+    const ogPreview = document.getElementById('og_preview') as HTMLImageElement | null;
     const ogStatus = document.getElementById('og_status');
+    const activeUploads = new Set<Promise<void>>();
+    const uploadErrors = new Set<string>();
+
+    const setSaveStatus = (message: string, tone: 'ok' | 'error' | 'warning' = 'ok') => {
+      [status, statusBottom].forEach((el) => {
+        if (!el) return;
+        el.textContent = message;
+        el.classList.remove('text-muted', 'text-teal-700', 'text-rose-700', 'text-amber-700');
+        el.classList.add(tone === 'error' ? 'text-rose-700' : tone === 'warning' ? 'text-amber-700' : 'text-teal-700');
+      });
+    };
+
+    const setWarning = (message?: string) => {
+      if (!warningBox) return;
+      warningBox.textContent = message || '';
+      warningBox.classList.toggle('hidden', !message);
+    };
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (status) status.textContent = 'Saving...';
-      const res = await fetch('/api/admin/settings', { method: 'POST', body: new FormData(form) });
-      const json = await res.json().catch(() => ({}));
-      if (status) status.textContent = res.ok ? 'Saved.' : (json.error || 'Save failed');
+      if (saveButton) saveButton.disabled = true;
+      setWarning();
+      setSaveStatus('Saving...');
+      try {
+        if (activeUploads.size > 0) await Promise.allSettled([...activeUploads]);
+        if (uploadErrors.size > 0) {
+          setSaveStatus([...uploadErrors].join('; '), 'error');
+          return;
+        }
+        const res = await fetch('/api/admin/settings', { method: 'POST', body: new FormData(form) });
+        const json = await res.json().catch(() => ({}));
+        if (json.warning) setWarning(json.warning);
+        setSaveStatus(
+          !res.ok
+            ? (json.error || 'Save failed')
+            : json.warning
+              ? 'Saved with skipped fields — see warning below.'
+              : 'Saved.',
+          !res.ok ? 'error' : json.warning ? 'warning' : 'ok'
+        );
+      } catch (err) {
+        setSaveStatus(err instanceof Error ? `Save failed: ${err.message}` : 'Save failed', 'error');
+      } finally {
+        if (saveButton) saveButton.disabled = false;
+      }
     });
 
-    ogFile?.addEventListener('change', async () => {
+    ogFile?.addEventListener('change', () => {
       const file = ogFile.files?.[0];
       if (!file) return;
-      if (ogStatus) ogStatus.textContent = 'Uploading...';
-      const fd = new FormData();
-      fd.append('bucket', 'project-images');
-      fd.append('file', file);
-      const res = await fetch('/api/upload', { method: 'POST', body: fd });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok && json.url) {
-        if (ogUrl) ogUrl.value = json.url;
-        if (ogPreview) { ogPreview.src = json.url; ogPreview.classList.remove('hidden'); }
-        if (ogStatus) ogStatus.textContent = 'Image uploaded. Save settings to persist.';
-      } else {
-        if (ogStatus) ogStatus.textContent = json.error || 'Upload failed.';
-      }
+      const task = (async () => {
+        if (ogStatus) ogStatus.textContent = 'Uploading...';
+        try {
+          const fd = new FormData();
+          fd.append('bucket', 'project-images');
+          fd.append('file', file);
+          const res = await fetch('/api/upload', { method: 'POST', body: fd });
+          const json = await res.json().catch(() => ({}));
+          if (res.ok && json.url) {
+            uploadErrors.delete('OG image');
+            if (ogUrl) ogUrl.value = json.url;
+            if (ogPreview) { ogPreview.src = json.url; ogPreview.classList.remove('hidden'); }
+            if (ogStatus) ogStatus.textContent = 'Image uploaded. Save settings to persist.';
+          } else {
+            uploadErrors.add(`OG image: ${json.error || 'Upload failed.'}`);
+            if (ogStatus) ogStatus.textContent = json.error || 'Upload failed.';
+          }
+        } catch {
+          uploadErrors.add('OG image: Upload failed.');
+          if (ogStatus) ogStatus.textContent = 'Upload failed.';
+        }
+      })();
+      activeUploads.add(task);
+      task.finally(() => activeUploads.delete(task));
     });
   </script>
 </AdminLayout>

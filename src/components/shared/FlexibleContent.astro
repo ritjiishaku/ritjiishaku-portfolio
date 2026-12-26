@@ -1,0 +1,30 @@
+---
+interface Props {
+  fields?: Array<{ name?: string; value?: string }> | null;
+  sections?: Array<{ title?: string; body?: string }> | null;
+}
+
+const { fields = [], sections = [] } = Astro.props;
+const safeFields = (fields ?? []).filter((item) => item?.name?.trim() || item?.value?.trim());
+const safeSections = (sections ?? []).filter((item) => item?.title?.trim() || item?.body?.trim());
+---
+{(safeFields.length > 0 || safeSections.length > 0) && (
+  <section class="section-shell border-t border-slate-200">
+    {safeFields.length > 0 && (
+      <dl class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
+        {safeFields.map((field) => (
+          <div class="border border-slate-200 rounded-[12px] p-5 bg-white">
+            {field.name && <dt class="text-[12px] uppercase tracking-[0.12em] text-muted font-medium">{field.name}</dt>}
+            {field.value && <dd class="mt-2 text-[15px] text-navy whitespace-pre-wrap">{field.value}</dd>}
+          </div>
+        ))}
+      </dl>
+    )}
+    {safeSections.map((section) => (
+      <article class="max-w-[760px] mb-10 last:mb-0">
+        {section.title && <h2 class="text-[26px] font-display font-bold text-navy mb-4">{section.title}</h2>}
+        {section.body && <div class="text-[16px] leading-7 text-slate-700 whitespace-pre-wrap">{section.body}</div>}
+      </article>
+    ))}
+  </section>
+)}

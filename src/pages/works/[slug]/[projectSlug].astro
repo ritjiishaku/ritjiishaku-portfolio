@@ -3,6 +3,7 @@ import Layout from '../../../layouts/Layout.astro';
 import { getProjectBySlug, getTrackBySlug, DEFAULT_SITE_SETTINGS } from '../../../lib/content';
 import { ACCENT_THEMES } from '../../../data/portfolio';
 import { getWhatsAppUrl } from '../../../lib/contact';
+import FlexibleContent from '../../../components/shared/FlexibleContent.astro';
 
 export const prerender = false;
 
@@ -146,4 +147,5 @@ function toEmbedUrl(url: string): string {
       </aside>
     </div>
   </section>
+  <FlexibleContent fields={project.customFields} sections={project.customSections} />
 </Layout>

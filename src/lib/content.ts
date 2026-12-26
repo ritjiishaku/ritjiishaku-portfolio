@@ -114,6 +114,8 @@ function mapClinicalProfile(row: any): ClinicalProfile {
     timelineSubtext: row.timeline_subtext ?? DEFAULT_PROFILE.timelineSubtext,
     timeline: safeJson(row.timeline, DEFAULT_PROFILE.timeline),
     beyondClinicalIntro: row.beyond_clinical_intro ?? DEFAULT_PROFILE.beyondClinicalIntro,
+    customFields: safeJson(row.custom_fields, []),
+    customSections: safeJson(row.custom_sections, []),
   };
 }
 
@@ -137,6 +139,8 @@ function mapProject(row: any): Project {
     testimonial: mapTestimonial(row.testimonial),
     status: row.status ?? undefined,
     published: row.published ?? undefined,
+    customFields: safeJson(row.custom_fields, []),
+    customSections: safeJson(row.custom_sections, []),
   };
 }
 
@@ -159,6 +163,8 @@ function mapTrack(row: any, projects: Project[]): TechnicalTrack {
     cvLabel: row.cv_label ?? def?.cvLabel ?? 'Download CV',
     skills: safeJson(row.skills, def?.skills ?? []),
     projects,
+    customFields: safeJson(row.custom_fields, []),
+    customSections: safeJson(row.custom_sections, []),
   };
 }
 
@@ -234,6 +240,8 @@ function mapPost(row: any): BlogPost {
     publishedAt: row.published_at ?? undefined,
     seoTitle: row.seo_title ?? undefined,
     seoDescription: row.seo_description ?? undefined,
+    customFields: safeJson(row.custom_fields, []),
+    customSections: safeJson(row.custom_sections, []),
   };
 }
 

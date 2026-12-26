@@ -2,6 +2,7 @@
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
 import { DEFAULT_PROFILE } from '../../lib/content';
+import FlexibleContentEditor from '../../components/admin/FlexibleContentEditor.astro';
 
 export const prerender = false;
 
@@ -115,7 +116,10 @@ const p = {
         </div>
 
         <div class="border border-slate-200 rounded-[12px] p-4 space-y-4">
-          <p class="text-[13px] font-medium text-navy">Optional homepage testimonial</p>
+          <div>
+            <p class="text-[13px] font-medium text-navy">Add clinical testimonial (optional)</p>
+            <p class="text-[12px] text-muted mt-1">Auto-shows above Contact when filled.</p>
+          </div>
           <label class="block"><span class="text-[12px] text-muted">Quote</span>
             <textarea name="testimonial_quote" rows="3" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.testimonial_quote}</textarea></label>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -150,11 +154,14 @@ const p = {
         <label class="block"><span class="text-[13px] font-medium text-navy">Timeline (JSON array)</span>
           <textarea name="timeline" rows="14" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[13px] font-mono">{p.timeline}</textarea></label>
 
+        <FlexibleContentEditor fields={row?.custom_fields} sections={row?.custom_sections} />
+
         <div class="flex flex-wrap items-center gap-3 pt-2">
           <button id="save-button" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-[8px] bg-teal-600 hover:bg-teal-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[14px] font-medium">Save clinical profile</button>
           <a href="/" target="_blank" class="inline-flex items-center min-h-[44px] text-[13px] text-teal-700 hover:underline">View homepage ↗</a>
         </div>
         <p id="save-status-bottom" role="status" aria-live="polite" class="text-[12px] text-muted"></p>
+        <div id="save-warning" role="alert" class="hidden rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] text-amber-800"></div>
       </form>
     </div>
   </div>
@@ -163,6 +170,7 @@ const p = {
     const form = document.getElementById('clinical-form') as HTMLFormElement | null;
     const status = document.getElementById('save-status');
     const statusBottom = document.getElementById('save-status-bottom');
+    const warningBox = document.getElementById('save-warning');
     const saveButton = document.getElementById('save-button') as HTMLButtonElement | null;
     const cvFile = document.getElementById('cv_file') as HTMLInputElement | null;
     const cvUrl = document.getElementById('cv_url') as HTMLInputElement | null;
@@ -172,14 +180,21 @@ const p = {
     const headshotPreview = document.getElementById('headshot_preview') as HTMLImageElement | null;
     const headshotStatus = document.getElementById('headshot-upload-status');
     const activeUploads = new Set<Promise<void>>();
+    const uploadErrors = new Set<string>();
 
-    const setSaveStatus = (message: string, isError = false) => {
+    const setSaveStatus = (message: string, tone: 'ok' | 'error' | 'warning' = 'ok') => {
       [status, statusBottom].forEach((el) => {
         if (!el) return;
         el.textContent = message;
-        el.classList.remove('text-muted', 'text-teal-700', 'text-rose-700');
-        el.classList.add(isError ? 'text-rose-700' : 'text-teal-700');
+        el.classList.remove('text-muted', 'text-teal-700', 'text-rose-700', 'text-amber-700');
+        el.classList.add(tone === 'error' ? 'text-rose-700' : tone === 'warning' ? 'text-amber-700' : 'text-teal-700');
       });
+    };
+
+    const setWarning = (message?: string) => {
+      if (!warningBox) return;
+      warningBox.textContent = message || '';
+      warningBox.classList.toggle('hidden', !message);
     };
 
     const trackUpload = (task: Promise<void>) => {
@@ -191,20 +206,30 @@ const p = {
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (saveButton) saveButton.disabled = true;
+      setWarning();
       setSaveStatus('Saving...');
       try {
         if (activeUploads.size > 0) await Promise.allSettled([...activeUploads]);
+        if (uploadErrors.size > 0) {
+          setSaveStatus(`Upload failed: ${[...uploadErrors].join('; ')}`, 'error');
+          return;
+        }
         const fd = new FormData(form);
         const res = await fetch('/api/admin/clinical', { method: 'POST', body: fd });
         const json = await res.json().catch(() => ({}));
+        if (json.warning) setWarning(json.warning);
         setSaveStatus(
-          res.ok ? 'Saved. Clinical profile is up to date.' : (json.error || 'Save failed. Please try again.'),
           !res.ok
+            ? (json.error || 'Save failed. Please try again.')
+            : json.warning
+              ? 'Saved with skipped fields — see warning below.'
+              : 'Saved. Clinical profile is up to date.',
+          !res.ok ? 'error' : json.warning ? 'warning' : 'ok'
         );
       } catch (err) {
         setSaveStatus(
           err instanceof Error ? `Save failed: ${err.message}` : 'Save failed. Please check your connection.',
-          true
+          'error'
         );
       } finally {
         if (saveButton) saveButton.disabled = false;
@@ -223,9 +248,11 @@ const p = {
           const res = await fetch('/api/upload', { method: 'POST', body: fd });
           const json = await res.json().catch(() => ({}));
           if (res.ok && json.url) {
+            uploadErrors.delete('CV');
             if (cvUrl) cvUrl.value = json.url;
             if (cvStatus) cvStatus.textContent = 'CV uploaded. Click "Save clinical profile" to persist.';
           } else {
+            uploadErrors.add(`CV: ${json.error || 'Upload failed.'}`);
             if (cvStatus) cvStatus.textContent = json.error || 'Upload failed.';
           }
         } catch {
@@ -246,10 +273,12 @@ const p = {
           const res = await fetch('/api/upload', { method: 'POST', body: fd });
           const json = await res.json().catch(() => ({}));
           if (res.ok && json.url) {
+            uploadErrors.delete('Headshot');
             if (headshotUrl) headshotUrl.value = json.url;
             if (headshotPreview) headshotPreview.src = json.url;
             if (headshotStatus) headshotStatus.textContent = 'Headshot uploaded. Click "Save clinical profile" to persist.';
           } else {
+            uploadErrors.add(`Headshot: ${json.error || 'Upload failed.'}`);
             if (headshotStatus) headshotStatus.textContent = json.error || 'Upload failed.';
           }
         } catch {

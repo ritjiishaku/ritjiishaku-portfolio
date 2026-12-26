@@ -1,0 +1,89 @@
+---
+interface Props {
+  fields?: unknown;
+  sections?: unknown;
+}
+
+const { fields = [], sections = [] } = Astro.props;
+const initialFields = JSON.stringify(Array.isArray(fields) ? fields : [], null, 2);
+const initialSections = JSON.stringify(Array.isArray(sections) ? sections : [], null, 2);
+---
+<div class="space-y-4 border-t border-slate-100 pt-5" data-flexible-editor>
+  <div>
+    <h3 class="text-[14px] font-medium text-navy">Custom fields</h3>
+    <p class="text-[12px] text-muted mt-1">Add any named value you want stored with this item.</p>
+  </div>
+  <div data-custom-fields class="space-y-2"></div>
+  <button type="button" data-add-field class="min-h-[44px] px-4 py-2 rounded-[8px] border border-slate-300 text-[13px] font-medium text-navy">+ Add custom field</button>
+  <textarea name="custom_fields" data-custom-fields-json class="hidden">{initialFields}</textarea>
+
+  <div class="pt-2">
+    <h3 class="text-[14px] font-medium text-navy">Custom sections</h3>
+    <p class="text-[12px] text-muted mt-1">Add any title and body section you want displayed publicly.</p>
+  </div>
+  <div data-custom-sections class="space-y-3"></div>
+  <button type="button" data-add-section class="min-h-[44px] px-4 py-2 rounded-[8px] border border-slate-300 text-[13px] font-medium text-navy">+ Add custom section</button>
+  <textarea name="custom_sections" data-custom-sections-json class="hidden">{initialSections}</textarea>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-flexible-editor]').forEach((editor) => {
+    if (editor.dataset.initialized) return;
+    editor.dataset.initialized = 'true';
+    const fieldsJson = editor.querySelector<HTMLTextAreaElement>('[data-custom-fields-json]');
+    const sectionsJson = editor.querySelector<HTMLTextAreaElement>('[data-custom-sections-json]');
+    const fieldsHost = editor.querySelector<HTMLElement>('[data-custom-fields]');
+    const sectionsHost = editor.querySelector<HTMLElement>('[data-custom-sections]');
+
+    const parse = (text: string | undefined) => {
+      try { return JSON.parse(text || '[]'); } catch { return []; }
+    };
+    const fields = parse(fieldsJson?.value).filter((item: any) => item && typeof item === 'object');
+    const sections = parse(sectionsJson?.value).filter((item: any) => item && typeof item === 'object');
+
+    const syncFields = () => {
+      if (!fieldsJson || !fieldsHost) return;
+      const values = [...fieldsHost.querySelectorAll<HTMLElement>('[data-field-row]')].map((row) => ({
+        name: (row.querySelector('[data-field-name]') as HTMLInputElement)?.value.trim() || '',
+        value: (row.querySelector('[data-field-value]') as HTMLTextAreaElement)?.value || '',
+      })).filter((item) => item.name || item.value);
+      fieldsJson.value = JSON.stringify(values);
+    };
+    const syncSections = () => {
+      if (!sectionsJson || !sectionsHost) return;
+      const values = [...sectionsHost.querySelectorAll<HTMLElement>('[data-section-row]')].map((row) => ({
+        title: (row.querySelector('[data-section-title]') as HTMLInputElement)?.value.trim() || '',
+        body: (row.querySelector('[data-section-body]') as HTMLTextAreaElement)?.value || '',
+      })).filter((item) => item.title || item.body);
+      sectionsJson.value = JSON.stringify(values);
+    };
+
+    const addField = (name = '', value = '') => {
+      if (!fieldsHost) return;
+      const row = document.createElement('div');
+      row.dataset.fieldRow = '';
+      row.className = 'grid grid-cols-1 sm:grid-cols-[180px_1fr_auto] gap-2';
+      row.innerHTML = `<input data-field-name class="px-3 py-2.5 border border-slate-200 rounded-[8px] text-[13px]" placeholder="Field name" value="${name.replace(/"/g,'&quot;')}"><textarea data-field-value rows="2" class="px-3 py-2.5 border border-slate-200 rounded-[8px] text-[13px]" placeholder="Value">${value.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea><button type="button" data-remove class="px-3 py-2 rounded-[8px] border border-rose-200 text-rose-700 text-[12px]">Remove</button>`;
+      fieldsHost.appendChild(row);
+      row.querySelector('[data-remove]')?.addEventListener('click', () => { row.remove(); syncFields(); });
+      row.querySelectorAll('input,textarea').forEach((el) => el.addEventListener('input', syncFields));
+      syncFields();
+    };
+    const addSection = (title = '', body = '') => {
+      if (!sectionsHost) return;
+      const row = document.createElement('div');
+      row.dataset.sectionRow = '';
+      row.className = 'space-y-2 border border-slate-200 rounded-[10px] p-3';
+      row.innerHTML = `<div class="flex gap-2"><input data-section-title class="flex-1 px-3 py-2.5 border border-slate-200 rounded-[8px] text-[13px]" placeholder="Section title" value="${title.replace(/"/g,'&quot;')}"><button type="button" data-remove class="px-3 py-2 rounded-[8px] border border-rose-200 text-rose-700 text-[12px]">Remove</button></div><textarea data-section-body rows="4" class="w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[13px]" placeholder="Section body">${body.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</textarea>`;
+      sectionsHost.appendChild(row);
+      row.querySelector('[data-remove]')?.addEventListener('click', () => { row.remove(); syncSections(); });
+      row.querySelectorAll('input,textarea').forEach((el) => el.addEventListener('input', syncSections));
+      syncSections();
+    };
+
+    fields.forEach((item: any) => addField(String(item.name ?? ''), String(item.value ?? '')));
+    sections.forEach((item: any) => addSection(String(item.title ?? ''), String(item.body ?? '')));
+    editor.querySelector('[data-add-field]')?.addEventListener('click', () => addField());
+    editor.querySelector('[data-add-section]')?.addEventListener('click', () => addSection());
+  });
+</script>

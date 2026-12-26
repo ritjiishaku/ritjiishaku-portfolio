@@ -12,6 +12,7 @@ import BeyondClinical from '../components/clinical/BeyondClinical.astro';
 import LatestWriting from '../components/shared/LatestWriting.astro';
 import ContactSection from '../components/shared/ContactSection.astro';
 import { getContentBundle, getPosts } from '../lib/content';
+import FlexibleContent from '../components/shared/FlexibleContent.astro';
 
 export const prerender = false;
 
@@ -32,6 +33,7 @@ const clinicalPosts = await getPosts({ category: 'clinical' });
   <ClinicalExperience profile={profile} />
   <ClinicalEducation profile={profile} />
   <BeyondClinical profile={profile} tracks={tracks} />
+  <FlexibleContent fields={profile.customFields} sections={profile.customSections} />
   <LatestWriting category="clinical" posts={clinicalPosts} heading="Clinical notes & briefings" className="bg-white border-t border-slate-200" />
   <ClinicalTestimonial profile={profile} />
   <ContactSection site={site} />

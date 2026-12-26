@@ -1,6 +1,15 @@
 import type { APIRoute } from 'astro';
 import { getSupabaseAdmin } from '../../../../lib/supabase';
-import { jsonResponse, str, optStr, parseStringArray, slugify } from '../../../../lib/admin';
+import {
+  jsonResponse,
+  str,
+  optStr,
+  parseStringArray,
+  slugify,
+  parseJsonField,
+  saveWithColumnRetry,
+  skippedColumnsWarning,
+} from '../../../../lib/admin';
 
 export const prerender = false;
 
@@ -74,6 +83,8 @@ async function readPayload(request: Request) {
     published: form.get('published') === 'on' || form.get('published') === 'true',
     sort_order: Number(form.get('sort_order') || 0),
     status: optStr(form.get('status')),
+    custom_fields: parseJsonField(form.get('custom_fields'), [], 'Custom fields'),
+    custom_sections: parseJsonField(form.get('custom_sections'), [], 'Custom sections'),
     updated_at: new Date().toISOString(),
   };
 }
@@ -103,9 +114,12 @@ export const POST: APIRoute = async ({ params, request }) => {
   const payload = await readPayload(request);
   if (!payload.title || !payload.track_slug) return jsonResponse({ error: 'Title and track are required' }, 400);
 
-  const { data, error } = await admin.from('projects').update(payload).eq('id', id).select().single();
-  if (error) return jsonResponse({ error: error.message }, 500);
-  return jsonResponse({ ok: true, data });
+  const outcome = await saveWithColumnRetry('projects', payload, (attempt) =>
+    admin.from('projects').update(attempt).eq('id', id).select().single()
+  );
+  if ('error' in outcome) return jsonResponse({ error: outcome.error }, 500);
+  const warning = skippedColumnsWarning(outcome.skippedColumns, 'projects');
+  return jsonResponse({ ok: true, data: outcome.result.data, ...(warning ? { warning } : {}) });
 };
 
 export const DELETE: APIRoute = async ({ params }) => {

@@ -1,13 +1,20 @@
 ---
 import { DEFAULT_TRACKS } from '../../lib/content';
+import FlexibleContentEditor from './FlexibleContentEditor.astro';
+
+interface TrackOption {
+  slug: string;
+  title: string;
+}
 
 interface Props {
   action: string;
   project?: any;
   status?: string;
+  tracks?: TrackOption[];
 }
 
-const { action, project, status = '' } = Astro.props;
+const { action, project, status = '', tracks = DEFAULT_TRACKS } = Astro.props;
 const p = {
   id: project?.id ?? '',
   track_slug: project?.track_slug ?? DEFAULT_TRACKS[0].slug,
@@ -49,7 +56,7 @@ const p = {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <label class="block"><span class="text-[13px] font-medium text-navy">Track</span>
           <select name="track_slug" required class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px] bg-white">
-            {DEFAULT_TRACKS.map((t) => (
+            {tracks.map((t) => (
               <option value={t.slug} selected={p.track_slug === t.slug}>{t.title}</option>
             ))}
           </select>
@@ -159,11 +166,13 @@ const p = {
         </label>
         <div class="flex flex-wrap items-center gap-3">
           <a href="/admin/projects" class="inline-flex items-center min-h-[44px] px-2 text-[13px] font-medium text-muted hover:text-navy">Cancel</a>
-          <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-[8px] bg-teal-600 hover:bg-teal-700 text-white text-[14px] font-medium">
+          <button id="save-button" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-[8px] bg-teal-600 hover:bg-teal-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[14px] font-medium">
             {p.id ? 'Save changes' : 'Create project'}
           </button>
         </div>
       </div>
+      <FlexibleContentEditor fields={project?.custom_fields} sections={project?.custom_sections} />
+      <div id="form-warning" role="alert" class="hidden rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] text-amber-800"></div>
     </form>
   </div>
 </div>
@@ -171,9 +180,25 @@ const p = {
 <script define:vars={{ action }}>
   const form = document.getElementById('project-form');
   const status = document.getElementById('form-status');
+  const warningBox = document.getElementById('form-warning');
+  const saveButton = document.getElementById('save-button');
   const titleInput = document.getElementById('title');
   const slugInput = document.getElementById('slug');
+  const activeUploads = new Set();
+  const uploadErrors = new Set();
   let slugTouched = Boolean(slugInput?.value);
+
+  function trackUpload(task) {
+    activeUploads.add(task);
+    task.finally(() => activeUploads.delete(task));
+    return task;
+  }
+
+  function setWarning(message) {
+    if (!warningBox) return;
+    warningBox.textContent = message || '';
+    warningBox.classList.toggle('hidden', !message);
+  }
 
   function slugify(v) {
     return v.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
@@ -203,10 +228,12 @@ const p = {
   async function handleCoverFile(file) {
     try {
       const url = await uploadFile(file, coverStatus);
+      uploadErrors.delete('Cover image');
       if (coverUrl) coverUrl.value = url;
       if (coverPreview) { coverPreview.src = url; coverPreview.classList.remove('hidden'); }
       if (coverStatus) coverStatus.textContent = 'Cover uploaded.';
     } catch (e) {
+      uploadErrors.add(`Cover image: ${e.message}`);
       if (coverStatus) coverStatus.textContent = e.message;
     }
   }
@@ -214,7 +241,7 @@ const p = {
   coverDropzone?.addEventListener('click', () => coverFile?.click());
   coverFile?.addEventListener('change', () => {
     const file = coverFile.files?.[0];
-    if (file) handleCoverFile(file);
+    if (file) trackUpload(handleCoverFile(file));
   });
   coverDropzone?.addEventListener('dragover', (e) => { e.preventDefault(); coverDropzone.classList.add('border-teal-500'); });
   coverDropzone?.addEventListener('dragleave', () => coverDropzone.classList.remove('border-teal-500'));
@@ -222,7 +249,7 @@ const p = {
     e.preventDefault();
     coverDropzone.classList.remove('border-teal-500');
     const file = e.dataTransfer?.files?.[0];
-    if (file) handleCoverFile(file);
+    if (file) trackUpload(handleCoverFile(file));
   });
 
   const dropzone = document.getElementById('dropzone');
@@ -243,36 +270,64 @@ const p = {
   }
 
   async function handleGalleryFiles(files) {
+    let failed = false;
     for (const file of files) {
       try {
         const url = await uploadFile(file, galleryStatus);
         addGalleryUrl(url);
       } catch (e) {
+        failed = true;
+        uploadErrors.add(`Gallery (${file.name}): ${e.message}`);
         if (galleryStatus) galleryStatus.textContent = e.message;
       }
     }
-    if (galleryStatus) galleryStatus.textContent = 'Gallery uploads complete.';
+    if (!failed) {
+      [...uploadErrors].filter((err) => err.startsWith('Gallery')).forEach((err) => uploadErrors.delete(err));
+      if (galleryStatus) galleryStatus.textContent = 'Gallery uploads complete.';
+    }
   }
 
   dropzone?.addEventListener('click', () => galleryFile?.click());
-  galleryFile?.addEventListener('change', () => handleGalleryFiles(Array.from(galleryFile.files || [])));
+  galleryFile?.addEventListener('change', () => trackUpload(handleGalleryFiles(Array.from(galleryFile.files || []))));
   dropzone?.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-teal-500'); });
   dropzone?.addEventListener('dragleave', () => dropzone.classList.remove('border-teal-500'));
   dropzone?.addEventListener('drop', (e) => {
     e.preventDefault();
     dropzone.classList.remove('border-teal-500');
-    handleGalleryFiles(Array.from(e.dataTransfer?.files || []));
+    trackUpload(handleGalleryFiles(Array.from(e.dataTransfer?.files || [])));
   });
 
   form?.addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (saveButton) saveButton.disabled = true;
+    setWarning();
     if (status) status.textContent = 'Saving...';
-    const res = await fetch(action, { method: 'POST', body: new FormData(form) });
-    const json = await res.json().catch(() => ({}));
-    if (res.ok) {
-      window.location.href = '/admin/projects';
-    } else {
-      if (status) status.textContent = json.error || 'Save failed';
+    try {
+      if (activeUploads.size > 0) await Promise.allSettled([...activeUploads]);
+      if (uploadErrors.size > 0) {
+        if (status) status.textContent = [...uploadErrors].join('; ');
+        status?.classList.remove('text-muted', 'text-teal-700');
+        status?.classList.add('text-rose-700');
+        return;
+      }
+      const res = await fetch(action, { method: 'POST', body: new FormData(form) });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.warning) {
+        setWarning(json.warning);
+        if (status) status.textContent = 'Saved with skipped fields — see warning below.';
+        status?.classList.remove('text-muted', 'text-teal-700');
+        status?.classList.add('text-amber-700');
+        return;
+      }
+      if (res.ok) {
+        window.location.href = '/admin/projects';
+      } else {
+        if (status) status.textContent = json.error || 'Save failed';
+      }
+    } catch (err) {
+      if (status) status.textContent = err instanceof Error ? `Save failed: ${err.message}` : 'Save failed';
+    } finally {
+      if (saveButton) saveButton.disabled = false;
     }
   });
 </script>
