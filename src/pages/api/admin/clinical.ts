@@ -48,6 +48,19 @@ export const POST: APIRoute = async ({ request }) => {
     ? await admin.from('clinical_profile').update(payload).eq('id', existing.id).select().single()
     : await admin.from('clinical_profile').insert(payload).select().single();
 
-  if (result.error) return jsonResponse({ error: result.error.message }, 500);
+  if (result.error) {
+    const missingColumn = /Could not find the '([^']+)' column of 'clinical_profile' in the schema cache/i.exec(
+      result.error.message
+    );
+    if (missingColumn) {
+      return jsonResponse(
+        {
+          error: `Supabase is missing the "${missingColumn[1]}" column on clinical_profile. Run the ALTER TABLE statements in supabase/schema.sql (then NOTIFY pgrst, 'reload schema') and try again.`,
+        },
+        500
+      );
+    }
+    return jsonResponse({ error: result.error.message }, 500);
+  }
   return jsonResponse({ ok: true, data: result.data });
 };
