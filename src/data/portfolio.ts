@@ -41,6 +41,8 @@ export interface ClinicalEducationItem {
 export interface ClinicalExperienceItem {
   role: string;
   organization: string;
+  organizationUrl?: string;
+  organizationNote?: string;
   period: string;
   summary?: string;
   highlights?: string[];
@@ -270,61 +272,28 @@ export const CLINICAL_EDUCATION: ClinicalEducationItem[] = [
 
 export const CLINICAL_EXPERIENCE: ClinicalExperienceItem[] = [
   {
-    role: 'Site Medic (Onshore & Offshore)',
+    role: 'Site Medic',
     organization: 'Sterling Oil Exploration & Energy Production Co. Ltd.',
-    period: 'June 2025 – Present',
-    summary: '24/7 emergency and primary healthcare in high-risk oil and gas environments.',
+    organizationUrl: 'https://stoilmgt.com/',
+    organizationNote: 'Full-time',
+    period: 'Jun 2025 – Present · Agge Mouth, Bayelsa · On-site',
     highlights: [
-      'Rapid assessment and trauma management (burns, fractures, chemical exposure, offshore emergencies).',
-      'Emergency response leadership with HSE teams, rig personnel, and air/sea medevac units.',
-      'Advanced life support stabilisation in remote settings and audit-ready OSHA/IMCA/SOLAS records.',
-      'Occupational health programs, medical supply logistics, and staff first aid/CPR drills.',
+      'Deliver 24/7 acute, trauma, and emergency medical care in high-risk operational settings, including burns, fractures, chemical exposures, and decompression sickness.',
+      'Stabilize and monitor critically ill patients using advanced life support protocols while coordinating helicopter and boat medevac operations with HSE and rig crews.',
+      'Maintain OSHA, IMCA, and SOLAS-compliant clinical records, manage life-saving drug/AED inventories, and deliver BLS and emergency drill training to non-medical teams.',
+      'Lead occupational health screenings, hygiene inspections, and infectious disease preparedness in remote environments.',
     ],
   },
   {
-    role: 'Onshore Nurse',
-    organization: 'Onshore Construction Company Pvt. Ltd. (OCCPL Clinic), Lekki FTZ',
-    period: 'Dec 2021 – May 2025',
-    summary: 'Continuous healthcare support for oil rig and construction personnel.',
+    role: 'Site Medic',
+    organization: 'Onshore Construction FZE',
+    organizationUrl: 'https://www.onshoreconstruction.com/',
+    organizationNote: 'Dangote Refinery & Fertiliser Project',
+    period: 'Dec 2021 – May 2025 · Ibeju-Lekki, Lagos · On-site',
     highlights: [
-      'Patient assessments, vital-sign monitoring, and treatment administration.',
-      'Workplace emergency response interventions and medical records management.',
-      'Health awareness promotion, medical supply management, and safety compliance.',
-    ],
-  },
-  {
-    role: 'Staff Nurse',
-    organization: 'Famous Hospital, Ibeju-Lekki, Lagos',
-    period: 'Apr 2021 – Dec 2021',
-    summary: 'Acute and chronic patient care in a clinical hospital setting.',
-    highlights: [
-      'Wound care, aseptic dressing, and infection control procedures.',
-      'Medication administration and treatment-plan adherence.',
-      'Patient education on recovery and disease prevention.',
-    ],
-  },
-  {
-    role: 'Staff Nurse',
-    organization: 'Magani Clinic, Bauchi',
-    period: 'Sept 2019 – Oct 2020',
-    summary: 'Primary clinical care, patient assessment, and health education.',
-    highlights: [
-      'Patient assessments, vital monitoring, and medication administration.',
-      'Assistance with diagnostic procedures.',
-      'Patient education on disease management and treatment adherence.',
-    ],
-  },
-  {
-    role: 'Early Clinical Experience (2014–2016)',
-    organization: 'Rotational Placements',
-    period: '2014 – 2016',
-    summary:
-      'Rotational placements across general, psychiatric, and rehabilitation healthcare settings.',
-    highlights: [
-      'NKST Rehabilitation Centre, Mkar',
-      'General Hospital, Gboko',
-      'Comprehensive Health Centre, Gboko',
-      'Federal Medical Centre, Makurdi – Psychiatric Unit',
+      'Delivered 24/7 emergency and primary medical care across ISO-certified EPC and oil & gas construction operations.',
+      'Assessed acute conditions, monitored vital signs and lung function, stabilized life-threatening emergencies, and led on-site emergency response teams.',
+      'Managed medical inventories, maintained compliant clinical records, and collaborated with multidisciplinary QHSE teams to uphold site safety standards.',
     ],
   },
 ];
@@ -350,9 +319,15 @@ export const activeProfile: ClinicalProfile = {
     '7+ Years Frontline Clinical & Emergency Response Experience',
     'Open to Hospital, Surgical & Academic Roles',
   ],
-  cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
+  cvPath: 'https://ritjiishaku.vercel.app/cv/ritji-ishaku-clinical-cv.pdf',
   cvLabel: 'Download Clinical CV',
   headshotUrl: '/images/sample-headshot.jpg',
+  testimonial: {
+    quote:
+      'Mr. Ritji Messiah Ishaku is well versed with the latest nursing skills in handling elective and emergency cases. He is very reliable, punctual, hardworking, and sincere to his nursing profession and duties.',
+    author: 'Dr. Girish Shastry, MBBS',
+    role: 'Medical Officer, Onshore Construction FZE · Dangote Fertiliser & Refinery Project, Lagos',
+  },
   snapshot: [
     {
       value: '7+ Years',
@@ -658,7 +633,7 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
       details:
         'Hands-on certification covering LLM apps, RAG (ChromaDB & FAISS), n8n workflows, LangChain, LangGraph, CrewAI multi-agent systems, WhatsApp Business API, and production deployment.',
     },
-    cvPath: '/cv/ritji-ishaku-ai-automation-cv.pdf',
+    cvPath: 'https://ritjiishaku.vercel.app/cv/ritji-ishaku-ai-automation-cv.pdf',
     cvLabel: 'Download AI Automation CV',
     skills: [
       'OpenAI API',
@@ -690,6 +665,9 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
         timeline: '3 Weeks',
         tags: ['WhatsApp API', 'n8n', 'OpenAI API', 'Healthcare Automation'],
         coverImage: '/images/projects/ai-whatsapp-bot.svg',
+        liveUrl: 'https://demo.ritjiishaku.com/ai-assistant',
+        githubUrl: 'https://github.com/ritjiishaku/ai-automation-workflows',
+        videoUrl: 'https://www.loom.com/share/sample-walkthrough-id',
       },
       {
         slug: 'multi-agent-rag-assistant',

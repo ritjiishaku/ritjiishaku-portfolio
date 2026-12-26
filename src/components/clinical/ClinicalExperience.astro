@@ -38,7 +38,19 @@ const experience =
             </span>
           </div>
           <p class="text-[13px] text-slate-700 font-body font-medium leading-[1.5]">
-            {item.organization}
+            {item.organizationUrl ? (
+              <a
+                href={item.organizationUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:underline"
+              >
+                {item.organization}
+              </a>
+            ) : (
+              item.organization
+            )}
+            {item.organizationNote && <span> · {item.organizationNote}</span>}
           </p>
           {item.summary && (
             <p class="text-[13px] text-slate-600 font-body leading-[1.6]">

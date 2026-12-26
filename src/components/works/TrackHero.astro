@@ -42,6 +42,17 @@ const theme = ACCENT_THEMES[track.accentColor];
         label={track.cvLabel}
         accent={track.accentColor}
       />
+      {track.slug === 'ai-automation' && (
+        <a
+          href="https://calendly.com/ritjiishaku"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[48px] rounded-[8px] border border-white/20 bg-white/5 hover:bg-white/10 text-white/90 hover:text-white text-[14px] font-medium font-body transition-colors"
+        >
+          <span>Book a Consultation</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
     </div>
   </div>
 </section>
