@@ -57,7 +57,7 @@ async function deleteProject(admin: NonNullable<ReturnType<typeof getSupabaseAdm
 async function readPayload(request: Request) {
   const form = await request.formData();
   const title = str(form.get('title'));
-  const track_slug = str(form.get('track_slug'));
+  const track_slug = 'ai-automation';
   const slug = str(form.get('slug')) || slugify(title);
   const testimonialQuote = str(form.get('testimonial_quote'));
   const testimonialAuthor = str(form.get('testimonial_author'));
@@ -79,6 +79,7 @@ async function readPayload(request: Request) {
     live_url: optStr(form.get('live_url')),
     github_url: optStr(form.get('github_url')),
     figma_url: optStr(form.get('figma_url')),
+    external_case_study_url: optStr(form.get('external_case_study_url')),
     testimonial: testimonialQuote ? { quote: testimonialQuote, author: testimonialAuthor, role: testimonialRole || undefined } : null,
     published: form.get('published') === 'on' || form.get('published') === 'true',
     sort_order: Number(form.get('sort_order') || 0),

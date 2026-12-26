@@ -123,6 +123,7 @@ export interface Project {
   liveUrl?: string;
   githubUrl?: string;
   figmaUrl?: string;
+  externalCaseStudyUrl?: string;
   testimonial?: ProjectTestimonial;
   status?: 'coming-soon';
   published?: boolean;

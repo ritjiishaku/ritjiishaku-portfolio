@@ -117,11 +117,12 @@ function toEmbedUrl(url: string): string {
             ))}
           </div>
 
-          {(project.liveUrl || project.githubUrl || project.figmaUrl || project.videoUrl) && (
+          {(project.liveUrl || project.githubUrl || project.figmaUrl || project.externalCaseStudyUrl || project.videoUrl) && (
             <div class="flex flex-col gap-2">
               {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" class:list={['inline-flex items-center justify-center px-4 py-3 rounded-[8px] text-[14px] font-medium font-body text-white', theme.buttonBg]}>Live Site ↗</a>}
               {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-4 py-3 rounded-[8px] border border-slate-200 bg-white hover:bg-slate-50 text-[14px] font-medium font-body text-navy">GitHub ↗</a>}
               {project.figmaUrl && <a href={project.figmaUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-4 py-3 rounded-[8px] border border-slate-200 bg-white hover:bg-slate-50 text-[14px] font-medium font-body text-navy">Figma ↗</a>}
+              {project.externalCaseStudyUrl && <a href={project.externalCaseStudyUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-4 py-3 rounded-[8px] border border-slate-200 bg-white hover:bg-slate-50 text-[14px] font-medium font-body text-navy">Hosted UX/UI Case Study ↗</a>}
               {project.videoUrl && <a href={project.videoUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-4 py-3 rounded-[8px] border border-slate-200 bg-white hover:bg-slate-50 text-[14px] font-medium font-body text-navy">Watch Demo ↗</a>}
             </div>
           )}

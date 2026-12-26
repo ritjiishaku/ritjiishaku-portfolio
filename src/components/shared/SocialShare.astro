@@ -1,0 +1,62 @@
+---
+interface Props {
+  title: string;
+  url: string;
+  excerpt?: string;
+}
+
+const { title, url, excerpt = '' } = Astro.props;
+---
+<section aria-label="Share this writing" class="mt-8 border-t border-slate-200 pt-5">
+  <div class="flex flex-wrap items-center gap-2">
+    <span class="mr-1 text-[12px] font-medium uppercase tracking-[0.12em] text-muted font-body">Share</span>
+    <button type="button" data-native-share class="min-h-[44px] px-3.5 rounded-[8px] border border-slate-300 bg-white text-[13px] font-medium text-navy hover:bg-slate-50">
+      Share
+    </button>
+    <a data-share-platform="linkedin" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] px-3.5 rounded-[8px] border border-slate-300 bg-white text-[13px] font-medium text-navy hover:bg-slate-50">LinkedIn</a>
+    <a data-share-platform="x" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] px-3.5 rounded-[8px] border border-slate-300 bg-white text-[13px] font-medium text-navy hover:bg-slate-50">X</a>
+    <a data-share-platform="facebook" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] px-3.5 rounded-[8px] border border-slate-300 bg-white text-[13px] font-medium text-navy hover:bg-slate-50">Facebook</a>
+    <a data-share-platform="whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center min-h-[44px] px-3.5 rounded-[8px] border border-slate-300 bg-white text-[13px] font-medium text-navy hover:bg-slate-50">WhatsApp</a>
+    <button type="button" data-copy-link class="min-h-[44px] px-3.5 rounded-[8px] border border-slate-300 bg-white text-[13px] font-medium text-navy hover:bg-slate-50">Copy link</button>
+  </div>
+  <p data-share-status class="mt-2 min-h-[18px] text-[12px] text-muted" aria-live="polite"></p>
+</section>
+
+<script define:vars={{ title, url, excerpt }}>
+  const encodedUrl = encodeURIComponent(url);
+  const encodedTitle = encodeURIComponent(title);
+  const encodedText = encodeURIComponent(excerpt || title);
+  const links = {
+    linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`,
+    x: `https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`,
+    facebook: `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`,
+    whatsapp: `https://wa.me/?text=${encodedTitle}%20${encodedUrl}`,
+  };
+  document.querySelectorAll('[data-share-platform]').forEach((link) => {
+    const platform = link.getAttribute('data-share-platform');
+    if (platform && links[platform]) link.setAttribute('href', links[platform]);
+  });
+
+  const status = document.querySelector('[data-share-status]');
+  document.querySelector('[data-native-share]')?.addEventListener('click', async () => {
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text: excerpt, url });
+        if (status) status.textContent = 'Shared.';
+      } else {
+        await navigator.clipboard.writeText(url);
+        if (status) status.textContent = 'Sharing is unavailable here. Link copied.';
+      }
+    } catch (error) {
+      if (error?.name !== 'AbortError' && status) status.textContent = 'Unable to share.';
+    }
+  });
+  document.querySelector('[data-copy-link]')?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      if (status) status.textContent = 'Link copied.';
+    } catch {
+      if (status) status.textContent = 'Unable to copy link.';
+    }
+  });
+</script>

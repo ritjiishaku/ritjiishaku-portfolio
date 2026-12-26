@@ -56,6 +56,7 @@ alter table public.clinical_profile add column if not exists headshot_url text;
 alter table public.clinical_profile add column if not exists testimonial jsonb;
 alter table public.clinical_profile add column if not exists education jsonb not null default '[]'::jsonb;
 alter table public.clinical_profile add column if not exists clinical_experience jsonb not null default '[]'::jsonb;
+alter table public.projects add column if not exists external_case_study_url text;
 
 create table if not exists public.tracks (
   id uuid primary key default gen_random_uuid(),
@@ -98,6 +99,7 @@ create table if not exists public.projects (
   live_url text,
   github_url text,
   figma_url text,
+  external_case_study_url text,
   testimonial jsonb,
   status text,
   published boolean not null default false,

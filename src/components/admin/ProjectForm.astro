@@ -1,23 +1,16 @@
 ---
-import { DEFAULT_TRACKS } from '../../lib/content';
 import FlexibleContentEditor from './FlexibleContentEditor.astro';
-
-interface TrackOption {
-  slug: string;
-  title: string;
-}
 
 interface Props {
   action: string;
   project?: any;
   status?: string;
-  tracks?: TrackOption[];
 }
 
-const { action, project, status = '', tracks = DEFAULT_TRACKS } = Astro.props;
+const { action, project, status = '' } = Astro.props;
 const p = {
   id: project?.id ?? '',
-  track_slug: project?.track_slug ?? DEFAULT_TRACKS[0].slug,
+  track_slug: project?.track_slug ?? 'ai-automation',
   slug: project?.slug ?? '',
   title: project?.title ?? '',
   summary: project?.summary ?? '',
@@ -33,6 +26,7 @@ const p = {
   live_url: project?.live_url ?? '',
   github_url: project?.github_url ?? '',
   figma_url: project?.figma_url ?? '',
+  external_case_study_url: project?.external_case_study_url ?? '',
   testimonial_quote: project?.testimonial?.quote ?? '',
   testimonial_author: project?.testimonial?.author ?? '',
   testimonial_role: project?.testimonial?.role ?? '',
@@ -53,14 +47,8 @@ const p = {
 
     <form id="project-form" class="space-y-5">
       <input type="hidden" name="_action" value="save" />
+      <input type="hidden" name="track_slug" value="ai-automation" />
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <label class="block"><span class="text-[13px] font-medium text-navy">Track</span>
-          <select name="track_slug" required class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px] bg-white">
-            {tracks.map((t) => (
-              <option value={t.slug} selected={p.track_slug === t.slug}>{t.title}</option>
-            ))}
-          </select>
-        </label>
         <label class="block"><span class="text-[13px] font-medium text-navy">Slug</span>
           <input id="slug" name="slug" value={p.slug} required class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" placeholder="my-case-study" />
         </label>
@@ -72,13 +60,11 @@ const p = {
       <label class="block"><span class="text-[13px] font-medium text-navy">Summary</span>
         <textarea name="summary" rows="3" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.summary}</textarea></label>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <label class="block"><span class="text-[13px] font-medium text-navy">Role</span>
           <input name="role" value={p.role} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
         <label class="block"><span class="text-[13px] font-medium text-navy">Timeline</span>
           <input name="timeline" value={p.timeline} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
-        <label class="block"><span class="text-[13px] font-medium text-navy">Sort order</span>
-          <input name="sort_order" type="number" value={p.sort_order} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
       </div>
 
       <label class="block"><span class="text-[13px] font-medium text-navy">Tags (one per line)</span>
@@ -128,12 +114,14 @@ const p = {
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-slate-100 pt-4">
         <label class="block"><span class="text-[13px] font-medium text-navy">Video URL (YouTube / Loom)</span>
           <input name="video_url" value={p.video_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
-        <label class="block"><span class="text-[13px] font-medium text-navy">Live URL</span>
+        <label class="block"><span class="text-[13px] font-medium text-navy">Live app / website</span>
           <input name="live_url" value={p.live_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
-        <label class="block"><span class="text-[13px] font-medium text-navy">GitHub URL</span>
+        <label class="block"><span class="text-[13px] font-medium text-navy">Repository / GitHub</span>
           <input name="github_url" value={p.github_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
-        <label class="block"><span class="text-[13px] font-medium text-navy">Figma URL</span>
+        <label class="block"><span class="text-[13px] font-medium text-navy">UX/UI prototype / Figma</span>
           <input name="figma_url" value={p.figma_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+        <label class="block"><span class="text-[13px] font-medium text-navy">Hosted UX/UI case study (Behance or other)</span>
+          <input name="external_case_study_url" value={p.external_case_study_url} type="url" placeholder="https://www.behance.net/... or another case-study URL" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
       </div>
 
       <!-- Narrative -->
@@ -146,18 +134,27 @@ const p = {
           <textarea name="result" rows="4" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.result}</textarea></label>
       </div>
 
-      <!-- Testimonial -->
-      <div class="space-y-4 border-t border-slate-100 pt-4">
-        <div class="text-[13px] font-medium text-navy">Optional Testimonial</div>
-        <label class="block"><span class="text-[12px] text-muted">Quote</span>
-          <textarea name="testimonial_quote" rows="3" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.testimonial_quote}</textarea></label>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <label class="block"><span class="text-[12px] text-muted">Author</span>
-            <input name="testimonial_author" value={p.testimonial_author} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
-          <label class="block"><span class="text-[12px] text-muted">Role</span>
-            <input name="testimonial_role" value={p.testimonial_role} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+      <details class="border-t border-slate-100 pt-4">
+        <summary class="cursor-pointer min-h-[44px] py-2 text-[13px] font-medium text-navy">Advanced</summary>
+        <div class="space-y-5 pt-3">
+          <label class="block"><span class="text-[13px] font-medium text-navy">Sort order</span>
+            <input name="sort_order" type="number" value={p.sort_order} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+
+          <div class="space-y-4">
+            <div class="text-[13px] font-medium text-navy">Optional testimonial</div>
+            <label class="block"><span class="text-[12px] text-muted">Quote</span>
+              <textarea name="testimonial_quote" rows="3" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.testimonial_quote}</textarea></label>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <label class="block"><span class="text-[12px] text-muted">Author</span>
+                <input name="testimonial_author" value={p.testimonial_author} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+              <label class="block"><span class="text-[12px] text-muted">Role</span>
+                <input name="testimonial_role" value={p.testimonial_role} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+            </div>
+          </div>
+
+          <FlexibleContentEditor fields={project?.custom_fields} sections={project?.custom_sections} />
         </div>
-      </div>
+      </details>
 
       <div class="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-4">
         <label class="inline-flex items-center gap-2 text-[13px] font-medium text-navy cursor-pointer">
@@ -171,7 +168,6 @@ const p = {
           </button>
         </div>
       </div>
-      <FlexibleContentEditor fields={project?.custom_fields} sections={project?.custom_sections} />
       <div id="form-warning" role="alert" class="hidden rounded-[10px] border border-amber-200 bg-amber-50 px-4 py-3 text-[12px] text-amber-800"></div>
     </form>
   </div>

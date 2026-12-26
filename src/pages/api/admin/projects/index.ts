@@ -19,8 +19,8 @@ export const POST: APIRoute = async ({ request }) => {
 
   const form = await request.formData();
   const title = str(form.get('title'));
-  const track_slug = str(form.get('track_slug'));
-  if (!title || !track_slug) return jsonResponse({ error: 'Title and track are required' }, 400);
+  const track_slug = 'ai-automation';
+  if (!title) return jsonResponse({ error: 'Title is required' }, 400);
 
   const slug = str(form.get('slug')) || slugify(title);
   const testimonialQuote = str(form.get('testimonial_quote'));
@@ -44,6 +44,7 @@ export const POST: APIRoute = async ({ request }) => {
     live_url: optStr(form.get('live_url')),
     github_url: optStr(form.get('github_url')),
     figma_url: optStr(form.get('figma_url')),
+    external_case_study_url: optStr(form.get('external_case_study_url')),
     testimonial: testimonialQuote ? { quote: testimonialQuote, author: testimonialAuthor, role: testimonialRole || undefined } : null,
     published: form.get('published') === 'on' || form.get('published') === 'true',
     sort_order: Number(form.get('sort_order') || 0),

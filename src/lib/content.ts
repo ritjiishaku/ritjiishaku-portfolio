@@ -136,6 +136,7 @@ function mapProject(row: any): Project {
     liveUrl: row.live_url ?? undefined,
     githubUrl: row.github_url ?? undefined,
     figmaUrl: row.figma_url ?? undefined,
+    externalCaseStudyUrl: row.external_case_study_url ?? undefined,
     testimonial: mapTestimonial(row.testimonial),
     status: row.status ?? undefined,
     published: row.published ?? undefined,
