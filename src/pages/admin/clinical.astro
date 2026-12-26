@@ -151,9 +151,10 @@ const p = {
           <textarea name="timeline" rows="14" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[13px] font-mono">{p.timeline}</textarea></label>
 
         <div class="flex flex-wrap items-center gap-3 pt-2">
-          <button type="submit" class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-[8px] bg-teal-600 hover:bg-teal-700 text-white text-[14px] font-medium">Save clinical profile</button>
+          <button id="save-button" type="submit" class="w-full sm:w-auto inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-[8px] bg-teal-600 hover:bg-teal-700 disabled:opacity-60 disabled:cursor-not-allowed text-white text-[14px] font-medium">Save clinical profile</button>
           <a href="/" target="_blank" class="inline-flex items-center min-h-[44px] text-[13px] text-teal-700 hover:underline">View homepage ↗</a>
         </div>
+        <p id="save-status-bottom" role="status" aria-live="polite" class="text-[12px] text-muted"></p>
       </form>
     </div>
   </div>
@@ -161,6 +162,8 @@ const p = {
   <script>
     const form = document.getElementById('clinical-form') as HTMLFormElement | null;
     const status = document.getElementById('save-status');
+    const statusBottom = document.getElementById('save-status-bottom');
+    const saveButton = document.getElementById('save-button') as HTMLButtonElement | null;
     const cvFile = document.getElementById('cv_file') as HTMLInputElement | null;
     const cvUrl = document.getElementById('cv_url') as HTMLInputElement | null;
     const cvStatus = document.getElementById('cv-upload-status');
@@ -168,49 +171,91 @@ const p = {
     const headshotUrl = document.getElementById('headshot_url') as HTMLInputElement | null;
     const headshotPreview = document.getElementById('headshot_preview') as HTMLImageElement | null;
     const headshotStatus = document.getElementById('headshot-upload-status');
+    const activeUploads = new Set<Promise<void>>();
+
+    const setSaveStatus = (message: string, isError = false) => {
+      [status, statusBottom].forEach((el) => {
+        if (!el) return;
+        el.textContent = message;
+        el.classList.remove('text-muted', 'text-teal-700', 'text-rose-700');
+        el.classList.add(isError ? 'text-rose-700' : 'text-teal-700');
+      });
+    };
+
+    const trackUpload = (task: Promise<void>) => {
+      activeUploads.add(task);
+      task.finally(() => activeUploads.delete(task));
+      return task;
+    };
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      if (status) status.textContent = 'Saving...';
-      const fd = new FormData(form);
-      const res = await fetch('/api/admin/clinical', { method: 'POST', body: fd });
-      const json = await res.json().catch(() => ({}));
-      if (status) status.textContent = res.ok ? 'Saved.' : (json.error || 'Save failed');
+      if (saveButton) saveButton.disabled = true;
+      setSaveStatus('Saving...');
+      try {
+        if (activeUploads.size > 0) await Promise.allSettled([...activeUploads]);
+        const fd = new FormData(form);
+        const res = await fetch('/api/admin/clinical', { method: 'POST', body: fd });
+        const json = await res.json().catch(() => ({}));
+        setSaveStatus(
+          res.ok ? 'Saved. Clinical profile is up to date.' : (json.error || 'Save failed. Please try again.'),
+          !res.ok
+        );
+      } catch (err) {
+        setSaveStatus(
+          err instanceof Error ? `Save failed: ${err.message}` : 'Save failed. Please check your connection.',
+          true
+        );
+      } finally {
+        if (saveButton) saveButton.disabled = false;
+      }
     });
 
-    cvFile?.addEventListener('change', async () => {
+    cvFile?.addEventListener('change', () => {
       const file = cvFile.files?.[0];
       if (!file) return;
-      if (cvStatus) cvStatus.textContent = 'Uploading CV...';
-      const fd = new FormData();
-      fd.append('bucket', 'cv-files');
-      fd.append('file', file);
-      const res = await fetch('/api/upload', { method: 'POST', body: fd });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok && json.url) {
-        if (cvUrl) cvUrl.value = json.url;
-        if (cvStatus) cvStatus.textContent = 'CV uploaded. Click "Save clinical profile" to persist.';
-      } else {
-        if (cvStatus) cvStatus.textContent = json.error || 'Upload failed.';
-      }
+      trackUpload((async () => {
+        if (cvStatus) cvStatus.textContent = 'Uploading CV...';
+        try {
+          const fd = new FormData();
+          fd.append('bucket', 'cv-files');
+          fd.append('file', file);
+          const res = await fetch('/api/upload', { method: 'POST', body: fd });
+          const json = await res.json().catch(() => ({}));
+          if (res.ok && json.url) {
+            if (cvUrl) cvUrl.value = json.url;
+            if (cvStatus) cvStatus.textContent = 'CV uploaded. Click "Save clinical profile" to persist.';
+          } else {
+            if (cvStatus) cvStatus.textContent = json.error || 'Upload failed.';
+          }
+        } catch {
+          if (cvStatus) cvStatus.textContent = 'Upload failed. Please check your connection.';
+        }
+      })());
     });
 
-    headshotFile?.addEventListener('change', async () => {
+    headshotFile?.addEventListener('change', () => {
       const file = headshotFile.files?.[0];
       if (!file) return;
-      if (headshotStatus) headshotStatus.textContent = 'Uploading headshot...';
-      const fd = new FormData();
-      fd.append('bucket', 'project-images');
-      fd.append('file', file);
-      const res = await fetch('/api/upload', { method: 'POST', body: fd });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok && json.url) {
-        if (headshotUrl) headshotUrl.value = json.url;
-        if (headshotPreview) headshotPreview.src = json.url;
-        if (headshotStatus) headshotStatus.textContent = 'Headshot uploaded. Click "Save clinical profile" to persist.';
-      } else {
-        if (headshotStatus) headshotStatus.textContent = json.error || 'Upload failed.';
-      }
+      trackUpload((async () => {
+        if (headshotStatus) headshotStatus.textContent = 'Uploading headshot...';
+        try {
+          const fd = new FormData();
+          fd.append('bucket', 'project-images');
+          fd.append('file', file);
+          const res = await fetch('/api/upload', { method: 'POST', body: fd });
+          const json = await res.json().catch(() => ({}));
+          if (res.ok && json.url) {
+            if (headshotUrl) headshotUrl.value = json.url;
+            if (headshotPreview) headshotPreview.src = json.url;
+            if (headshotStatus) headshotStatus.textContent = 'Headshot uploaded. Click "Save clinical profile" to persist.';
+          } else {
+            if (headshotStatus) headshotStatus.textContent = json.error || 'Upload failed.';
+          }
+        } catch {
+          if (headshotStatus) headshotStatus.textContent = 'Upload failed. Please check your connection.';
+        }
+      })());
     });
   </script>
 </AdminLayout>
