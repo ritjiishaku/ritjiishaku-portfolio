@@ -12,6 +12,7 @@ if (admin) {
   const { data, error } = await admin
     .from('projects')
     .select('*')
+    .eq('track_slug', 'ai-automation')
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: false });
   if (error) dbError = error.message;

@@ -186,17 +186,21 @@ export async function getClinicalProfile(): Promise<ClinicalProfile> {
 
 export async function getTracks(): Promise<TechnicalTrack[]> {
   const supabase = getPublicSupabase();
-  if (!supabase) return DEFAULT_TRACKS;
+  if (!supabase) return DEFAULT_TRACKS.filter((track) => track.slug === 'ai-automation');
   const { data: trackRows, error: trackErr } = await supabase
     .from('tracks')
     .select('*')
+    .eq('slug', 'ai-automation')
     .order('sort_order', { ascending: true });
-  if (trackErr || !trackRows || trackRows.length === 0) return DEFAULT_TRACKS;
+  if (trackErr || !trackRows || trackRows.length === 0) {
+    return DEFAULT_TRACKS.filter((track) => track.slug === 'ai-automation');
+  }
 
   const { data: projectRows, error: projErr } = await supabase
     .from('projects')
     .select('*')
     .eq('published', true)
+    .eq('track_slug', 'ai-automation')
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: false });
 

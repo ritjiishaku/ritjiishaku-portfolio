@@ -16,9 +16,11 @@ if (admin) {
 }
 
 // Show every track in Supabase, plus any seeded defaults that have no row yet.
-const extraRows: any[] = rows.filter((r) => !DEFAULT_TRACKS.some((d) => d.slug === r.slug));
+const extraRows: any[] = rows.filter((r) =>
+  r.slug === 'ai-automation' && !DEFAULT_TRACKS.some((d) => d.slug === r.slug)
+);
 const trackDefs: any[] = [
-  ...DEFAULT_TRACKS,
+  ...DEFAULT_TRACKS.filter((track) => track.slug === 'ai-automation'),
   ...extraRows.map((r, i) => ({
     slug: r.slug,
     title: r.title ?? r.slug,

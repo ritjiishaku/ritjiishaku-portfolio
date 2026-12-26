@@ -7,9 +7,9 @@ export interface AdminTrackOption {
   shortTitle: string;
 }
 
-/** Tracks available in the CMS: everything in Supabase plus the seeded defaults. */
+/** Tracks available in the CMS. Only AI Automation is offered in this portfolio. */
 export async function getAdminTrackOptions(): Promise<AdminTrackOption[]> {
-  const defaults = TECHNICAL_TRACKS.map((t) => ({
+  const defaults = TECHNICAL_TRACKS.filter((t) => t.slug === 'ai-automation').map((t) => ({
     slug: t.slug as string,
     title: t.title,
     shortTitle: t.shortTitle,
@@ -20,6 +20,7 @@ export async function getAdminTrackOptions(): Promise<AdminTrackOption[]> {
   const { data, error } = await admin
     .from('tracks')
     .select('slug, title, short_title')
+    .eq('slug', 'ai-automation')
     .order('sort_order', { ascending: true });
   if (error || !data?.length) return defaults;
 
