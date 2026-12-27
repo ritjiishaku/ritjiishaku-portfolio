@@ -14,21 +14,22 @@ let perTrack: Record<string, number> = {};
 let lastUpdated: string | null = null;
 let dbError: string | null = null;
 let clinicalRow: any = null;
-let aiTrackRow: any = null;
-let aiProjectRows: any[] = [];
+let productTrackRow: any = null;
+let productProjectRows: any[] = [];
 
 if (admin) {
-  const [{ data: projects, error }, { data: clin }, { data: aiTrack }] = await Promise.all([
+  const [{ data: projects, error }, { data: clin }, { data: productTrack }, { data: legacyTrack }] = await Promise.all([
     admin
       .from('projects')
       .select('id, track_slug, published, live_url, video_url, github_url, updated_at, created_at')
       .order('updated_at', { ascending: false }),
     admin.from('clinical_profile').select('headshot_url, cv_url, testimonial').limit(1).maybeSingle(),
+    admin.from('tracks').select('cv_url').eq('slug', 'product-engineering').maybeSingle(),
     admin.from('tracks').select('cv_url').eq('slug', 'ai-automation').maybeSingle(),
   ]);
 
   clinicalRow = clin;
-  aiTrackRow = aiTrack;
+  productTrackRow = productTrack ?? legacyTrack;
 
   if (error) {
     dbError = error.message;
@@ -37,8 +38,9 @@ if (admin) {
     publishedProjects = projects.filter((p: any) => p.published).length;
     draftProjects = totalProjects - publishedProjects;
     for (const p of projects as any[]) {
-      perTrack[p.track_slug] = (perTrack[p.track_slug] || 0) + 1;
-      if (p.track_slug === 'ai-automation') aiProjectRows.push(p);
+      const slug = p.track_slug === 'ai-automation' ? 'product-engineering' : p.track_slug;
+      perTrack[slug] = (perTrack[slug] || 0) + 1;
+      if (slug === 'product-engineering') productProjectRows.push(p);
     }
     lastUpdated = projects[0]?.updated_at || projects[0]?.created_at || null;
   }
@@ -48,13 +50,16 @@ const hasRealHeadshot = Boolean(
   clinicalRow?.headshot_url && !String(clinicalRow.headshot_url).includes('sample-headshot')
 );
 const hasClinicalCv = Boolean(clinicalRow?.cv_url);
-const hasAiCv = Boolean(aiTrackRow?.cv_url);
+const trackCvUrl = productTrackRow?.cv_url ? String(productTrackRow.cv_url) : '';
+const hasProductCv = Boolean(trackCvUrl) && !trackCvUrl.includes('ai-automation-cv');
+const hasStaleProductCv = Boolean(trackCvUrl) && !hasProductCv;
 const hasClinicalTestimonial = Boolean(clinicalRow?.testimonial?.quote?.trim());
-const hasAiProofLinks = aiProjectRows.some(
+const hasRealProofLinks = productProjectRows.some(
   (p) =>
     Boolean(p.live_url || p.video_url || p.github_url) &&
     !String(p.live_url || '').includes('demo.ritjiishaku.com') &&
-    !String(p.video_url || '').includes('sample-walkthrough-id')
+    !String(p.video_url || '').includes('sample-walkthrough-id') &&
+    !String(p.github_url || '').includes('ai-automation-workflows')
 );
 
 const checklist = [
@@ -68,13 +73,15 @@ const checklist = [
     label: 'Clinical CV PDF configured',
     done: hasClinicalCv,
     href: '/admin/clinical',
-    hint: 'Upload updated RN, RNA Clinical CV PDF when ready',
+    hint: 'Upload the updated clinical CV PDF when ready',
   },
   {
-    label: 'AI Automation CV PDF configured',
-    done: hasAiCv,
+    label: 'Product Engineering CV PDF configured',
+    done: hasProductCv,
     href: '/admin/tracks',
-    hint: 'Starter PDF active at /cv/ritji-ishaku-ai-automation-cv.pdf',
+    hint: hasStaleProductCv
+      ? 'Current CV still points to ritji-ishaku-ai-automation-cv.pdf — upload a Product Engineering / MVP CV'
+      : 'Upload a Product Engineering / MVP CV PDF for the tech track',
   },
   {
     label: 'Add clinical testimonial (optional)',
@@ -83,8 +90,8 @@ const checklist = [
     hint: 'Auto-shows above Contact when filled',
   },
   {
-    label: 'Add live demo / Loom links to AI projects',
-    done: hasAiProofLinks,
+    label: 'Add live demo / Loom links to projects',
+    done: hasRealProofLinks,
     href: '/admin/projects',
     hint: 'Optional walkthrough & GitHub links appear automatically',
   },

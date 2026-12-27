@@ -57,7 +57,7 @@ async function deleteProject(admin: NonNullable<ReturnType<typeof getSupabaseAdm
 async function readPayload(request: Request) {
   const form = await request.formData();
   const title = str(form.get('title'));
-  const track_slug = 'ai-automation';
+  const track_slug = 'product-engineering';
   const slug = str(form.get('slug')) || slugify(title);
   const testimonialQuote = str(form.get('testimonial_quote'));
   const testimonialAuthor = str(form.get('testimonial_author'));

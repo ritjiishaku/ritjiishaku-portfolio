@@ -76,7 +76,7 @@ if (admin) {
                   <a href={`/admin/posts/${p.id}`} class="inline-flex items-center min-h-[44px] text-[14px] font-medium text-teal-700 hover:underline">Edit</a>
                   <form method="POST" action={`/api/admin/posts/${p.id}`} data-delete-form>
                     <input type="hidden" name="_action" value="delete" />
-                    <button type="submit" class="inline-flex items-center min-h-[44px] text-[14px] font-medium text-red-600 hover:underline" onclick="return confirm('Delete this post?')">Delete</button>
+                    <button type="submit" class="inline-flex items-center min-h-[44px] text-[14px] font-medium text-red-600 hover:underline" onclick="return confirm('Delete this post permanently?')">Delete</button>
                   </form>
                 </div>
               </article>
@@ -116,7 +116,7 @@ if (admin) {
                         <a href={`/admin/posts/${p.id}`} class="text-teal-700 hover:underline">Edit</a>
                         <form method="POST" action={`/api/admin/posts/${p.id}`} data-delete-form>
                           <input type="hidden" name="_action" value="delete" />
-                          <button type="submit" class="text-red-600 hover:underline" onclick="return confirm('Delete this post?')">Delete</button>
+                          <button type="submit" class="text-red-600 hover:underline" onclick="return confirm('Delete this post permanently?')">Delete</button>
                         </form>
                       </div>
                     </td>

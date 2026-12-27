@@ -2,7 +2,7 @@
 import { SITE_CONFIG } from '../../data/portfolio';
 import type { TechnicalTrack } from '../../data/portfolio';
 import type { SiteSettings } from '../../lib/content';
-import { getWhatsAppUrl } from '../../lib/contact';
+import { getMailtoUrl, getWhatsAppUrl } from '../../lib/contact';
 
 interface Props {
   solid?: boolean;
@@ -39,6 +39,9 @@ const navLinks = track
     ];
 const whatsappBase = site.whatsappUrl || SITE_CONFIG.whatsappUrl;
 const whatsappUrl = getWhatsAppUrl(whatsappBase, 'Hi Ritji, I visited your portfolio and would like to connect.');
+const primaryCtaLabel = track ? 'Discuss a project' : 'Discuss a role';
+const primaryCtaSubject = track ? 'Project Inquiry — Ritji Ishaku' : 'Clinical Role Inquiry — Ritji Ishaku';
+const primaryCtaUrl = getMailtoUrl(SITE_CONFIG.email, primaryCtaSubject);
 ---
 
 <header>
@@ -66,8 +69,8 @@ const whatsappUrl = getWhatsAppUrl(whatsappBase, 'Hi Ritji, I visited your portf
       </div>
 
       <!-- Desktop Nav -->
-      <div class="hidden md:flex items-center gap-7">
-        <div class="flex items-center gap-6">
+      <div class="hidden md:flex items-center gap-5">
+        <div class="flex items-center gap-5">
           {navLinks.map((link) => {
             const isActive =
               link.href === '/'
@@ -88,14 +91,22 @@ const whatsappUrl = getWhatsAppUrl(whatsappBase, 'Hi Ritji, I visited your portf
             );
           })}
         </div>
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center justify-center px-4 py-2.5 min-h-[42px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[13px] font-medium font-body transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap"
-        >
-          Chat on WhatsApp
-        </a>
+        <div class="flex items-center gap-2.5">
+          <a
+            href={primaryCtaUrl}
+            class="inline-flex items-center justify-center px-4 py-2.5 min-h-[42px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[13px] font-medium font-body transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap"
+          >
+            {primaryCtaLabel}
+          </a>
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center justify-center px-3.5 py-2.5 min-h-[42px] rounded-[8px] border border-white/25 bg-white/5 hover:bg-white/10 text-white/90 hover:text-white text-[13px] font-medium font-body transition-colors whitespace-nowrap"
+          >
+            Chat on WhatsApp
+          </a>
+        </div>
       </div>
 
       <!-- Mobile Toggle -->
@@ -127,14 +138,22 @@ const whatsappUrl = getWhatsAppUrl(whatsappBase, 'Hi Ritji, I visited your portf
           {link.name}
         </a>
       ))}
-      <a
-        href={whatsappUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="mt-8 w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[14px] font-medium font-body mobile-cta-anim"
-      >
-        Chat on WhatsApp
-      </a>
+      <div class="mt-8 flex flex-col gap-3 w-full">
+        <a
+          href={primaryCtaUrl}
+          class="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[14px] font-medium font-body mobile-cta-anim"
+        >
+          {primaryCtaLabel}
+        </a>
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-[8px] border border-white/25 bg-white/5 hover:bg-white/10 text-white/90 hover:text-white text-[14px] font-medium font-body transition-colors"
+        >
+          Chat on WhatsApp
+        </a>
+      </div>
     </div>
   </div>
 </header>

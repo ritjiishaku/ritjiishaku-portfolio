@@ -19,7 +19,7 @@ const track = await getTrackBySlug(slug);
 if (!track) {
   return Astro.redirect('/');
 }
-const aiPosts = track.slug === 'ai-automation' ? await getPosts({ category: 'ai-automation' }) : [];
+const aiPosts = track.slug === 'product-engineering' ? await getPosts({ category: 'ai-automation' }) : [];
 const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
 ---
 
@@ -33,17 +33,19 @@ const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
   <CaseStudiesGrid track={track} />
   <TrackServices track={track} />
   <SupportingCapabilities track={track} />
-  {track.slug === 'ai-automation' && <SafetyGuardrails track={track} />}
-  {track.slug === 'ai-automation' && <LatestWriting category="ai-automation" posts={aiPosts} heading="AI automation, in practice" className="bg-white border-t border-slate-200" />}
+  {track.slug === 'product-engineering' && <SafetyGuardrails track={track} />}
+  {track.slug === 'product-engineering' && <LatestWriting category="ai-automation" posts={aiPosts} heading="Build notes & automation in practice" className="bg-white border-t border-slate-200" />}
   <TrackStack track={track} />
   <FlexibleContent fields={track.customFields} sections={track.customSections} />
   <ContactSection
     site={site}
-    eyebrow={track.slug === 'ai-automation' ? 'AI Automation' : 'Contact'}
-    heading={track.slug === 'ai-automation' ? "Let's build a smarter workflow." : `Discuss ${track.shortTitle}.`}
-    description={track.slug === 'ai-automation'
-      ? 'Planning an AI assistant, WhatsApp workflow, or business automation? Send a quick message and tell me what you want to improve.'
+    eyebrow={track.slug === 'product-engineering' ? 'Product Engineering' : 'Contact'}
+    heading={track.slug === 'product-engineering' ? "Let's build your MVP." : `Discuss ${track.shortTitle}.`}
+    description={track.slug === 'product-engineering'
+      ? 'Planning a startup MVP, a product build, or an AI-powered workflow? Send a quick message and tell me what you want to ship.'
       : `Interested in ${track.shortTitle}? Send a quick message and tell me what you are working on.`}
     whatsappMessage={`Hi Ritji, I'd like to discuss ${track.shortTitle}.`}
+    primaryLabel="Discuss a project"
+    emailSubject={`${track.shortTitle} Project Inquiry — Ritji Ishaku`}
   />
 </Layout>

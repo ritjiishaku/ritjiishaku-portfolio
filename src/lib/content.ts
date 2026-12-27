@@ -146,12 +146,13 @@ function mapProject(row: any): Project {
 }
 
 function mapTrack(row: any, projects: Project[]): TechnicalTrack {
-  // find default for missing fields
-  const def = DEFAULT_TRACKS.find((t) => t.slug === row.slug);
+  // Normalize legacy slug so old CMS rows still render under the new canonical track.
+  const slug = (row.slug === 'ai-automation' ? 'product-engineering' : row.slug) as TrackSlug;
+  const def = DEFAULT_TRACKS.find((t) => t.slug === slug);
   return {
-    slug: row.slug as TrackSlug,
-    title: row.title ?? def?.title ?? row.slug,
-    shortTitle: row.short_title ?? def?.shortTitle ?? row.title ?? row.slug,
+    slug,
+    title: row.title ?? def?.title ?? slug,
+    shortTitle: row.short_title ?? def?.shortTitle ?? row.title ?? slug,
     tagline: row.tagline ?? def?.tagline ?? '',
     accentColor: (row.accent_color ?? def?.accentColor ?? 'teal') as TechnicalTrack['accentColor'],
     availabilityBadge: row.availability_badge ?? def?.availabilityBadge ?? '',
@@ -187,23 +188,45 @@ export async function getClinicalProfile(): Promise<ClinicalProfile> {
 
 export async function getTracks(): Promise<TechnicalTrack[]> {
   const supabase = getPublicSupabase();
-  if (!supabase) return DEFAULT_TRACKS.filter((track) => track.slug === 'ai-automation');
-  const { data: trackRows, error: trackErr } = await supabase
+  if (!supabase) return DEFAULT_TRACKS.filter((track) => track.slug === 'product-engineering');
+  let { data: trackRows, error: trackErr } = await supabase
     .from('tracks')
     .select('*')
-    .eq('slug', 'ai-automation')
+    .eq('slug', 'product-engineering')
     .order('sort_order', { ascending: true });
+  // Migration fallback: accept legacy ai-automation slug if product-engineering row doesn't exist yet.
   if (trackErr || !trackRows || trackRows.length === 0) {
-    return DEFAULT_TRACKS.filter((track) => track.slug === 'ai-automation');
+    const legacy = await supabase
+      .from('tracks')
+      .select('*')
+      .eq('slug', 'ai-automation')
+      .order('sort_order', { ascending: true });
+    trackRows = legacy.data;
+    trackErr = legacy.error;
+  }
+  if (trackErr || !trackRows || trackRows.length === 0) {
+    return DEFAULT_TRACKS.filter((track) => track.slug === 'product-engineering');
   }
 
-  const { data: projectRows, error: projErr } = await supabase
+  let { data: projectRows, error: projErr } = await supabase
     .from('projects')
     .select('*')
     .eq('published', true)
-    .eq('track_slug', 'ai-automation')
+    .eq('track_slug', 'product-engineering')
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: false });
+  // Migration fallback for projects still stored under legacy slug.
+  if (!projErr && (!projectRows || projectRows.length === 0)) {
+    const legacy = await supabase
+      .from('projects')
+      .select('*')
+      .eq('published', true)
+      .eq('track_slug', 'ai-automation')
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: false });
+    projectRows = legacy.data;
+    projErr = legacy.error;
+  }
 
   const projectsByTrack = new Map<string, Project[]>();
   if (!projErr && projectRows) {

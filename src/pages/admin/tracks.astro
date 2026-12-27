@@ -16,11 +16,13 @@ if (admin) {
 }
 
 // Show every track in Supabase, plus any seeded defaults that have no row yet.
-const extraRows: any[] = rows.filter((r) =>
-  r.slug === 'ai-automation' && !DEFAULT_TRACKS.some((d) => d.slug === r.slug)
+// Accept legacy ai-automation rows (will be saved back as product-engineering).
+const normalizedRows = rows.map((r) => (r.slug === 'ai-automation' ? { ...r, slug: 'product-engineering' } : r));
+const extraRows: any[] = normalizedRows.filter((r) =>
+  r.slug === 'product-engineering' && !DEFAULT_TRACKS.some((d) => d.slug === r.slug)
 );
 const trackDefs: any[] = [
-  ...DEFAULT_TRACKS.filter((track) => track.slug === 'ai-automation'),
+  ...DEFAULT_TRACKS.filter((track) => track.slug === 'product-engineering'),
   ...extraRows.map((r, i) => ({
     slug: r.slug,
     title: r.title ?? r.slug,
@@ -40,7 +42,7 @@ const trackDefs: any[] = [
 ];
 
 const tracks = trackDefs.map((def, idx) => {
-  const row = rows.find((r) => r.slug === def.slug);
+  const row = normalizedRows.find((r) => r.slug === def.slug);
   return {
     slug: def.slug,
     title: row?.title ?? def.title,
@@ -67,7 +69,7 @@ const tracks = trackDefs.map((def, idx) => {
 ---
 <AdminLayout title="Technical Tracks" active="tracks">
   <div class="max-w-[980px]">
-    <p class="text-[13px] text-slate-600 mb-4">Edit each technical track's positioning, services, skills, and dedicated PDF CV.</p>
+    <p class="text-[13px] text-slate-600 mb-4">Edit the Product Engineering / MVP track positioning, services, skills, and CV.</p>
 
     <div class="flex flex-wrap gap-2 mb-5" role="tablist">
       {tracks.map((t, i) => (
@@ -90,13 +92,15 @@ const tracks = trackDefs.map((def, idx) => {
 
         <form data-track-form={t.slug} class="space-y-4">
           <input type="hidden" name="slug" value={t.slug} />
-          <input type="hidden" name="title" value={t.title} />
-          <input type="hidden" name="short_title" value={t.short_title} />
           <input type="hidden" name="accent_color" value={t.accent_color} />
           <input type="hidden" name="sort_order" value={t.sort_order} />
-          <input type="hidden" name="hero_headline" value={t.hero_headline} />
-          <input type="hidden" name="positioning_summary" value={t.positioning_summary} />
-          <input type="hidden" name="home_description" value={t.home_description} />
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <label class="block"><span class="text-[13px] font-medium text-navy">Title</span>
+              <input name="title" value={t.title} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+            <label class="block"><span class="text-[13px] font-medium text-navy">Short title</span>
+              <input name="short_title" value={t.short_title} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+          </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label class="block"><span class="text-[13px] font-medium text-navy">Tagline</span>
@@ -104,6 +108,15 @@ const tracks = trackDefs.map((def, idx) => {
             <label class="block"><span class="text-[13px] font-medium text-navy">Availability badge</span>
               <input name="availability_badge" value={t.availability_badge} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
           </div>
+
+          <label class="block"><span class="text-[13px] font-medium text-navy">Hero headline</span>
+            <input name="hero_headline" value={t.hero_headline} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" /></label>
+
+          <label class="block"><span class="text-[13px] font-medium text-navy">Positioning summary</span>
+            <textarea name="positioning_summary" rows="3" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{t.positioning_summary}</textarea></label>
+
+          <label class="block"><span class="text-[13px] font-medium text-navy">Home description (short)</span>
+            <textarea name="home_description" rows="2" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{t.home_description}</textarea></label>
 
           <label class="block"><span class="text-[13px] font-medium text-navy">Services (3 bullets, one per line)</span>
             <textarea name="services" rows="4" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{t.services}</textarea></label>

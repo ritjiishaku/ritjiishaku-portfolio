@@ -10,7 +10,7 @@ interface Props {
 const { action, project, status = '' } = Astro.props;
 const p = {
   id: project?.id ?? '',
-  track_slug: project?.track_slug ?? 'ai-automation',
+  track_slug: project?.track_slug ?? 'product-engineering',
   slug: project?.slug ?? '',
   title: project?.title ?? '',
   summary: project?.summary ?? '',
@@ -47,7 +47,7 @@ const p = {
 
     <form id="project-form" class="space-y-5">
       <input type="hidden" name="_action" value="save" />
-      <input type="hidden" name="track_slug" value="ai-automation" />
+      <input type="hidden" name="track_slug" value="product-engineering" />
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <label class="block"><span class="text-[13px] font-medium text-navy">Slug</span>
           <input id="slug" name="slug" value={p.slug} required class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" placeholder="my-case-study" />

@@ -7,4 +7,7 @@ export default defineConfig({
   adapter: vercel(),
   integrations: [tailwind()],
   site: 'https://www.ritjiishaku.com',
+  redirects: {
+    '/works/ai-automation': '/works/product-engineering',
+  },
 });

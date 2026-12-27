@@ -281,7 +281,7 @@ select
   'Available for Clinical Roles',
   'https://ritjiishaku.vercel.app/cv/ritji-ishaku-clinical-cv.pdf',
   'Download Clinical CV',
-  '/images/sample-headshot.jpg',
+  '/images/ritjiishaku-profile.png',
   '{"quote":"Mr. Ritji Messiah Ishaku is well versed with the latest nursing skills in handling elective and emergency cases. He is very reliable, punctual, hardworking, and sincere to his nursing profession and duties.","author":"Dr. Girish Shastry, MBBS","role":"Medical Officer, Onshore Construction FZE · Dangote Fertiliser & Refinery Project, Lagos"}'::jsonb,
   'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
   'Registered Nurse Anaesthetist with 7+ years of frontline acute, hospital, and emergency care experience across perioperative and high-risk settings.',
@@ -293,7 +293,7 @@ select
   'Clinical & Academic Trajectory.',
   'Clinical anaesthesia, emergency response, and healthcare systems.',
   '[{"phase":"Experience","title":"Site Medic — Industrial, Construction & Oil & Gas Operations","description":"7+ years delivering frontline clinical care, trauma stabilization, occupational health, and emergency preparedness across diverse, high-risk environments.","highlights":["Sterling Oil Exploration & Energy Production Co. Ltd. (June 2025 — Present): 24/7 emergency response, air/sea medevac coordination, BLS/ALS protocols, and OSHA/IMCA/SOLAS-compliant EMR.","Onshore Construction Company Pvt. Ltd. (OCCPL Clinic, Lekki FTZ, Dec 2021 — May 2025): Continuous clinical support, trauma stabilization, and occupational health.","Famous Hospital, Ibeju-Lekki (Apr 2021 — Dec 2021) & Magani Clinic, Bauchi (Sept 2019 — Oct 2020): Acute and chronic hospital ward care."],"status":"current"},{"phase":"2028–2029","title":"Post-Basic Nurse Anaesthesia Residency","description":"18-month specialty clinical training in Northern Nigeria at Jos University Teaching Hospital, Jos, Plateau State.","status":"upcoming"},{"phase":"Postgraduate","title":"BNSc / MSc Health Informatics & PhD","description":"Focusing on AI applications in perioperative and critical care.","status":"future"}]'::jsonb,
-  'As a secondary capability, I design and deploy AI assistants, WhatsApp workflows, and rapid web/data systems for businesses and healthcare teams.'
+  'I help startups go from idea to a working MVP in weeks—designing in Figma, building the full-stack product, and wiring in AI automations, so you can launch without juggling three hires.'
 where not exists (select 1 from public.clinical_profile);
 
 update public.clinical_profile
@@ -309,22 +309,69 @@ insert into public.tracks (slug, title, short_title, tagline, accent_color, avai
 values
 ('ux-ui', 'UX/UI Design', 'UX/UI Design', 'Product & Clinical UX', 'rose', 'Available for UX/UI & Product Design', 'Human-Centered Interfaces Built for High-Stakes Clarity.', 'I design calm, intuitive digital products and clinical interfaces grounded in real frontline workflows—eliminating cognitive friction for nurses, clinicians, and busy operational teams.', 'Designing friction-free clinical interfaces, patient journeys, and web product systems.', '["Audit clinic or SaaS user journeys to eliminate intake, booking, and onboarding friction.","Design responsive Figma wireframes, high-contrast clinical UIs, and reusable design systems.","Prototype and usability-test mobile-first workflows tailored for busy frontline teams."]'::jsonb, '["UX Research","Information Architecture","Wireframing & Prototyping","Design Systems","Figma","Responsive Web UI","Clinical Workflow Mapping","Accessibility (WCAG)","Usability Testing"]'::jsonb, 'https://calendly.com/ritjiishaku', '/cv/ritji-ishaku-ux-ui-design.pdf', 'Download UX/UI Design CV', 1),
 ('software-engineering', 'Software Development & Engineering', 'Software Engineering', 'Full-Stack & Web Systems', 'indigo', 'Available for Software & MVP Builds', 'Reliable Web Software & Lean MVPs Engineered to Ship.', 'I build fast, maintainable web applications and MVPs using modern TypeScript, Astro, Python, and agentic engineering workflows—translating operational bottlenecks into clean production software.', 'Building fast, maintainable web applications, internal tools, and lean health-tech MVPs.', '["Build fast, SEO-ready web applications and conversion landing pages using Astro, TypeScript, and Tailwind.","Ship functional health-tech or B2B MVPs rapidly with Python, Streamlit, REST APIs, and modern tooling.","Connect web frontends cleanly with forms, booking flows, CRMs, and webhook-driven backends."]'::jsonb, '["TypeScript","Astro","JavaScript (ES6+)","HTML5 & CSS3","Tailwind CSS","Python","REST APIs","Streamlit & Gradio","Git & GitHub","Vercel Deployment","Agentic Coding"]'::jsonb, 'https://calendly.com/ritjiishaku', '/cv/ritji-ishaku-software-engineering.pdf', 'Download Software Engineering CV', 2),
-('ai-automation', 'AI Automation & Intelligent Workflows', 'AI Automation', 'LLMs, Agents & Workflows', 'violet', 'Available for AI Agent & Workflow Builds', 'AI Automation & Intelligent Workflows', 'I build reliable LLM assistants, WhatsApp/Telegram bots, and automated workflows for businesses and healthcare teams—backed by custom web, data, and UI engineering.', 'As a secondary capability, I design and deploy AI assistants, WhatsApp workflows, and rapid web/data systems for businesses and healthcare teams.', '["Deploy 24/7 WhatsApp and Telegram AI assistants for customer inquiries, lead capture, triage, and appointment booking.","Build grounded RAG knowledge assistants over company SOPs, documents, and internal policies—minimizing hallucinations.","Automate repetitive operations—intake, follow-ups, CRM/Airtable syncing, and reporting—using n8n, LangGraph, and custom APIs."]'::jsonb, '["OpenAI API","n8n","LangChain","LangGraph","CrewAI","Flowise","RAG & ChromaDB","FAISS","WhatsApp Business API","Telegram Bot API","Make & Zapier","Prompt Engineering"]'::jsonb, 'https://calendly.com/ritjiishaku', 'https://ritjiishaku.vercel.app/cv/ritji-ishaku-ai-automation-cv.pdf', 'Download AI Automation CV', 3),
+('product-engineering', 'Product Engineering & Rapid MVPs', 'Product Engineering', 'Design, Build & Automate', 'violet', 'Available for Startup MVP Builds', 'From idea to a working MVP in weeks, not months.', 'Software engineer who designs in Figma and builds AI-powered automations—so startups ship production-ready products without juggling three hires.', 'Design in Figma, build the full-stack product, and wire in AI automations—ship a production-ready MVP fast.', '["Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in real user goals—so the build starts with clarity, not guesswork.","Full-Stack MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.","AI Automation & Workflows: Reliable agents, RAG assistants, and ops automations (WhatsApp, CRM, internal tools) built into the product from day one."]'::jsonb, '["Figma","Product Design & Prototyping","TypeScript","Astro / Next.js","Python","APIs & Webhooks","Supabase / Postgres","OpenAI API","LangChain / LangGraph","n8n & Workflow Automation","RAG (ChromaDB / FAISS)","WhatsApp / Telegram Bots"]'::jsonb, 'https://calendly.com/ritjiishaku', 'https://ritjiishaku.vercel.app/cv/ritji-ishaku-ai-automation-cv.pdf', 'Download CV', 3),
 ('data-engineering', 'Data Engineering', 'Data Engineering', 'Pipelines & Clinical Analytics', 'emerald', 'Available for Data Pipeline & Analytics Work', 'Structured Pipelines Turning Operational Noise into Insight.', 'I build clean data ingestion pipelines, structured schemas, and operational reporting workflows so healthcare and service teams can track utilization, bottlenecks, and outcomes reliably.', 'Structuring ingestion pipelines, relational schemas, and operational reporting for decision-making.', '["Build ETL/ELT pipelines for healthcare and service businesses, syncing APIs, forms, Airtable, and spreadsheets.","Build document chunking, metadata extraction, and vector indexing workflows for AI/RAG readiness.","Create operational reports for bookings, sales, utilization, no-shows, and service quality."]'::jsonb, '["Python","SQL","ETL / ELT Pipelines","Data Modeling","Vector Indexing (ChromaDB / FAISS)","API Data Ingestion","Airtable & Google Sheets Sync","Data Quality & Validation","Operational Dashboards"]'::jsonb, 'https://calendly.com/ritjiishaku', '/cv/ritji-ishaku-data-engineering.pdf', 'Download Data Engineering CV', 4)
 on conflict (slug) do nothing;
 
 -- Refresh PostgREST so newly added columns are available to the CMS immediately.
 NOTIFY pgrst, 'reload schema';
 
+-- Migration: rename legacy AI Automation track to the unified Product Engineering / MVP offer.
+-- Safe when run multiple times and when both legacy/new slugs exist.
 update public.tracks
-set title = 'AI Automation & Intelligent Workflows',
-    hero_headline = 'AI Automation & Intelligent Workflows',
-    positioning_summary = 'I build reliable LLM assistants, WhatsApp/Telegram bots, and automated workflows for businesses and healthcare teams—backed by custom web, data, and UI engineering.',
-    home_description = 'As a secondary capability, I design and deploy AI assistants, WhatsApp workflows, and rapid web/data systems for businesses and healthcare teams.',
-    services = '["Deploy 24/7 WhatsApp and Telegram AI assistants for customer inquiries, lead capture, triage, and appointment booking.","Build grounded RAG knowledge assistants over company SOPs, documents, and internal policies—minimizing hallucinations.","Automate repetitive operations—intake, follow-ups, CRM/Airtable syncing, and reporting—using n8n, LangGraph, and custom APIs."]'::jsonb,
-    cv_url = 'https://ritjiishaku.vercel.app/cv/ritji-ishaku-ai-automation-cv.pdf'
+set title = 'Product Engineering & Rapid MVPs',
+    short_title = 'Product Engineering',
+    tagline = 'Design, Build & Automate',
+    availability_badge = 'Available for Startup MVP Builds',
+    hero_headline = 'From idea to a working MVP in weeks, not months.',
+    positioning_summary = 'Software engineer who designs in Figma and builds AI-powered automations—so startups ship production-ready products without juggling three hires.',
+    home_description = 'Design in Figma, build the full-stack product, and wire in AI automations—ship a production-ready MVP fast.',
+    services = '["Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in real user goals—so the build starts with clarity, not guesswork.","Full-Stack MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.","AI Automation & Workflows: Reliable agents, RAG assistants, and ops automations (WhatsApp, CRM, internal tools) built into the product from day one."]'::jsonb,
+    skills = '["Figma","Product Design & Prototyping","TypeScript","Astro / Next.js","Python","APIs & Webhooks","Supabase / Postgres","OpenAI API","LangChain / LangGraph","n8n & Workflow Automation","RAG (ChromaDB / FAISS)","WhatsApp / Telegram Bots"]'::jsonb,
+    cv_label = 'Download CV',
+    updated_at = now()
+where slug = 'product-engineering';
+
+-- If legacy row exists but product-engineering does not, rename it.
+update public.tracks
+set slug = 'product-engineering'
 where slug = 'ai-automation'
-  and (cv_url = '/cv/ritji-ishaku-ai-automation.pdf' or cv_url = 'https://ritjiishaku.vercel.app/cv/ritji-ishaku-ai-automation-cv.pdf');
+  and not exists (select 1 from public.tracks where slug = 'product-engineering');
+
+-- If both rows exist, move projects to product-engineering, remove conflicting legacy duplicates, then delete legacy track.
+delete from public.projects p
+where p.track_slug = 'ai-automation'
+  and exists (
+    select 1 from public.projects existing
+    where existing.track_slug = 'product-engineering' and existing.slug = p.slug
+  );
+
+update public.projects
+set track_slug = 'product-engineering', updated_at = now()
+where track_slug = 'ai-automation';
+
+delete from public.tracks
+where slug = 'ai-automation';
+
+-- Ensure the canonical product-engineering row has the new copy (covers rename-only case).
+update public.tracks
+set title = 'Product Engineering & Rapid MVPs',
+    short_title = 'Product Engineering',
+    tagline = 'Design, Build & Automate',
+    availability_badge = 'Available for Startup MVP Builds',
+    hero_headline = 'From idea to a working MVP in weeks, not months.',
+    positioning_summary = 'Software engineer who designs in Figma and builds AI-powered automations—so startups ship production-ready products without juggling three hires.',
+    home_description = 'Design in Figma, build the full-stack product, and wire in AI automations—ship a production-ready MVP fast.',
+    services = '["Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in real user goals—so the build starts with clarity, not guesswork.","Full-Stack MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.","AI Automation & Workflows: Reliable agents, RAG assistants, and ops automations (WhatsApp, CRM, internal tools) built into the product from day one."]'::jsonb,
+    skills = '["Figma","Product Design & Prototyping","TypeScript","Astro / Next.js","Python","APIs & Webhooks","Supabase / Postgres","OpenAI API","LangChain / LangGraph","n8n & Workflow Automation","RAG (ChromaDB / FAISS)","WhatsApp / Telegram Bots"]'::jsonb,
+    cv_label = 'Download CV',
+    updated_at = now()
+where slug = 'product-engineering';
+
+update public.clinical_profile
+set beyond_clinical_intro = 'I help startups go from idea to a working MVP in weeks—designing in Figma, building the full-stack product, and wiring in AI automations, so you can launch without juggling three hires.',
+    updated_at = now()
+where beyond_clinical_intro is distinct from 'I help startups go from idea to a working MVP in weeks—designing in Figma, building the full-stack product, and wiring in AI automations, so you can launch without juggling three hires.';
 
 update public.tracks
 set services = '["Build ETL/ELT pipelines for healthcare and service businesses, syncing APIs, forms, Airtable, and spreadsheets.","Build document chunking, metadata extraction, and vector indexing workflows for AI/RAG readiness.","Create operational reports for bookings, sales, utilization, no-shows, and service quality."]'::jsonb
@@ -340,21 +387,35 @@ values
 ('software-engineering','multi-track-portfolio-architecture','Clinical & Multi-Track Portfolio + Custom CMS','Server-rendered Astro + TypeScript portfolio backed by Supabase (Auth, Postgres, Storage) with a custom /admin CMS for live copy, media, and PDF CV management.','Maintaining separate sites or hardcoded pages for clinical nursing and four technical tracks creates duplicated layouts and brittle updates.','Architected a typed data model with local defaults (src/data/portfolio.ts) and a Supabase CMS powering dynamic routes (/works/[slug]), modular Astro components, and Formspree/WhatsApp integrations.','Server-rendered pages with clean URLs, fast loads, and effortless addition of new projects and CV assets via the /admin CMS.','Full-Stack Web Engineer','2 Weeks','["Astro","TypeScript","Tailwind CSS","Supabase","Vercel SSR"]'::jsonb,'/images/projects/swe-portfolio-architecture.svg','[]'::jsonb,null,'https://www.ritjiishaku.com','https://github.com/ritjiishaku',null,null,null,true,1),
 ('software-engineering','health-business-mvp-builds','Health & Business MVP Rapid Builds','End-to-end functional web prototypes and Streamlit/Gradio applications built through agentic coding workflows for early-stage founders.','Clinics and founders frequently stall between an operational idea and a testable software product due to slow, over-engineered build cycles.','Combined lean product scoping, API integration, and rapid full-stack prototyping to move from problem brief to deployed web interfaces quickly.','Delivered four portfolio-ready production applications during intensive engineering certification and client sprints.','MVP Software Engineer','8 Weeks','["MVP Development","Python","Streamlit","API Integration"]'::jsonb,'/images/projects/swe-mvp-builds.svg','[]'::jsonb,null,null,null,null,null,null,true,2),
 ('software-engineering','clinic-scheduling-micro-app','Clinic Scheduling & Notification Micro-App','Lightweight patient appointment portal with automated confirmation hooks and clinician schedule views for outpatient practices.','Small outpatient practices need clean web scheduling without paying for bloated enterprise EHR suites.','Building a TypeScript web frontend backed by webhook-driven calendar sync and automated patient reminders.','Repository, architecture diagram, and live deployment walkthrough currently being finalized.','Full-Stack Developer','In Progress','["TypeScript","Web App","REST APIs"]'::jsonb,'/images/projects/swe-clinic-scheduling.svg','[]'::jsonb,null,null,null,null,null,'coming-soon',true,3),
-('ai-automation','whatsapp-clinic-receptionist-bot','24/7 AI WhatsApp Clinic Receptionist & Triage Bot','Automated WhatsApp Business assistant handling patient FAQs, appointment booking, and pre-visit reminders without overwhelming front-desk staff.','Private clinics lose patients and revenue daily when WhatsApp messages go unanswered after hours or appointments are forgotten without automated reminders.','Built a conversational workflow connecting WhatsApp Business API, structured LLM function calling, and calendar/CRM webhooks with clear escalation paths to human staff.','Continuous 24/7 response coverage for routine booking and clinic inquiries while keeping staff focused on in-person care.','AI Automation Engineer','3 Weeks','["WhatsApp API","n8n","OpenAI API","Healthcare Automation"]'::jsonb,'/images/projects/ai-whatsapp-bot.svg','[]'::jsonb,'https://www.loom.com/share/sample-walkthrough-id','https://demo.ritjiishaku.com/ai-assistant','https://github.com/ritjiishaku/ai-automation-workflows',null,null,null,true,1),
-('ai-automation','multi-agent-rag-assistant','Multi-Agent Knowledge & Operations Assistant (RAG)','Role-based multi-agent workflow paired with vector-indexed SOP documents for fast, grounded operational and clinical policy retrieval.','Teams waste time searching scattered PDFs, Google Docs, and chat logs for protocol answers and standard operating procedures.','Implemented document chunking and semantic indexing in ChromaDB/FAISS orchestrated via LangGraph/CrewAI role-based agents with strict context boundaries.','Delivered as a deployed capstone-grade AI system demonstrating grounded retrieval, memory management, and automated reporting.','AI Systems Architect','2 Weeks (Capstone)','["LangGraph","CrewAI","ChromaDB","RAG"]'::jsonb,'/images/projects/ai-multi-agent-rag.svg','[]'::jsonb,null,null,null,null,null,null,true,2),
-('ai-automation','patient-intake-followup-engine','Automated Patient Intake & Follow-Up Engine','End-to-end n8n automation linking digital intake forms, Airtable/Google Sheets records, and timed post-visit follow-up sequences.','Manual follow-ups happen only when staff remember, leaving patients disconnected after their initial consultation.','Engineered branching n8n workflows with error handling, CRM/Airtable synchronization, and scheduled reminder triggers.','Eliminates repetitive manual data entry and creates consistent post-visit touchpoints across the patient lifecycle.','Workflow Automation Engineer','2 Weeks','["n8n","Airtable","Webhooks","Workflow Automation"]'::jsonb,'/images/projects/ai-intake-engine.svg','[]'::jsonb,null,null,null,null,null,null,true,3),
+('product-engineering','end-to-end-mvp-cms-platform','End-to-End Product MVP & Self-Hosted CMS','A launched web product built from Figma design system to full-stack Astro/Supabase application, with an automated CMS and contact workflow—design, build, and automation in one delivery.','A multidisciplinary practice needed one fast, credible web product serving both clinical visitors and startup founders, without hardcoded pages, manual PDF swaps, or juggling separate designers, engineers, and automation contractors.','Designed the typographic system, layouts, and user flows in Figma (Playfair Display + DM Sans, light-only tokens), built the server-rendered Astro + TypeScript app with Supabase Auth, Postgres, and Storage, and wired a session-protected /admin CMS with live content overrides, automated image/CV uploads, and WhatsApp/contact handoff.','Launched at ritjiishaku.com as a maintainable MVP where copy, case studies, blog posts, and CV PDFs are published through the CMS with no redeploy—proving the full Figma → full-stack build → automation → launch workflow.','Product Engineer','4 Weeks','["Figma","Product Design","Astro","TypeScript","Supabase","Workflow Automation","Vercel"]'::jsonb,'/images/projects/mvp-end-to-end.svg','[]'::jsonb,null,'https://www.ritjiishaku.com','https://github.com/ritjiishaku',null,null,null,true,0),
+('product-engineering','whatsapp-clinic-receptionist-bot','24/7 AI WhatsApp Clinic Receptionist & Triage Bot','Automated WhatsApp Business assistant handling patient FAQs, appointment booking, and pre-visit reminders without overwhelming front-desk staff.','Private clinics lose patients and revenue daily when WhatsApp messages go unanswered after hours or appointments are forgotten without automated reminders.','Built a conversational workflow connecting WhatsApp Business API, structured LLM function calling, and calendar/CRM webhooks with clear escalation paths to human staff.','Continuous 24/7 response coverage for routine booking and clinic inquiries while keeping staff focused on in-person care.','AI Automation Engineer','3 Weeks','["WhatsApp API","n8n","OpenAI API","Healthcare Automation"]'::jsonb,'/images/projects/ai-whatsapp-bot.svg','[]'::jsonb,null,null,null,null,null,null,true,1),
+('product-engineering','multi-agent-rag-assistant','Multi-Agent Knowledge & Operations Assistant (RAG)','Role-based multi-agent workflow paired with vector-indexed SOP documents for fast, grounded operational and clinical policy retrieval.','Teams waste time searching scattered PDFs, Google Docs, and chat logs for protocol answers and standard operating procedures.','Implemented document chunking and semantic indexing in ChromaDB/FAISS orchestrated via LangGraph/CrewAI role-based agents with strict context boundaries.','Delivered as a deployed capstone-grade AI system demonstrating grounded retrieval, memory management, and automated reporting.','AI Systems Architect','2 Weeks (Capstone)','["LangGraph","CrewAI","ChromaDB","RAG"]'::jsonb,'/images/projects/ai-multi-agent-rag.svg','[]'::jsonb,null,null,null,null,null,null,true,2),
+('product-engineering','patient-intake-followup-engine','Automated Patient Intake & Follow-Up Engine','End-to-end n8n automation linking digital intake forms, Airtable/Google Sheets records, and timed post-visit follow-up sequences.','Manual follow-ups happen only when staff remember, leaving patients disconnected after their initial consultation.','Engineered branching n8n workflows with error handling, CRM/Airtable synchronization, and scheduled reminder triggers.','Eliminates repetitive manual data entry and creates consistent post-visit touchpoints across the patient lifecycle.','Workflow Automation Engineer','2 Weeks','["n8n","Airtable","Webhooks","Workflow Automation"]'::jsonb,'/images/projects/ai-intake-engine.svg','[]'::jsonb,null,null,null,null,null,null,true,3),
 ('data-engineering','clinical-intake-utilization-pipeline','Clinical Intake & Appointment Utilization Pipeline','Automated ingestion and normalization pipeline converting fragmented clinic booking logs and intake submissions into structured reporting tables.','Clinics operating on WhatsApp and paper records have zero visibility into no-show rates, peak demand hours, or service-line retention.','Designed an automated extraction and validation workflow normalizing intake timestamps, visit types, and follow-up statuses into a unified tabular store.','Gives clinic leads actionable visibility into service utilization and missed-appointment patterns without manual spreadsheet compilation.','Data Pipeline Engineer','3 Weeks','["ETL","Data Normalization","Python","Operational Analytics"]'::jsonb,'/images/projects/data-intake-pipeline.svg','[]'::jsonb,null,null,null,null,null,null,true,1),
 ('data-engineering','document-chunking-embedding-pipeline','Unstructured Document Chunking & Embedding Pipeline','Ingestion pipeline transforming clinical SOPs, operational manuals, and knowledge bases into clean, metadata-tagged vector embeddings.','Raw PDFs and multi-section guides degrade AI retrieval accuracy when split arbitrarily without metadata preservation.','Built a reproducible preprocessing pipeline handling text extraction, semantic chunk sizing, metadata tagging, and incremental indexing into ChromaDB and FAISS.','Improved retrieval precision and traceability across downstream RAG assistants.','Data & AI Infrastructure Engineer','2 Weeks','["Python","ChromaDB","FAISS","Data Preprocessing"]'::jsonb,'/images/projects/data-embedding-pipeline.svg','[]'::jsonb,null,null,null,null,null,null,true,2),
 ('data-engineering','perioperative-surveillance-schema','Perioperative & Site-Health Surveillance Schema','Normalized SQL/warehouse data model tracking clinical readiness metrics, occupational incidents, and perioperative safety indicators.','Field medical teams and clinical departments often track compliance and readiness metrics across disconnected spreadsheets.','Modeling a normalized relational schema with automated validation checks and KPI views for readiness audits.','Schema ERD, SQL models, and benchmark documentation currently in progress.','Data Modeler','In Progress','["SQL","Data Modeling","Healthcare Data"]'::jsonb,'/images/projects/data-surveillance-schema.svg','[]'::jsonb,null,null,null,null,null,'coming-soon',true,3)
 on conflict (track_slug, slug) do nothing;
 
--- Portfolio policy: only AI Automation remains as a technical track.
+-- Portfolio policy: only the unified Product Engineering / MVP track remains as a technical track.
 -- This cleanup makes rerunning this seed file irreversible for other tracks/projects.
 delete from public.projects
-where track_slug <> 'ai-automation';
+where track_slug <> 'product-engineering';
 
 delete from public.tracks
-where slug <> 'ai-automation';
+where slug <> 'product-engineering';
+
+-- Clear placeholder demo/walkthrough/repo links until real proof links are available.
+update public.projects
+set video_url = null
+where video_url like '%sample-walkthrough-id%';
+
+update public.projects
+set live_url = null
+where live_url like '%demo.ritjiishaku.com%';
+
+update public.projects
+set github_url = null
+where github_url like '%ai-automation-workflows%';
 
 update public.projects
 set title = 'Clinical & Multi-Track Portfolio + Custom CMS',

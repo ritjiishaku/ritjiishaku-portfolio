@@ -34,7 +34,7 @@ export function parseStringArray(value: FormDataEntryValue | null): string[] {
       if (Array.isArray(parsed)) return parsed.map((s) => String(s).trim()).filter(Boolean);
     } catch { /* fall through to line-based parsing */ }
   }
-  // Never split on commas: copy frequently contains them (e.g. "RN, RNA").
+  // Never split on commas: copy frequently contains them (e.g. "RN, Registered Nurse").
   return str.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
 }
 

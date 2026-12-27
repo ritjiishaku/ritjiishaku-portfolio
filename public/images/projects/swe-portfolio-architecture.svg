@@ -1,26 +1,105 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
-  <rect width="800" height="450" fill="#0A2540"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" fill="none">
   <defs>
-    <pattern id="g" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/>
-    </pattern>
+    <style>
+      .serif{font-family:Georgia,'Times New Roman',serif}
+      .sans{font-family:Arial,Helvetica,sans-serif}
+    </style>
+    <filter id="s" x="0" y="0" width="200%" height="200%">
+      <feDropShadow dx="0" dy="3" stdDeviation="5" flood-color="#0A2540" flood-opacity="0.06"/>
+    </filter>
   </defs>
-  <rect width="800" height="450" fill="url(#g)"/>
-  <circle cx="690" cy="90" r="170" fill="#4f46e5" fill-opacity="0.16"/>
-  <rect x="48" y="44" width="704" height="362" rx="16" fill="rgba(255,255,255,0.04)" stroke="rgba(255,255,255,0.14)"/>
-  <rect x="76" y="74" width="184" height="28" rx="14" fill="#4f46e5" fill-opacity="0.22" stroke="#4f46e5" stroke-opacity="0.55"/>
-  <text x="168" y="92" text-anchor="middle" fill="#eef2ff" font-family="DM Sans, Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="1.5">SOFTWARE ENGINEERING</text>
-  <text x="76" y="146" fill="#FFFFFF" font-family="Georgia, serif" font-size="28" font-weight="700">Astro + TypeScript Architecture</text>
-  <rect x="76" y="182" width="290" height="186" rx="12" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.12)"/>
-  <rect x="98" y="206" width="120" height="12" rx="6" fill="#4f46e5" fill-opacity="0.75"/>
-  <rect x="98" y="234" width="240" height="10" rx="5" fill="rgba(255,255,255,0.22)"/>
-  <rect x="98" y="256" width="205" height="10" rx="5" fill="rgba(255,255,255,0.16)"/>
-  <rect x="98" y="278" width="225" height="10" rx="5" fill="rgba(255,255,255,0.16)"/>
-  <rect x="98" y="316" width="110" height="28" rx="6" fill="#4f46e5"/>
-  <rect x="392" y="182" width="332" height="84" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
-  <rect x="414" y="204" width="90" height="10" rx="5" fill="#4f46e5" fill-opacity="0.7"/>
-  <rect x="414" y="226" width="270" height="10" rx="5" fill="rgba(255,255,255,0.2)"/>
-  <rect x="392" y="284" width="332" height="84" rx="12" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.12)"/>
-  <rect x="414" y="306" width="115" height="10" rx="5" fill="#4f46e5" fill-opacity="0.7"/>
-  <rect x="414" y="328" width="250" height="10" rx="5" fill="rgba(255,255,255,0.2)"/>
+
+  <!-- Browser frame -->
+  <rect width="1200" height="760" rx="18" fill="#FAFBFC"/>
+  <rect width="1200" height="760" rx="18" stroke="#D8DFE8" stroke-width="2"/>
+  <rect x="1" y="1" width="1198" height="40" rx="17" fill="#F1F4F8"/>
+  <rect x="1" y="40" width="1198" height="1" fill="#D8DFE8"/>
+  <circle cx="24" cy="21" r="6" fill="#F87171"/>
+  <circle cx="44" cy="21" r="6" fill="#FBBF24"/>
+  <circle cx="64" cy="21" r="6" fill="#34D399"/>
+  <rect x="400" y="8" width="400" height="24" rx="12" fill="#E7EBF1" stroke="#D8DFE8"/>
+  <text x="600" y="24" text-anchor="middle" fill="#6B7280" font-size="11" class="sans">ritjiishaku.com/works/product-engineering</text>
+
+  <!-- Nav (src/components/shared/Navbar.astro with track prop) -->
+  <rect x="1" y="41" width="1198" height="58" fill="#0A2540"/>
+  <text x="72" y="78" fill="#FFFFFF" font-size="20" font-weight="700" class="serif">Ritji Ishaku</text>
+  <text x="208" y="78" fill="#A8BACB" font-size="12" class="sans">·  Product Engineering</text>
+  <text x="620" y="77" fill="#D7E5F2" font-size="13" class="sans">Case Studies</text>
+  <text x="725" y="77" fill="#D7E5F2" font-size="13" class="sans">Services</text>
+  <text x="795" y="77" fill="#D7E5F2" font-size="13" class="sans">Stack</text>
+  <rect x="888" y="51" width="86" height="38" rx="8" fill="#0D9488"/>
+  <text x="931" y="75" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="500" class="sans">Hire Me</text>
+  <rect x="982" y="51" width="146" height="38" rx="8" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.28"/>
+  <text x="1055" y="75" text-anchor="middle" fill="#EDF4FA" font-size="12.5" font-weight="500" class="sans">Chat on WhatsApp</text>
+
+  <!-- Track Hero (src/components/works/TrackHero.astro) -->
+  <rect x="1" y="99" width="1198" height="264" fill="#0A2540"/>
+  <text x="72" y="136" fill="#BFD0DF" font-size="12" class="sans">← Clinical Profile</text>
+  <rect x="196" y="118" width="218" height="26" rx="13" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.16"/>
+  <circle cx="211" cy="131" r="3.5" fill="#8B5CF6"/>
+  <text x="222" y="135" fill="#E2E8F0" font-size="11" class="sans">Available for Startup MVP Builds</text>
+
+  <text x="72" y="186" fill="#FFFFFF" font-size="42" font-weight="700" class="serif">From idea to a working MVP in weeks, not months.</text>
+  <text x="72" y="224" fill="#BFD0DF" font-size="15" class="sans">Software engineer who designs in Figma and builds AI-powered automations — so</text>
+  <text x="72" y="246" fill="#BFD0DF" font-size="15" class="sans">startups ship production-ready products without juggling three hires.</text>
+  <rect x="72" y="276" width="140" height="46" rx="8" fill="#7C3AED"/>
+  <text x="142" y="304" text-anchor="middle" fill="#FFFFFF" font-size="13" font-weight="600" class="sans">Download CV</text>
+  <rect x="226" y="276" width="184" height="46" rx="8" fill="#FFFFFF" fill-opacity="0.05" stroke="#FFFFFF" stroke-opacity="0.22"/>
+  <text x="318" y="304" text-anchor="middle" fill="#EDF4FA" font-size="13" font-weight="500" class="sans">Book an MVP Consult</text>
+
+  <!-- Services (src/components/works/TrackServices.astro) -->
+  <text x="72" y="404" fill="#7C3AED" font-size="10" font-weight="600" class="sans" letter-spacing="1.6">SERVICES &amp; SCOPE</text>
+  <text x="72" y="432" fill="#0A2540" font-size="24" font-weight="700" class="serif">What I Can Build For You</text>
+
+  <rect x="72" y="448" width="336" height="104" rx="10" fill="#FFFFFF" stroke="#E2E8F0" filter="url(#s)"/>
+  <rect x="72" y="448" width="336" height="3" rx="1.5" fill="#8B5CF6"/>
+  <circle cx="94" cy="476" r="11" fill="#F5F3FF" stroke="#DDD6FE"/>
+  <text x="94" y="480" text-anchor="middle" fill="#7C3AED" font-size="11" font-weight="700" class="sans">1</text>
+  <text x="114" y="480" fill="#334155" font-size="11.5" class="sans">Product Design (Figma): Dev-ready UI,</text>
+  <text x="114" y="497" fill="#334155" font-size="11.5" class="sans">user flows, and clickable prototypes</text>
+  <text x="114" y="514" fill="#334155" font-size="11.5" class="sans">grounded in real user goals.</text>
+
+  <rect x="432" y="448" width="336" height="104" rx="10" fill="#FFFFFF" stroke="#E2E8F0" filter="url(#s)"/>
+  <rect x="432" y="448" width="336" height="3" rx="1.5" fill="#8B5CF6"/>
+  <circle cx="454" cy="476" r="11" fill="#F5F3FF" stroke="#DDD6FE"/>
+  <text x="454" y="480" text-anchor="middle" fill="#7C3AED" font-size="11" font-weight="700" class="sans">2</text>
+  <text x="474" y="480" fill="#334155" font-size="11.5" class="sans">Full-Stack MVP Build: Tested, deployed,</text>
+  <text x="474" y="497" fill="#334155" font-size="11.5" class="sans">maintainable web software (auth, data,</text>
+  <text x="474" y="514" fill="#334155" font-size="11.5" class="sans">APIs) delivered through AI-assisted build.</text>
+
+  <rect x="792" y="448" width="336" height="104" rx="10" fill="#FFFFFF" stroke="#E2E8F0" filter="url(#s)"/>
+  <rect x="792" y="448" width="336" height="3" rx="1.5" fill="#8B5CF6"/>
+  <circle cx="814" cy="476" r="11" fill="#F5F3FF" stroke="#DDD6FE"/>
+  <text x="814" y="480" text-anchor="middle" fill="#7C3AED" font-size="11" font-weight="700" class="sans">3</text>
+  <text x="834" y="480" fill="#334155" font-size="11.5" class="sans">AI Automation &amp; Workflows: Reliable</text>
+  <text x="834" y="497" fill="#334155" font-size="11.5" class="sans">agents, RAG assistants, and ops</text>
+  <text x="834" y="514" fill="#334155" font-size="11.5" class="sans">automations built into the product.</text>
+
+  <!-- Featured Case Studies (src/components/works/CaseStudiesGrid.astro) -->
+  <text x="72" y="596" fill="#7C3AED" font-size="10" font-weight="600" class="sans" letter-spacing="1.6">SELECTED WORK</text>
+  <text x="72" y="628" fill="#0A2540" font-size="30" font-weight="700" class="serif">Featured Case Studies</text>
+
+  <rect x="72" y="646" width="336" height="94" rx="10" fill="#FFFFFF" stroke="#E2E8F0" filter="url(#s)"/>
+  <rect x="72" y="646" width="336" height="3" rx="1.5" fill="#8B5CF6"/>
+  <rect x="88" y="660" width="304" height="38" rx="6" fill="#0A2540"/>
+  <text x="104" y="676" fill="#A78BFA" font-size="8" font-weight="700" class="sans" letter-spacing="1">PRODUCT ENGINEERING</text>
+  <text x="104" y="690" fill="#FFFFFF" font-size="11" font-weight="700" class="serif">Figma · Full-Stack · Automate · Launch</text>
+  <text x="88" y="717" fill="#64748B" font-size="9" font-weight="600" class="sans" letter-spacing="0.8">CASE STUDY 01</text>
+  <text x="88" y="732" fill="#0A2540" font-size="12" font-weight="700" class="serif">End-to-End Product MVP &amp; Self-Hosted CMS</text>
+
+  <rect x="432" y="646" width="336" height="94" rx="10" fill="#FFFFFF" stroke="#E2E8F0" filter="url(#s)"/>
+  <rect x="432" y="646" width="336" height="3" rx="1.5" fill="#8B5CF6"/>
+  <rect x="448" y="660" width="304" height="38" rx="6" fill="#0A2540"/>
+  <text x="464" y="676" fill="#A78BFA" font-size="8" font-weight="700" class="sans" letter-spacing="1">AI AUTOMATION</text>
+  <text x="464" y="690" fill="#FFFFFF" font-size="11" font-weight="700" class="serif">24/7 WhatsApp Triage Assistant</text>
+  <text x="448" y="717" fill="#64748B" font-size="9" font-weight="600" class="sans" letter-spacing="0.8">CASE STUDY 02</text>
+  <text x="448" y="732" fill="#0A2540" font-size="12" font-weight="700" class="serif">24/7 AI WhatsApp Clinic Receptionist &amp; Triage Bot</text>
+
+  <rect x="792" y="646" width="336" height="94" rx="10" fill="#FFFFFF" stroke="#E2E8F0" filter="url(#s)"/>
+  <rect x="792" y="646" width="336" height="3" rx="1.5" fill="#8B5CF6"/>
+  <rect x="808" y="660" width="304" height="38" rx="6" fill="#0A2540"/>
+  <text x="824" y="676" fill="#A78BFA" font-size="8" font-weight="700" class="sans" letter-spacing="1">AI AUTOMATION</text>
+  <text x="824" y="690" fill="#FFFFFF" font-size="11" font-weight="700" class="serif">Multi-Agent Knowledge &amp; Operations Assistant</text>
+  <text x="808" y="717" fill="#64748B" font-size="9" font-weight="600" class="sans" letter-spacing="0.8">CASE STUDY 03</text>
+  <text x="808" y="732" fill="#0A2540" font-size="12" font-weight="700" class="serif">Multi-Agent Knowledge &amp; Operations Assistant (RAG)</text>
 </svg>

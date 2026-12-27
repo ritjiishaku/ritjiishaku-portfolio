@@ -36,5 +36,5 @@ const clinicalPosts = await getPosts({ category: 'clinical' });
   <FlexibleContent fields={profile.customFields} sections={profile.customSections} />
   <LatestWriting category="clinical" posts={clinicalPosts} heading="Clinical notes & briefings" className="bg-white border-t border-slate-200" />
   <ClinicalTestimonial profile={profile} />
-  <ContactSection site={site} />
+  <ContactSection site={site} primaryLabel="Discuss a role" emailSubject="Clinical Role Inquiry — Ritji Ishaku" />
 </Layout>

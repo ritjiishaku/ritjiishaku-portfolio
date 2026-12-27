@@ -19,7 +19,7 @@ export const POST: APIRoute = async ({ request }) => {
 
   const form = await request.formData();
   const title = str(form.get('title'));
-  const track_slug = 'ai-automation';
+  const track_slug = 'product-engineering';
   if (!title) return jsonResponse({ error: 'Title is required' }, 400);
 
   const slug = str(form.get('slug')) || slugify(title);

@@ -1,16 +1,13 @@
 # Ritji Ishaku — Portfolio
 
-Server-rendered Astro 5 + Tailwind CSS portfolio with a Supabase-backed CMS. The clinical profile (`/`) is the primary entry point, with four data-driven technical track pages (`/works/[slug]`) and individual case-study pages. Public pages read live content from Supabase at request time and fall back to local defaults in `src/data/portfolio.ts` when env vars are absent.
+Server-rendered Astro 5 + Tailwind CSS portfolio with a Supabase-backed CMS. The clinical profile (`/`) is the primary entry point, with one data-driven technical track page (`/works/product-engineering`) and individual case-study pages. Public pages read live content from Supabase at request time and fall back to local defaults in `src/data/portfolio.ts` when env vars are absent.
 
 For Supabase, admin account, environment variables, and Vercel deployment setup, see **[ADMIN_SETUP.md](./ADMIN_SETUP.md)**.
 
 ## Routes
 
-- `/` — Clinical homepage: profile, availability, snapshot, featured EVD regulatory briefing, career timeline, and technical track directory.
-- `/works/ux-ui` — UX/UI Design case studies.
-- `/works/software-engineering` — Software Development & Engineering case studies.
-- `/works/ai-automation` — AI Automation case studies.
-- `/works/data-engineering` — Data Engineering case studies.
+- `/` — Clinical homepage: profile, availability, snapshot, featured EVD regulatory briefing, career timeline, and technical capability bridge.
+- `/works/product-engineering` — Product Engineering & Rapid MVPs (Figma design, full-stack build, AI automation); `/works/ai-automation` redirects here.
 - `/works/[slug]/[projectSlug]` — Individual case-study page for each published project.
 - `/blog` — Shared writing index.
 - `/blog/clinical`, `/blog/ai-automation` — Category-filtered views (old `?category=` links redirect here).
@@ -25,7 +22,7 @@ For Supabase, admin account, environment variables, and Vercel deployment setup,
 - `supabase/schema.sql` — Postgres tables, RLS policies, storage buckets, and seed data for live CMS content.
 - `src/lib/content.ts` — maps Supabase rows into the same types as `src/data/portfolio.ts`, falling back to local defaults when Supabase is unavailable.
 - `activeProfile` is the single source of truth for the clinical profile rendered site-wide (RN, RNA — Registered Nurse Anaesthetist); brand subtitle, metadata, hero, timeline, CV, and structured data all follow from it.
-- `TECHNICAL_TRACKS` defines each track's `services`, `cvPath`, `calendlyUrl`, `skills`, and `projects`.
+- `TECHNICAL_TRACKS` defines each track's `services`, `cvPath`, `cvLabel`, `skills`, and `projects`.
 - `Project` supports `coverImage`, `galleryImages`, `videoUrl` (YouTube/Loom embed URLs, no local MP4s), `liveUrl`, `githubUrl`, `figmaUrl`, and `testimonial`.
 
 Case-study cards and detail pages render cover images, screenshots, embedded YouTube/Loom demo videos, live/GitHub/Figma links, role/timeline, and testimonials whenever those fields are populated.

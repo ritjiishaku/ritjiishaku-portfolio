@@ -1,7 +1,7 @@
 export type TrackSlug =
   | 'ux-ui'
   | 'software-engineering'
-  | 'ai-automation'
+  | 'product-engineering'
   | 'data-engineering';
 
 export type AccentColor = 'teal' | 'rose' | 'indigo' | 'violet' | 'emerald';
@@ -271,9 +271,9 @@ export const CLINICAL_SCOPE: ClinicalScopeItem[] = [
 
 export const CLINICAL_EDUCATION: ClinicalEducationItem[] = [
   {
-    title: 'Registered Nurse Anaesthetist (RN, RNA)',
+    title: 'Nurse Anaesthesia Training (Planned)',
     institution: 'Jos University Teaching Hospital, Jos, Plateau State',
-    detail: 'Nurse Anaesthesia Training · Apr 2028 – Nov 2029',
+    detail: 'Post-Basic Training · Apr 2028 – Nov 2029',
   },
   {
     title: 'Registered Nurse (RN)',
@@ -317,28 +317,28 @@ export const CLINICAL_EXPERIENCE: ClinicalExperienceItem[] = [
 
 /**
  * Active Clinical Profile (Live Site)
- * Ritji Ishaku, RN, RNA — Registered Nurse Anaesthetist
+ * Ritji Ishaku, RN — Registered Nurse
  */
 export const activeProfile: ClinicalProfile = {
-  brandSubtitle: 'RN, RNA · Registered Nurse Anaesthetist',
-  roleLabel: 'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
+  brandSubtitle: 'RN · Registered Nurse',
+  roleLabel: 'Ritji Ishaku, RN · Registered Nurse',
   availabilityBadge: 'Available for Clinical Roles',
-  metaTitle: 'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
+  metaTitle: 'Ritji Ishaku, RN · Registered Nurse',
   metaDescription:
-    'Registered Nurse Anaesthetist with 7+ years of frontline acute, hospital, and emergency care experience across perioperative and high-risk settings.',
-  eyebrow: 'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
+    'Registered Nurse with 7+ years of frontline acute, hospital, and emergency care experience across perioperative and high-risk settings.',
+  eyebrow: 'Ritji Ishaku, RN · Registered Nurse',
   headline: 'Safe perioperative care.',
   headlineAccent: 'Calm emergency response.',
   subheadline:
-    'Registered Nurse Anaesthetist with 7+ years of frontline acute, hospital, and emergency care experience across perioperative and high-risk settings.',
+    'Registered Nurse with 7+ years of frontline acute, hospital, and emergency care experience across perioperative and high-risk settings.',
   verificationBullets: [
-    'Registered Nurse Anaesthetist (RN, RNA) · Active Practising Licence',
+    'Registered Nurse (RN) · Licence status available in CV',
     '7+ Years Frontline Clinical & Emergency Response Experience',
     'Open to Hospital, Surgical & Academic Roles',
   ],
-  cvPath: 'https://ritjiishaku.vercel.app/cv/ritji-ishaku-clinical-cv.pdf',
+  cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
   cvLabel: 'Download Clinical CV',
-  headshotUrl: '/images/sample-headshot.jpg',
+  headshotUrl: '/images/ritjiishaku-profile.png',
   testimonial: {
     quote:
       'Mr. Ritji Messiah Ishaku is well versed with the latest nursing skills in handling elective and emergency cases. He is very reliable, punctual, hardworking, and sincere to his nursing profession and duties.',
@@ -351,8 +351,8 @@ export const activeProfile: ClinicalProfile = {
       label: 'Perioperative & emergency care',
     },
     {
-      value: 'RN, RNA',
-      label: 'Registered Nurse Anaesthetist',
+      value: 'RN',
+      label: 'Registered Nurse',
     },
     {
       value: 'Core Scope',
@@ -396,9 +396,9 @@ export const activeProfile: ClinicalProfile = {
     },
     {
       phase: '2028–2029',
-      title: 'Post-Basic Nurse Anaesthesia Residency',
+      title: 'Post-Basic Nurse Anaesthesia Training',
       description:
-        '18-month specialty clinical training in Northern Nigeria at Jos University Teaching Hospital, Jos, Plateau State.',
+        'Planned 18-month specialty training in Northern Nigeria at Jos University Teaching Hospital, Jos, Plateau State.',
       status: 'upcoming',
     },
     {
@@ -410,7 +410,7 @@ export const activeProfile: ClinicalProfile = {
     },
   ],
   beyondClinicalIntro:
-    'As a secondary capability, I design and deploy AI assistants, WhatsApp workflows, and rapid web/data systems for businesses and healthcare teams.',
+    'I help startups move from idea to a testable MVP, combining product design, full-stack development, and practical AI automation.',
 };
 
 export const CLINICAL_PROCEDURES = [
@@ -421,21 +421,21 @@ export const CLINICAL_PROCEDURES = [
   'BLS / ALS Protocols',
 ] as const;
 
-export const AI_SAFETY_GUARDRAILS = [
+export const RELIABILITY_GUARDRAILS = [
   {
-    title: 'Human-in-the-Loop Escalation',
+    title: 'Human Review & Escalation',
     description:
-      'Urgent clinical inquiries, edge cases, and high-stakes decisions escalate immediately to human staff instead of guessing.',
+      'High-stakes actions, low-confidence outputs, and edge cases route to a person with context—never silent auto-approval.',
   },
   {
-    title: 'Grounded RAG Retrieval',
+    title: 'Grounded Data & Sources',
     description:
-      'Assistant responses stay anchored to verified clinic SOPs, service catalogs, and approved internal documentation to minimize hallucinations.',
+      'Assistants and workflows answer from approved product data, docs, and records, with clear boundaries when information is missing.',
   },
   {
-    title: 'Privacy & Audit Boundaries',
+    title: 'Access, Privacy & Audit Boundaries',
     description:
-      'Minimal retention in chat logs, role-scoped API credentials, and structured handoff trails aligned with operational governance.',
+      'Role-scoped credentials, minimal data retention, and structured action logs keep automation accountable and easy to trace.',
   },
 ] as const;
 
@@ -475,8 +475,8 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
       'Design responsive Figma wireframes, high-contrast clinical UIs, and reusable design systems.',
       'Prototype and usability-test mobile-first workflows tailored for busy frontline teams.',
     ],
-    cvPath: '/cv/ritji-ishaku-ux-ui-design.pdf',
-    cvLabel: 'Download UX/UI CV',
+    cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
+    cvLabel: 'Download Available CV',
     skills: [
       'UX Research',
       'Information Architecture',
@@ -558,8 +558,8 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
       'Ship functional health-tech or B2B MVPs rapidly with Python, Streamlit, REST APIs, and modern tooling.',
       'Connect web frontends cleanly with forms, booking flows, CRMs, and webhook-driven backends.',
     ],
-    cvPath: '/cv/ritji-ishaku-software-engineering.pdf',
-    cvLabel: 'Download Software Engineering CV',
+    cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
+    cvLabel: 'Download Available CV',
     skills: [
       'TypeScript',
       'Astro',
@@ -628,21 +628,21 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
     ],
   },
   {
-    slug: 'ai-automation',
-    title: 'AI Automation & Intelligent Workflows',
-    shortTitle: 'AI Automation',
-    tagline: 'LLMs, Agents & Workflows',
+    slug: 'product-engineering',
+    title: 'Product Engineering & Rapid MVPs',
+    shortTitle: 'Product Engineering',
+    tagline: 'Design, Build & Automate',
     accentColor: 'violet',
-    availabilityBadge: 'Available for AI Agent & Workflow Builds',
-    heroHeadline: 'AI Automation & Intelligent Workflows',
+    availabilityBadge: 'Available for Startup MVP Builds',
+    heroHeadline: 'From idea to a working MVP in weeks, not months.',
     positioningSummary:
-      'I build reliable LLM assistants, WhatsApp/Telegram bots, and automated workflows for businesses and healthcare teams—backed by custom web, data, and UI engineering.',
+      'Software engineer who designs in Figma and builds AI-powered automations to support focused, maintainable MVP launches.',
     homeDescription:
-      'As a secondary capability, I design and deploy AI assistants, WhatsApp workflows, and rapid web/data systems for businesses and healthcare teams.',
+      'Design in Figma, build the full-stack product, and wire in AI automations—ship a production-ready MVP fast.',
     services: [
-      'Deploy 24/7 WhatsApp and Telegram AI assistants for customer inquiries, lead capture, triage, and appointment booking.',
-      'Build grounded RAG knowledge assistants over company SOPs, documents, and internal policies—minimizing hallucinations.',
-      'Automate repetitive operations—intake, follow-ups, CRM/Airtable syncing, and reporting—using n8n, LangGraph, and custom APIs.',
+      'Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in real user goals—so the build starts with clarity, not guesswork.',
+      'Full-Stack MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.',
+      'AI Automation & Workflows: Reliable agents, RAG assistants, and ops automations (WhatsApp, CRM, internal tools) built into the product from day one.',
     ],
     certification: {
       title: 'AI Automation Engineer — Build LLM Apps and AI Agents',
@@ -650,23 +650,41 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
       details:
         'Hands-on certification covering LLM apps, RAG (ChromaDB & FAISS), n8n workflows, LangChain, LangGraph, CrewAI multi-agent systems, WhatsApp Business API, and production deployment.',
     },
-    cvPath: 'https://ritjiishaku.vercel.app/cv/ritji-ishaku-ai-automation-cv.pdf',
+    cvPath: '/cv/ritji-ishaku-ai-automation-cv.pdf',
     cvLabel: 'Download AI Automation CV',
     skills: [
+      'Figma',
+      'Product Design & Prototyping',
+      'TypeScript',
+      'Astro / Next.js',
+      'Python',
+      'APIs & Webhooks',
+      'Supabase / Postgres',
       'OpenAI API',
-      'n8n',
-      'LangChain',
-      'LangGraph',
-      'CrewAI',
-      'Flowise',
-      'RAG & ChromaDB',
-      'FAISS',
-      'WhatsApp Business API',
-      'Telegram Bot API',
-      'Make & Zapier',
-      'Prompt Engineering',
+      'LangChain / LangGraph',
+      'n8n & Workflow Automation',
+      'RAG (ChromaDB / FAISS)',
+      'WhatsApp / Telegram Bots',
     ],
     projects: [
+      {
+        slug: 'end-to-end-mvp-cms-platform',
+        title: 'End-to-End Product MVP & Self-Hosted CMS',
+        summary:
+          'A launched web product built from Figma design system to full-stack Astro/Supabase application, with an automated CMS and contact workflow—design, build, and automation in one delivery.',
+        problem:
+          'A multidisciplinary practice needed one credible web product serving clinical visitors and startup founders without hardcoded pages or manual PDF swaps.',
+        solution:
+          'Designed the typographic system, layouts, and user flows in Figma (Playfair Display + DM Sans, light-only tokens), built the server-rendered Astro + TypeScript app with Supabase Auth, Postgres, and Storage, and wired a session-protected /admin CMS with live content overrides, automated image/CV uploads, and WhatsApp/contact handoff.',
+        result:
+          'Launched at ritjiishaku.com as a maintainable MVP where copy, case studies, blog posts, and CV PDFs are published through the CMS with no redeploy—proving the full Figma → full-stack build → automation → launch workflow.',
+        role: 'Product Engineer',
+        timeline: '4 Weeks',
+        tags: ['Figma', 'Product Design', 'Astro', 'TypeScript', 'Supabase', 'Workflow Automation', 'Vercel'],
+        coverImage: '/images/projects/mvp-end-to-end.svg',
+        liveUrl: SITE_CONFIG.siteUrl,
+        githubUrl: SITE_CONFIG.github,
+      },
       {
         slug: 'whatsapp-clinic-receptionist-bot',
         title: '24/7 AI WhatsApp Clinic Receptionist & Triage Bot',
@@ -677,14 +695,11 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
         solution:
           'Built a conversational workflow connecting WhatsApp Business API, structured LLM function calling, and calendar/CRM webhooks with clear escalation paths to human staff.',
         result:
-          'Continuous 24/7 response coverage for routine booking and clinic inquiries while keeping staff focused on in-person care.',
+          'Designed to provide continuous 24/7 coverage for routine booking and clinic inquiries while reducing repetitive front-desk work.',
         role: 'AI Automation Engineer',
         timeline: '3 Weeks',
         tags: ['WhatsApp API', 'n8n', 'OpenAI API', 'Healthcare Automation'],
         coverImage: '/images/projects/ai-whatsapp-bot.svg',
-        liveUrl: 'https://demo.ritjiishaku.com/ai-assistant',
-        githubUrl: 'https://github.com/ritjiishaku/ai-automation-workflows',
-        videoUrl: 'https://www.loom.com/share/sample-walkthrough-id',
       },
       {
         slug: 'multi-agent-rag-assistant',
@@ -712,7 +727,7 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
         solution:
           'Engineered branching n8n workflows with error handling, CRM/Airtable synchronization, and scheduled reminder triggers.',
         result:
-          'Eliminates repetitive manual data entry and creates consistent post-visit touchpoints across the patient lifecycle.',
+          'Designed to reduce repetitive manual data entry and support consistent post-visit touchpoints across the patient lifecycle.',
         role: 'Workflow Automation Engineer',
         timeline: '2 Weeks',
         tags: ['n8n', 'Airtable', 'Webhooks', 'Workflow Automation'],
@@ -737,8 +752,8 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
       'Build document chunking, metadata extraction, and vector indexing workflows for AI/RAG readiness.',
       'Create operational reports for bookings, sales, utilization, no-shows, and service quality.',
     ],
-    cvPath: '/cv/ritji-ishaku-data-engineering.pdf',
-    cvLabel: 'Download Data Engineering CV',
+    cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
+    cvLabel: 'Download Available CV',
     skills: [
       'Python',
       'SQL',
@@ -777,7 +792,7 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
         solution:
           'Built a reproducible preprocessing pipeline handling text extraction, semantic chunk sizing, metadata tagging, and incremental indexing into ChromaDB and FAISS.',
         result:
-          'Improved retrieval precision and traceability across downstream RAG assistants.',
+          'Designed to support improved retrieval precision and traceability across downstream RAG assistants.',
         role: 'Data & AI Infrastructure Engineer',
         timeline: '2 Weeks',
         tags: ['Python', 'ChromaDB', 'FAISS', 'Data Preprocessing'],
