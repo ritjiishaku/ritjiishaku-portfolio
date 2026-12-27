@@ -1,7 +1,6 @@
 ---
 import { SITE_CONFIG, type TechnicalTrack } from '../../data/portfolio';
 import type { SiteSettings } from '../../lib/content';
-import { getWhatsAppUrl } from '../../lib/contact';
 
 interface Props {
   site?: SiteSettings;
@@ -21,17 +20,14 @@ const {
   },
   minimalTrack = false,
 } = Astro.props;
-const whatsappUrl = getWhatsAppUrl(site.whatsappUrl, 'Hi Ritji, I visited your portfolio and would like to connect.');
 ---
 
 <footer class:list={['bg-navy-deep px-5 md:px-8 text-white border-t border-white/10', minimalTrack ? 'py-6' : 'py-12']}>
   {minimalTrack ? (
     <div class="max-w-container mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px]">
       <nav aria-label="Connect" class="flex flex-wrap items-center justify-center gap-5">
-        <a href={`mailto:${site.email}`} class="text-white/70 hover:text-teal-300 transition-colors">Email</a>
         <a href={site.linkedinUrl} target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-teal-300 transition-colors">LinkedIn</a>
         <a href={SITE_CONFIG.github} target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-teal-300 transition-colors">GitHub</a>
-        <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="text-white/70 hover:text-teal-300 transition-colors">Chat on WhatsApp</a>
       </nav>
       <span class="text-[12px] text-white/60">© 2026 {site.name}. All rights reserved.</span>
     </div>
@@ -63,26 +59,6 @@ const whatsappUrl = getWhatsAppUrl(site.whatsappUrl, 'Hi Ritji, I visited your p
               </a>
             </li>
             <li>
-              <a href="/works/ux-ui" class="text-white/70 hover:text-teal-300 transition-colors">
-                UX/UI Design
-              </a>
-            </li>
-            <li>
-              <a href="/works/software-engineering" class="text-white/70 hover:text-teal-300 transition-colors">
-                Software Engineering
-              </a>
-            </li>
-            <li>
-              <a href="/works/product-engineering" class="text-white/70 hover:text-teal-300 transition-colors">
-                Product Engineering
-              </a>
-            </li>
-            <li>
-              <a href="/works/data-engineering" class="text-white/70 hover:text-teal-300 transition-colors">
-                Data Engineering
-              </a>
-            </li>
-            <li>
               <a href="/#contact" class="text-white/70 hover:text-teal-300 transition-colors">
                 Contact
               </a>
@@ -95,12 +71,6 @@ const whatsappUrl = getWhatsAppUrl(site.whatsappUrl, 'Hi Ritji, I visited your p
             Connect
           </div>
           <div class="flex md:justify-end flex-wrap gap-5 text-[13px] font-body">
-            <a
-              href={`mailto:${site.email}`}
-              class="text-white/70 hover:text-teal-300 transition-colors"
-            >
-              Email
-            </a>
             <a
               href={site.linkedinUrl}
               target="_blank"
@@ -117,28 +87,12 @@ const whatsappUrl = getWhatsAppUrl(site.whatsappUrl, 'Hi Ritji, I visited your p
             >
               GitHub
             </a>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="text-white/70 hover:text-teal-300 transition-colors"
-            >
-              Chat on WhatsApp
-            </a>
           </div>
-          <p class="text-[12px] text-white/60 font-body mt-3">
-            <a href={site.siteUrl} class="hover:text-teal-300 transition-colors">
-              {site.siteUrl.replace('https://', '')}
-            </a>
-          </p>
         </div>
       </div>
 
-      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[12px] text-white/60 font-body">
+      <div class="pt-6 text-[12px] text-white/60 font-body">
         <span>© 2026 {site.name}. All rights reserved.</span>
-        <a href="/" class="hover:text-white/80 transition-colors">
-          Back to Clinical Profile
-        </a>
       </div>
     </div>
   )}

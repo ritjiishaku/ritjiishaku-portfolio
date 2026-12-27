@@ -2,7 +2,7 @@
 import { SITE_CONFIG } from '../../data/portfolio';
 import type { TechnicalTrack } from '../../data/portfolio';
 import type { SiteSettings } from '../../lib/content';
-import { getMailtoUrl, getWhatsAppUrl } from '../../lib/contact';
+import { getMailtoUrl } from '../../lib/contact';
 
 interface Props {
   solid?: boolean;
@@ -34,11 +34,10 @@ const navLinks = track
     ]
   : [
       { name: 'Clinical Profile', href: '/' },
-      { name: 'Experience', href: '/#roadmap' },
+      { name: 'Experience', href: '/#clinical-experience' },
+      { name: 'Career Direction', href: '/#roadmap' },
       { name: 'Writing', href: '/blog' },
     ];
-const whatsappBase = site.whatsappUrl || SITE_CONFIG.whatsappUrl;
-const whatsappUrl = getWhatsAppUrl(whatsappBase, 'Hi Ritji, I visited your portfolio and would like to connect.');
 const primaryCtaLabel = track ? 'Discuss a project' : 'Discuss a role';
 const primaryCtaSubject = track ? 'Project Inquiry — Ritji Ishaku' : 'Clinical Role Inquiry — Ritji Ishaku';
 const primaryCtaUrl = getMailtoUrl(SITE_CONFIG.email, primaryCtaSubject);
@@ -98,14 +97,6 @@ const primaryCtaUrl = getMailtoUrl(SITE_CONFIG.email, primaryCtaSubject);
           >
             {primaryCtaLabel}
           </a>
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center justify-center px-3.5 py-2.5 min-h-[42px] rounded-[8px] border border-white/25 bg-white/5 hover:bg-white/10 text-white/90 hover:text-white text-[13px] font-medium font-body transition-colors whitespace-nowrap"
-          >
-            Chat on WhatsApp
-          </a>
         </div>
       </div>
 
@@ -144,14 +135,6 @@ const primaryCtaUrl = getMailtoUrl(SITE_CONFIG.email, primaryCtaSubject);
           class="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[14px] font-medium font-body mobile-cta-anim"
         >
           {primaryCtaLabel}
-        </a>
-        <a
-          href={whatsappUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="w-full inline-flex items-center justify-center px-6 py-3.5 min-h-[48px] rounded-[8px] border border-white/25 bg-white/5 hover:bg-white/10 text-white/90 hover:text-white text-[14px] font-medium font-body transition-colors"
-        >
-          Chat on WhatsApp
         </a>
       </div>
     </div>

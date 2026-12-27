@@ -29,9 +29,9 @@ const clinicalPosts = await getPosts({ category: 'clinical' });
   <ClinicalSnapshot profile={profile} />
   <ClinicalScope profile={profile} />
   <ClinicalMilestone profile={profile} />
-  <CareerRoadmap profile={profile} />
   <ClinicalExperience profile={profile} />
   <ClinicalEducation profile={profile} />
+  <CareerRoadmap profile={profile} />
   <BeyondClinical profile={profile} tracks={tracks} />
   <FlexibleContent fields={profile.customFields} sections={profile.customSections} />
   <LatestWriting category="clinical" posts={clinicalPosts} heading="Clinical notes & briefings" className="bg-white border-t border-slate-200" />

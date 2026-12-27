@@ -378,34 +378,29 @@ export const activeProfile: ClinicalProfile = {
       'Bayelsa State Ministry of Health',
     ],
   },
-  timelineHeading: 'Clinical & Academic Trajectory.',
+  timelineHeading: 'Career Direction.',
   timelineSubtext:
-    'Clinical anaesthesia, emergency response, and healthcare systems.',
+    'A focused view of planned specialty development and the role areas I intend to pursue.',
   timeline: [
-    {
-      phase: 'Experience',
-      title: 'Site Medic — Industrial, Construction & Oil & Gas Operations',
-      description:
-        '7+ years delivering frontline clinical care, trauma stabilization, occupational health, and emergency preparedness across diverse, high-risk environments.',
-      highlights: [
-        'Sterling Oil Exploration & Energy Production Co. Ltd. (June 2025 — Present): 24/7 emergency response, air/sea medevac coordination, BLS/ALS protocols, and OSHA/IMCA/SOLAS-compliant EMR.',
-        'Onshore Construction Company Pvt. Ltd. (OCCPL Clinic, Lekki FTZ, Dec 2021 — May 2025): Continuous clinical support, trauma stabilization, and occupational health.',
-        'Famous Hospital, Ibeju-Lekki (Apr 2021 — Dec 2021) & Magani Clinic, Bauchi (Sept 2019 — Oct 2020): Acute and chronic hospital ward care.',
-      ],
-      status: 'current',
-    },
     {
       phase: '2028–2029',
       title: 'Post-Basic Nurse Anaesthesia Training',
       description:
-        'Planned 18-month specialty training in Northern Nigeria at Jos University Teaching Hospital, Jos, Plateau State.',
+        'Planned specialty training in Northern Nigeria, subject to admission and program confirmation.',
       status: 'upcoming',
     },
     {
-      phase: 'Postgraduate',
-      title: 'BNSc / MSc Health Informatics & PhD',
+      phase: 'Following specialty training',
+      title: 'Offshore & High-Acuity Clinical Roles',
       description:
-        'Focusing on AI applications in perioperative and critical care.',
+        'Interested in offshore and remote-site roles that match my anaesthesia, emergency-care, and industrial clinical experience. Required licences and certifications remain employer and contract dependent.',
+      status: 'upcoming',
+    },
+    {
+      phase: 'Long-term study',
+      title: 'Clinical or Health Systems MSc',
+      description:
+        'Potential postgraduate study may include perioperative/critical care, occupational or public health, or health systems—selected based on relevance and accreditation.',
       status: 'future',
     },
   ],

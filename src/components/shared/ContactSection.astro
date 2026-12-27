@@ -29,7 +29,6 @@ const email = site.email || SITE_CONFIG.email;
 const hireMeHref = getMailtoUrl(email, emailSubject || `${heading} — Ritji Ishaku`);
 const whatsappBase = site.whatsappUrl || SITE_CONFIG.whatsappUrl;
 const whatsappHref = getWhatsAppUrl(whatsappBase, whatsappMessage);
-const whatsappDisplay = site.whatsappDisplay || SITE_CONFIG.whatsappDisplay;
 ---
 
 <section id="contact" aria-label="Contact Ritji Ishaku" class="bg-off-white py-14 md:py-16 px-5 md:px-8 border-t border-slate-200">
@@ -68,11 +67,6 @@ const whatsappDisplay = site.whatsappDisplay || SITE_CONFIG.whatsappDisplay;
           {buttonLabel}
         </a>
       </div>
-      <p class="text-[13px] text-muted font-body mt-3">
-        <a href={hireMeHref} class="hover:text-teal-700 transition-colors">{email}</a>
-        <span aria-hidden="true" class="mx-2 text-slate-300">·</span>
-        {whatsappDisplay}
-      </p>
     </div>
   </div>
 </section>

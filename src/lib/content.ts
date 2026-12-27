@@ -90,6 +90,28 @@ function mapSiteSettings(row: any): SiteSettings {
 }
 
 function mapClinicalProfile(row: any): ClinicalProfile {
+  const cmsTimeline = safeJson(row.timeline, DEFAULT_PROFILE.timeline);
+  const hasLegacyTrajectory =
+    Array.isArray(cmsTimeline) &&
+    cmsTimeline.some(
+      (step: any) =>
+        step?.phase === 'Experience' ||
+        /Residency|BNSc \/ MSc Health Informatics/i.test(String(step?.title ?? ''))
+    );
+  const cmsEducation = safeJson(row.education, DEFAULT_PROFILE.education);
+  const hasLegacyEducation =
+    Array.isArray(cmsEducation) &&
+    cmsEducation.some(
+      (item: any) =>
+        /Registered Nurse Anaesthetist|RN, RNA/i.test(String(item?.title ?? ''))
+    );
+  const cmsTimelineHeading = String(row.timeline_heading ?? '');
+  const cmsTimelineSubtext = String(row.timeline_subtext ?? '');
+  const hasLegacyTimelineHeading =
+    /From Frontline|Nurse Anaesthesia & Health AI|Clinical & Academic Trajectory/i.test(cmsTimelineHeading);
+  const hasLegacyTimelineSubtext =
+    /leading into specialty|nurse anaesthesia residency|critical care informatics/i.test(cmsTimelineSubtext);
+
   return {
     brandSubtitle: publicProfileText(row.active_title ?? row.brand_subtitle, DEFAULT_PROFILE.brandSubtitle),
     roleLabel: publicProfileText(row.role_label ?? row.active_title, DEFAULT_PROFILE.roleLabel),
@@ -107,12 +129,12 @@ function mapClinicalProfile(row: any): ClinicalProfile {
     testimonial: mapTestimonial(row.testimonial),
     snapshot: publicProfileData(row.snapshot_cards, DEFAULT_PROFILE.snapshot),
     scope: DEFAULT_PROFILE.scope,
-    education: safeJson(row.education, DEFAULT_PROFILE.education),
+    education: hasLegacyEducation ? DEFAULT_PROFILE.education : cmsEducation,
     experience: safeJson(row.clinical_experience, DEFAULT_PROFILE.experience),
     milestone: safeJson(row.featured_milestone, DEFAULT_PROFILE.milestone),
-    timelineHeading: row.timeline_heading ?? DEFAULT_PROFILE.timelineHeading,
-    timelineSubtext: row.timeline_subtext ?? DEFAULT_PROFILE.timelineSubtext,
-    timeline: safeJson(row.timeline, DEFAULT_PROFILE.timeline),
+    timelineHeading: hasLegacyTimelineHeading ? DEFAULT_PROFILE.timelineHeading : (row.timeline_heading ?? DEFAULT_PROFILE.timelineHeading),
+    timelineSubtext: hasLegacyTimelineSubtext ? DEFAULT_PROFILE.timelineSubtext : (row.timeline_subtext ?? DEFAULT_PROFILE.timelineSubtext),
+    timeline: hasLegacyTrajectory ? DEFAULT_PROFILE.timeline : cmsTimeline,
     beyondClinicalIntro: row.beyond_clinical_intro ?? DEFAULT_PROFILE.beyondClinicalIntro,
     customFields: safeJson(row.custom_fields, []),
     customSections: safeJson(row.custom_sections, []),
