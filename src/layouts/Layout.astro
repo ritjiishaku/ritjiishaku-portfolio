@@ -148,7 +148,7 @@ const personSchema = {
     <main id="main-content">
       <slot />
     </main>
-    <Footer site={site} tracks={Astro.locals.content?.tracks} minimalTrack={Boolean(trackPage)} />
+    <Footer site={site} minimalTrack={Boolean(trackPage)} />
 
     <script>
       const observer = new IntersectionObserver(
