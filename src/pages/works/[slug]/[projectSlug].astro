@@ -69,7 +69,17 @@ function toEmbedUrl(url: string): string {
     <div class="max-w-container mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <div class="lg:col-span-7 space-y-6">
         {project.coverImage && (
-          <img src={project.coverImage} alt={project.title + ' cover'} class="w-full rounded-[14px] border border-slate-200 bg-white object-cover" loading="eager" />
+          <div class="space-y-2">
+            <a href={project.coverImage} target="_blank" rel="noopener noreferrer" class="block group" aria-label={`Open ${project.title} cover image full size`}>
+              <img
+                src={project.coverImage}
+                alt={project.title + ' cover'}
+                class:list={['w-full aspect-video rounded-[14px] border border-slate-200 bg-white object-cover object-top transition-colors', theme.hoverBorder]}
+                loading="eager"
+              />
+            </a>
+            <p class="text-[12px] text-muted font-body">Hero &amp; navigation preview · Click to open original</p>
+          </div>
         )}
 
         <div class="bg-white border border-slate-200 rounded-[14px] p-6 md:p-7 space-y-5">
@@ -97,11 +107,27 @@ function toEmbedUrl(url: string): string {
         )}
 
         {project.galleryImages && project.galleryImages.length > 0 && (
-          <div class="bg-white border border-slate-200 rounded-[14px] p-5">
-            <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-navy mb-3 font-body">Screenshots</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="bg-white border border-slate-200 rounded-[14px] p-5 md:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-navy font-body">Screenshots &amp; Full-Page Previews</p>
+              <span class="text-[12px] text-muted font-body">Click any image to open full size ↗</span>
+            </div>
+            <div class="grid grid-cols-1 gap-6">
               {project.galleryImages.map((img, i) => (
-                <img src={img} alt={`${project.title} screenshot ${i + 1}`} loading="lazy" class="w-full h-52 object-cover rounded-[10px] border border-slate-200 bg-slate-50" />
+                <figure class="space-y-2">
+                  <a href={img} target="_blank" rel="noopener noreferrer" class="block group" aria-label={`Open ${project.title} preview ${i + 1} full size`}>
+                    <img
+                      src={img}
+                      alt={`${project.title} preview ${i + 1}`}
+                      loading="lazy"
+                      class="w-full h-auto rounded-[10px] border border-slate-200 bg-slate-50 group-hover:border-slate-300 transition-colors"
+                    />
+                  </a>
+                  <figcaption class="flex items-center justify-between text-[12px] text-muted font-body">
+                    <span>{img.toLowerCase().endsWith('.svg') ? 'Vector mockup (SVG)' : 'High-res full-page screenshot (PNG)'}</span>
+                    <a href={img} target="_blank" rel="noopener noreferrer" class:list={['font-medium hover:underline', theme.accentText]}>Open original ↗</a>
+                  </figcaption>
+                </figure>
               ))}
             </div>
           </div>

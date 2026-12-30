@@ -313,6 +313,37 @@ export const CLINICAL_EXPERIENCE: ClinicalExperienceItem[] = [
       'Managed medical inventories, maintained compliant clinical records, and collaborated with multidisciplinary QHSE teams to uphold site safety standards.',
     ],
   },
+  {
+    role: 'Staff Nurse',
+    organization: 'Famous Hospital, Ibeju-Lekki, Lagos',
+    period: 'Apr 2021 – Dec 2021 · Lagos · On-site',
+    highlights: [
+      'Managed acute and chronic patient care in an inpatient and outpatient clinical setting.',
+      'Performed wound care, aseptic dressing, and infection control procedures.',
+      'Administered medications, monitored treatment-plan adherence, and educated patients on recovery and disease prevention.',
+    ],
+  },
+  {
+    role: 'Staff Nurse',
+    organization: 'Magani Clinic, Bauchi',
+    period: 'Sept 2019 – Oct 2020 · Bauchi · On-site',
+    highlights: [
+      'Conducted patient assessments and vital-sign monitoring across primary care clinics.',
+      'Administered medications and assisted clinicians with diagnostic procedures.',
+      'Educated patients on chronic disease management and treatment adherence.',
+    ],
+  },
+  {
+    role: 'Student Nurse — Rotational Clinical Placements',
+    organization: 'College of Nursing Mkar Clinical Rotations',
+    period: '2014 – 2016 · Benue State',
+    summary: 'Rotational placements across general, psychiatric, and rehabilitation healthcare settings.',
+    highlights: [
+      'NKST Rehabilitation Centre, Mkar',
+      'General Hospital, Gboko & Comprehensive Health Centre, Gboko',
+      'Federal Medical Centre, Makurdi – Psychiatric Unit',
+    ],
+  },
 ];
 
 /**
@@ -454,175 +485,6 @@ export const SUPPORTING_CAPABILITIES = [
 
 export const TECHNICAL_TRACKS: TechnicalTrack[] = [
   {
-    slug: 'ux-ui',
-    title: 'UX/UI Design',
-    shortTitle: 'UX/UI Design',
-    tagline: 'Product & Clinical UX',
-    accentColor: 'rose',
-    availabilityBadge: 'Available for UX/UI & Product Design',
-    heroHeadline: 'Human-Centered Interfaces Built for High-Stakes Clarity.',
-    positioningSummary:
-      'I design calm, intuitive digital products and clinical interfaces grounded in real frontline workflows—eliminating cognitive friction for nurses, clinicians, and busy operational teams.',
-    homeDescription:
-      'Designing friction-free clinical interfaces, patient journeys, and web product systems.',
-    services: [
-      'Audit clinic or SaaS user journeys to eliminate intake, booking, and onboarding friction.',
-      'Design responsive Figma wireframes, high-contrast clinical UIs, and reusable design systems.',
-      'Prototype and usability-test mobile-first workflows tailored for busy frontline teams.',
-    ],
-    cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
-    cvLabel: 'Download Available CV',
-    skills: [
-      'UX Research',
-      'Information Architecture',
-      'Wireframing & Prototyping',
-      'Design Systems',
-      'Figma',
-      'Responsive Web UI',
-      'Clinical Workflow Mapping',
-      'Accessibility (WCAG)',
-      'Usability Testing',
-    ],
-    projects: [
-      {
-        slug: 'clinic-intake-ux-system',
-        title: 'Clinic Front-Desk & Patient Intake UX System',
-        summary:
-          'Mobile-first intake and triage interface designed for private clinics transitioning away from paper forms and ad-hoc WhatsApp threads.',
-        problem:
-          'Front-desk staff and nurses spent up to 20 minutes manually transcribing paper intake forms while juggling walk-in patients and WhatsApp inquiries.',
-        solution:
-          'Mapped the end-to-end ward and reception flow to design a three-step mobile intake flow and staff dashboard built around clear visual hierarchy and zero-training usability.',
-        result:
-          'Structured clinical intake screens ready for WhatsApp and web deployment, reducing perceived onboarding friction for non-technical clinic staff.',
-        role: 'Lead UX/UI Designer',
-        timeline: '4 Weeks',
-        tags: ['Clinical UX', 'Mobile-First UI', 'User Flows', 'Design System'],
-        coverImage: '/images/projects/ux-clinic-intake.svg',
-      },
-      {
-        slug: 'unified-clinical-brand-system',
-        title: 'Ritji Ishaku Unified Clinical & Technical Brand System',
-        summary:
-          'Editorial design system and multi-track information architecture unifying clinical credentials with four distinct technical disciplines.',
-        problem:
-          'Multidisciplinary practitioners often confuse recruiters and clients when clinical nursing credentials and software/AI portfolios compete on a single cluttered page.',
-        solution:
-          'Established a calm navy-and-off-white typographic system (Playfair Display + DM Sans) with subtle track-scoped accent tokens and progressive disclosure.',
-        result:
-          'Delivered a cohesive, responsive, server-rendered architecture that positions clinical authority first while guiding technical visitors into focused case studies.',
-        role: 'Product Designer & Frontend Architect',
-        timeline: '2 Weeks',
-        tags: ['Design Tokens', 'Typography', 'Information Architecture', 'Tailwind CSS'],
-        coverImage: '/images/projects/ux-brand-system.svg',
-        liveUrl: SITE_CONFIG.siteUrl,
-      },
-      {
-        slug: 'perioperative-readiness-ui',
-        title: 'Perioperative Checklist & Emergency Readiness UI',
-        summary:
-          'Tablet-friendly perioperative safety and remote clinic readiness checklist interface tailored for rapid pre-procedure verification.',
-        problem:
-          'Remote site clinics and busy surgical teams rely on dense paper checklists that are slow to audit under time pressure.',
-        solution:
-          'Designing a high-contrast, touch-friendly checklist prototype focused on airway readiness, medication verification, and rapid incident escalation.',
-        result:
-          'Interactive Figma prototype and usability walkthrough currently in production.',
-        role: 'Product & Clinical UX Designer',
-        timeline: 'In Progress',
-        tags: ['Healthcare UI', 'Prototyping', 'Airway Safety'],
-        coverImage: '/images/projects/ux-perioperative-checklist.svg',
-        status: 'coming-soon',
-      },
-    ],
-  },
-  {
-    slug: 'software-engineering',
-    title: 'Software Development & Engineering',
-    shortTitle: 'Software Engineering',
-    tagline: 'Full-Stack & Web Systems',
-    accentColor: 'indigo',
-    availabilityBadge: 'Available for Software & MVP Builds',
-    heroHeadline: 'Reliable Web Software & Lean MVPs Engineered to Ship.',
-    positioningSummary:
-      'I build fast, maintainable web applications and MVPs using modern TypeScript, Astro, Python, and agentic engineering workflows—translating operational bottlenecks into clean production software.',
-    homeDescription:
-      'Building fast, maintainable web applications, internal tools, and lean health-tech MVPs.',
-    services: [
-      'Build fast, SEO-ready web applications and conversion landing pages using Astro, TypeScript, and Tailwind.',
-      'Ship functional health-tech or B2B MVPs rapidly with Python, Streamlit, REST APIs, and modern tooling.',
-      'Connect web frontends cleanly with forms, booking flows, CRMs, and webhook-driven backends.',
-    ],
-    cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
-    cvLabel: 'Download Available CV',
-    skills: [
-      'TypeScript',
-      'Astro',
-      'JavaScript (ES6+)',
-      'HTML5 & CSS3',
-      'Tailwind CSS',
-      'Python',
-      'REST APIs',
-      'Streamlit & Gradio',
-      'Git & GitHub',
-      'Vercel Deployment',
-      'Agentic Coding',
-    ],
-    projects: [
-      {
-        slug: 'multi-track-portfolio-architecture',
-        title: 'Clinical & Multi-Track Portfolio + Custom CMS',
-        summary:
-          'Server-rendered Astro + TypeScript portfolio backed by Supabase (Auth, Postgres, Storage) with a custom /admin CMS for live copy, media, and PDF CV management.',
-        problem:
-          'Maintaining separate sites or hardcoded pages for clinical nursing and four technical tracks creates duplicated layouts and brittle updates.',
-        solution:
-          'Architected a typed data model with local defaults (src/data/portfolio.ts) and a Supabase CMS powering dynamic routes (/works/[slug]), modular Astro components, and Formspree/WhatsApp integrations.',
-        result:
-          'Server-rendered pages with clean URLs, fast loads, and effortless addition of new projects and CV assets via the /admin CMS.',
-        role: 'Full-Stack Web Engineer',
-        timeline: '2 Weeks',
-        tags: ['Astro', 'TypeScript', 'Tailwind CSS', 'Supabase', 'Vercel SSR'],
-        coverImage: '/images/projects/swe-portfolio-architecture.svg',
-        liveUrl: SITE_CONFIG.siteUrl,
-        githubUrl: SITE_CONFIG.github,
-      },
-      {
-        slug: 'health-business-mvp-builds',
-        title: 'Health & Business MVP Rapid Builds',
-        summary:
-          'End-to-end functional web prototypes and Streamlit/Gradio applications built through agentic coding workflows for early-stage founders.',
-        problem:
-          'Clinics and founders frequently stall between an operational idea and a testable software product due to slow, over-engineered build cycles.',
-        solution:
-          'Combined lean product scoping, API integration, and rapid full-stack prototyping to move from problem brief to deployed web interfaces quickly.',
-        result:
-          'Delivered four portfolio-ready production applications during intensive engineering certification and client sprints.',
-        role: 'MVP Software Engineer',
-        timeline: '8 Weeks',
-        tags: ['MVP Development', 'Python', 'Streamlit', 'API Integration'],
-        coverImage: '/images/projects/swe-mvp-builds.svg',
-      },
-      {
-        slug: 'clinic-scheduling-micro-app',
-        title: 'Clinic Scheduling & Notification Micro-App',
-        summary:
-          'Lightweight patient appointment portal with automated confirmation hooks and clinician schedule views for outpatient practices.',
-        problem:
-          'Small outpatient practices need clean web scheduling without paying for bloated enterprise EHR suites.',
-        solution:
-          'Building a TypeScript web frontend backed by webhook-driven calendar sync and automated patient reminders.',
-        result:
-          'Repository, architecture diagram, and live deployment walkthrough currently being finalized.',
-        role: 'Full-Stack Developer',
-        timeline: 'In Progress',
-        tags: ['TypeScript', 'Web App', 'REST APIs'],
-        coverImage: '/images/projects/swe-clinic-scheduling.svg',
-        status: 'coming-soon',
-      },
-    ],
-  },
-  {
     slug: 'product-engineering',
     title: 'Product Engineering & Rapid MVPs',
     shortTitle: 'Product Engineering',
@@ -681,134 +543,22 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
         githubUrl: SITE_CONFIG.github,
       },
       {
-        slug: 'whatsapp-clinic-receptionist-bot',
-        title: '24/7 AI WhatsApp Clinic Receptionist & Triage Bot',
+        slug: 'lafiyanku-ai-discharge-documentation',
+        title: 'Lafiyanku — AI Discharge Documentation for Nigerian Hospitals',
         summary:
-          'Automated WhatsApp Business assistant handling patient FAQs, appointment booking, and pre-visit reminders without overwhelming front-desk staff.',
+          'AI-powered clinical discharge documentation platform generating FMOH-aligned discharge summaries and patient-friendly instructions in English, Hausa, Yoruba, and Igbo.',
         problem:
-          'Private clinics lose patients and revenue daily when WhatsApp messages go unanswered after hours or appointments are forgotten without automated reminders.',
+          'Hospital discharge summaries are often English-only, clinically dense, and inconsistent across clinicians—leaving patients unclear on home care while paper records leave incomplete audit trails.',
         solution:
-          'Built a conversational workflow connecting WhatsApp Business API, structured LLM function calling, and calendar/CRM webhooks with clear escalation paths to human staff.',
+          'Built a Next.js, TypeScript, and Supabase (Postgres) web platform generating standardized FMOH-aligned discharge summaries in four Nigerian languages with immutable digital audit logs, NDPR safeguards, and 3G/Android 8+ compatibility.',
         result:
-          'Designed to provide continuous 24/7 coverage for routine booking and clinic inquiries while reducing repetitive front-desk work.',
-        role: 'AI Automation Engineer',
-        timeline: '3 Weeks',
-        tags: ['WhatsApp API', 'n8n', 'OpenAI API', 'Healthcare Automation'],
-        coverImage: '/images/projects/ai-whatsapp-bot.svg',
-      },
-      {
-        slug: 'multi-agent-rag-assistant',
-        title: 'Multi-Agent Knowledge & Operations Assistant (RAG)',
-        summary:
-          'Role-based multi-agent workflow paired with vector-indexed SOP documents for fast, grounded operational and clinical policy retrieval.',
-        problem:
-          'Teams waste time searching scattered PDFs, Google Docs, and chat logs for protocol answers and standard operating procedures.',
-        solution:
-          'Implemented document chunking and semantic indexing in ChromaDB/FAISS orchestrated via LangGraph/CrewAI role-based agents with strict context boundaries.',
-        result:
-          'Delivered as a deployed capstone-grade AI system demonstrating grounded retrieval, memory management, and automated reporting.',
-        role: 'AI Systems Architect',
-        timeline: '2 Weeks (Capstone)',
-        tags: ['LangGraph', 'CrewAI', 'ChromaDB', 'RAG'],
-        coverImage: '/images/projects/ai-multi-agent-rag.svg',
-      },
-      {
-        slug: 'patient-intake-followup-engine',
-        title: 'Automated Patient Intake & Follow-Up Engine',
-        summary:
-          'End-to-end n8n automation linking digital intake forms, Airtable/Google Sheets records, and timed post-visit follow-up sequences.',
-        problem:
-          'Manual follow-ups happen only when staff remember, leaving patients disconnected after their initial consultation.',
-        solution:
-          'Engineered branching n8n workflows with error handling, CRM/Airtable synchronization, and scheduled reminder triggers.',
-        result:
-          'Designed to reduce repetitive manual data entry and support consistent post-visit touchpoints across the patient lifecycle.',
-        role: 'Workflow Automation Engineer',
-        timeline: '2 Weeks',
-        tags: ['n8n', 'Airtable', 'Webhooks', 'Workflow Automation'],
-        coverImage: '/images/projects/ai-intake-engine.svg',
-      },
-    ],
-  },
-  {
-    slug: 'data-engineering',
-    title: 'Data Engineering',
-    shortTitle: 'Data Engineering',
-    tagline: 'Pipelines & Clinical Analytics',
-    accentColor: 'emerald',
-    availabilityBadge: 'Available for Data Pipeline & Analytics Work',
-    heroHeadline: 'Structured Pipelines Turning Operational Noise into Insight.',
-    positioningSummary:
-      'I build clean data ingestion pipelines, structured schemas, and operational reporting workflows so healthcare and service teams can track utilization, bottlenecks, and outcomes reliably.',
-    homeDescription:
-      'Structuring ingestion pipelines, relational schemas, and operational reporting for decision-making.',
-    services: [
-      'Build ETL/ELT pipelines for healthcare and service businesses, syncing APIs, forms, Airtable, and spreadsheets.',
-      'Build document chunking, metadata extraction, and vector indexing workflows for AI/RAG readiness.',
-      'Create operational reports for bookings, sales, utilization, no-shows, and service quality.',
-    ],
-    cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
-    cvLabel: 'Download Available CV',
-    skills: [
-      'Python',
-      'SQL',
-      'ETL / ELT Pipelines',
-      'Data Modeling',
-      'Vector Indexing (ChromaDB / FAISS)',
-      'API Data Ingestion',
-      'Airtable & Google Sheets Sync',
-      'Data Quality & Validation',
-      'Operational Dashboards',
-    ],
-    projects: [
-      {
-        slug: 'clinical-intake-utilization-pipeline',
-        title: 'Clinical Intake & Appointment Utilization Pipeline',
-        summary:
-          'Automated ingestion and normalization pipeline converting fragmented clinic booking logs and intake submissions into structured reporting tables.',
-        problem:
-          'Clinics operating on WhatsApp and paper records have zero visibility into no-show rates, peak demand hours, or service-line retention.',
-        solution:
-          'Designed an automated extraction and validation workflow normalizing intake timestamps, visit types, and follow-up statuses into a unified tabular store.',
-        result:
-          'Gives clinic leads actionable visibility into service utilization and missed-appointment patterns without manual spreadsheet compilation.',
-        role: 'Data Pipeline Engineer',
-        timeline: '3 Weeks',
-        tags: ['ETL', 'Data Normalization', 'Python', 'Operational Analytics'],
-        coverImage: '/images/projects/data-intake-pipeline.svg',
-      },
-      {
-        slug: 'document-chunking-embedding-pipeline',
-        title: 'Unstructured Document Chunking & Embedding Pipeline',
-        summary:
-          'Ingestion pipeline transforming clinical SOPs, operational manuals, and knowledge bases into clean, metadata-tagged vector embeddings.',
-        problem:
-          'Raw PDFs and multi-section guides degrade AI retrieval accuracy when split arbitrarily without metadata preservation.',
-        solution:
-          'Built a reproducible preprocessing pipeline handling text extraction, semantic chunk sizing, metadata tagging, and incremental indexing into ChromaDB and FAISS.',
-        result:
-          'Designed to support improved retrieval precision and traceability across downstream RAG assistants.',
-        role: 'Data & AI Infrastructure Engineer',
-        timeline: '2 Weeks',
-        tags: ['Python', 'ChromaDB', 'FAISS', 'Data Preprocessing'],
-        coverImage: '/images/projects/data-embedding-pipeline.svg',
-      },
-      {
-        slug: 'perioperative-surveillance-schema',
-        title: 'Perioperative & Site-Health Surveillance Schema',
-        summary:
-          'Normalized SQL/warehouse data model tracking clinical readiness metrics, occupational incidents, and perioperative safety indicators.',
-        problem:
-          'Field medical teams and clinical departments often track compliance and readiness metrics across disconnected spreadsheets.',
-        solution:
-          'Modeling a normalized relational schema with automated validation checks and KPI views for readiness audits.',
-        result:
-          'Schema ERD, SQL models, and benchmark documentation currently in progress.',
-        role: 'Data Modeler',
-        timeline: 'In Progress',
-        tags: ['SQL', 'Data Modeling', 'Healthcare Data'],
-        coverImage: '/images/projects/data-surveillance-schema.svg',
-        status: 'coming-soon',
+          'Live production healthcare AI platform delivering accessible multilingual discharge instructions and 100% digital audit trails across low-bandwidth clinical environments.',
+        role: 'Founder & Product Engineer',
+        timeline: 'Production',
+        tags: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS', 'Healthcare AI', 'NDPR Compliant'],
+        coverImage: '/images/projects/lafiyanku-hero-navbar.svg',
+        liveUrl: 'https://lafiyanku.vercel.app/',
+        githubUrl: 'https://github.com/ritjiishaku/lafiyanku',
       },
     ],
   },

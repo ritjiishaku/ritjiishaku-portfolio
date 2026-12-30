@@ -68,7 +68,7 @@ export function slugify(input: string): string {
 export async function saveWithColumnRetry<T extends SaveResultLike>(
   table: string,
   payload: Record<string, any>,
-  run: (attempt: Record<string, any>) => Promise<T>
+  run: (attempt: Record<string, any>) => PromiseLike<T>
 ): Promise<{ result: T; skippedColumns: string[] } | { error: string }> {
   const result = await run(payload);
   const missingColumnPattern = new RegExp(`Could not find the '([^']+)' column of '${table}' in the schema cache`, 'i');
