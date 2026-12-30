@@ -48,40 +48,37 @@ function toEmbedUrl(url: string): string {
   description={project.summary}
   canonicalPath={`/works/${track.slug}/${project.slug}`}
 >
-  <section class="bg-navy text-white pt-[124px] md:pt-[140px] pb-12 px-5 md:px-8">
-    <div class="max-w-container mx-auto">
-      <a href={`/works/${track.slug}`} class="inline-flex items-center gap-2 text-[13px] font-medium text-white/75 hover:text-white transition-colors font-body mb-6">
-        <span aria-hidden="true">←</span><span>Back to {track.shortTitle}</span>
-      </a>
-      <div class="flex flex-wrap items-center gap-2 mb-4">
-        <span class:list={['inline-flex items-center px-3 py-1 rounded-full border text-[11px] font-medium uppercase tracking-[0.08em] font-body', theme.badgeDark]}>{track.title}</span>
+  <section class="bg-navy text-white pt-[132px] md:pt-[160px] pb-16 md:pb-24 px-5 md:px-8">
+    <div class:list={['max-w-container mx-auto', project.coverImage && 'grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)] items-center gap-10 lg:gap-12']}>
+      <div>
+        <a href={`/works/${track.slug}`} class="inline-flex items-center gap-2 text-[13px] font-medium text-white/75 hover:text-white transition-colors font-body mb-5">
+          <span aria-hidden="true">←</span><span>Back to {track.shortTitle}</span>
+        </a>
+        <p class="text-[13px] md:text-[14px] text-teal-200 font-body font-medium tracking-[0.02em] mb-5">{track.title}</p>
+        <h1 class="text-[34px] sm:text-[44px] md:text-[52px] font-bold font-display leading-[1.12] text-white max-w-[780px] mb-6">{project.title}</h1>
+        <p class="text-[16px] md:text-[18px] text-white/75 font-body leading-[1.7] max-w-[600px] mb-8">{project.summary}</p>
+        <div class="flex flex-wrap gap-2 text-[12px] font-body text-white/75">
+          {project.role && <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10">Role: {project.role}</span>}
+          {project.timeline && <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10">Timeline: {project.timeline}</span>}
+        </div>
       </div>
-      <h1 class="text-[30px] sm:text-[38px] md:text-[46px] font-bold font-display leading-[1.15] max-w-[860px] mb-4">{project.title}</h1>
-      <p class="text-[16px] md:text-[18px] text-white/75 font-body leading-[1.7] max-w-[720px] mb-6">{project.summary}</p>
-      <div class="flex flex-wrap gap-2 text-[12px] font-body text-white/75">
-        {project.role && <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10">Role: {project.role}</span>}
-        {project.timeline && <span class="px-3 py-1 rounded-full bg-white/5 border border-white/10">Timeline: {project.timeline}</span>}
-      </div>
+
+      {project.coverImage && (
+        <a href={project.coverImage} target="_blank" rel="noopener noreferrer" class="block group" aria-label={`Open ${project.title} cover image full size`}>
+          <img
+            src={project.coverImage}
+            alt={project.title + ' cover'}
+            class:list={['w-full aspect-video rounded-2xl border border-white/20 bg-white/5 object-cover object-top transition-colors', theme.hoverBorder]}
+            loading="eager"
+          />
+        </a>
+      )}
     </div>
   </section>
 
   <section class="bg-off-white py-10 md:py-14 px-5 md:px-8">
     <div class="max-w-container mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <div class="lg:col-span-7 space-y-6">
-        {project.coverImage && (
-          <div class="space-y-2">
-            <a href={project.coverImage} target="_blank" rel="noopener noreferrer" class="block group" aria-label={`Open ${project.title} cover image full size`}>
-              <img
-                src={project.coverImage}
-                alt={project.title + ' cover'}
-                class:list={['w-full aspect-video rounded-[14px] border border-slate-200 bg-white object-cover object-top transition-colors', theme.hoverBorder]}
-                loading="eager"
-              />
-            </a>
-            <p class="text-[12px] text-muted font-body">Hero &amp; navigation preview · Click to open original</p>
-          </div>
-        )}
-
         <div class="bg-white border border-slate-200 rounded-[14px] p-6 md:p-7 space-y-5">
           <div>
             <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-navy mb-1.5 font-body">Problem</p>

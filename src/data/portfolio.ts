@@ -560,6 +560,23 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
         liveUrl: 'https://lafiyanku.vercel.app/',
         githubUrl: 'https://github.com/ritjiishaku/lafiyanku',
       },
+      {
+        slug: 'gifts-by-vf-storefront',
+        title: 'Gifts by VF — Storefront & Sales Portal',
+        summary:
+          'A CMS-managed storefront for personalised gifts, custom jewellery, and branded items, with a searchable catalogue, server-rendered product pages, and direct WhatsApp ordering.',
+        problem:
+          'The business needed one place to manage a varied gift catalogue and receive orders through WhatsApp while attributing referrals to sales reps without adding a traditional checkout flow.',
+        solution:
+          'Built a Next.js 15 and React 19 storefront backed by Supabase/Postgres, with server-rendered catalogue and product pages, an owner-managed CMS, image uploads and migration, pre-filled WhatsApp order links, product sharing, and a sales-rep portal for referrals, PIN login, order and payout history, and notifications.',
+        result:
+          'Launched a crawlable storefront where customers browse gift collections and order directly through WhatsApp, while the owner manages catalogue content and the portal tracks referrals, orders, commissions, and payouts.',
+        role: 'Full-Stack Product Engineer',
+        tags: ['Next.js 15', 'React 19', 'JavaScript', 'Supabase', 'Postgres', 'WhatsApp Ordering', 'Vercel'],
+        coverImage: '/images/projects/gifts-by-vf-storefront.jpg',
+        liveUrl: 'https://giftsbyvf.vercel.app/',
+        githubUrl: 'https://github.com/ritjiishaku/gifts-by-vf',
+      },
     ],
   },
 ];
