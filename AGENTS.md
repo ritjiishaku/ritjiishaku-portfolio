@@ -23,3 +23,10 @@
 - Keep design tokens, light-only `color-scheme`, Playfair Display + DM Sans typography, and accessibility rules in `src/styles/global.css` and `tailwind.config.mjs`.
 - Do not expose `SUPABASE_SERVICE_ROLE_KEY` to client code; check `src/middleware.ts` when adding admin routes or APIs.
 - Store uploaded media in Supabase Storage (`project-images`, `cv-files`), not `public/`.
+
+## Case-study builds
+
+- Verify project features and outcomes against the source repository and live product. Keep problem, solution, and result claims factual; omit unverified metrics, roles, and timelines.
+- Keep each project consistent across the local fallback in `src/data/portfolio.ts`, the Supabase seed in `supabase/schema.sql`, and the live CMS record. Confirm the published project is included in the track's featured-card limit.
+- Use a screenshot of the real product for the cover. Keep it 16:9, show the complete product navbar and hero, include hero-associated category cards when present, and leave visible breathing room below the hero/cards. Never crop important content.
+- Check the cover in both the featured card and detail-page hero at desktop and mobile sizes. Verify the cover and project links load, then run `npm run build`.
