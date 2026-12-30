@@ -556,7 +556,7 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
         role: 'Founder & Product Engineer',
         timeline: 'Production',
         tags: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS', 'Healthcare AI', 'NDPR Compliant'],
-        coverImage: '/images/projects/lafiyanku-hero-navbar.svg',
+        coverImage: '/images/projects/lafiyanku.png',
         liveUrl: 'https://lafiyanku.vercel.app/',
         githubUrl: 'https://github.com/ritjiishaku/lafiyanku',
       },
