@@ -9,7 +9,7 @@ const { track } = Astro.props;
 const theme = ACCENT_THEMES[track.accentColor];
 const projects = track.projects.filter(
   (project) => project.published !== false && project.status !== 'coming-soon'
-).slice(0, 3);
+).slice(0, 4);
 ---
 
 <section id="case-studies" aria-label="Featured Case Studies" class="scroll-mt-24 bg-off-white py-10 md:py-14 px-5 md:px-8">

@@ -577,6 +577,22 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
         liveUrl: 'https://giftsbyvf.vercel.app/',
         githubUrl: 'https://github.com/ritjiishaku/gifts-by-vf',
       },
+      {
+        slug: 'awwalshop-luxury-whatsapp-storefront',
+        title: 'Awwalshop — Luxury Catalogue & WhatsApp Storefront',
+        summary:
+          'A modern African luxury catalogue for jewellery, fine timepieces, and bespoke traditional attire, with browsable product pages and concierge-led WhatsApp ordering.',
+        problem:
+          'Customers needed a polished way to discover a varied luxury catalogue, review product pricing and availability, and start an order without leaving for a checkout flow. The business also needed protected tools to maintain products, categories, collections, and media.',
+        solution:
+          'Built a Next.js 16.5 and React 19 storefront with a PostgreSQL/Prisma-backed catalogue and a protected NextAuth admin. Customers can browse published products, check prices and availability, adjust quantities, share product links, and send prefilled order details to WhatsApp; administrators manage products, categories, collections, media, and storefront settings.',
+        result:
+          'Launched a crawlable storefront where customers can explore curated pieces and start product-specific WhatsApp orders, while the business maintains its catalogue through a protected admin without a traditional checkout.',
+        tags: ['Next.js 16.5', 'React 19', 'TypeScript', 'PostgreSQL', 'Prisma', 'NextAuth', 'WhatsApp Ordering', 'Vercel'],
+        coverImage: '/images/projects/awwalshop-storefront.jpg',
+        liveUrl: 'https://awwalshop.vercel.app/',
+        githubUrl: 'https://github.com/ritjiishaku/awwalshop.git',
+      },
     ],
   },
 ];
