@@ -539,8 +539,8 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
         timeline: '4 Weeks',
         tags: ['Figma', 'Product Design', 'Astro', 'TypeScript', 'Supabase', 'Workflow Automation', 'Vercel'],
         coverImage: '/images/projects/mvp-end-to-end.svg',
-        liveUrl: SITE_CONFIG.siteUrl,
-        githubUrl: SITE_CONFIG.github,
+        liveUrl: 'https://ritjiishaku.vercel.app/',
+        githubUrl: 'https://github.com/ritjiishaku/ritjiishaku-portfolio.git',
       },
       {
         slug: 'lafiyanku-ai-discharge-documentation',
