@@ -26,6 +26,7 @@
 
 ## Case-study builds
 
+- Use the reusable implementation prompt in `docs/case-study-agent-prompt.md` when asked to turn a project website into a portfolio case study.
 - Verify project features and outcomes against the source repository and live product. Keep problem, solution, and result claims factual; omit unverified metrics, roles, and timelines.
 - Keep each project consistent across the local fallback in `src/data/portfolio.ts`, the Supabase seed in `supabase/schema.sql`, and the live CMS record. Confirm the published project is included in the track's featured-card limit.
 - Use a screenshot of the real product for the cover. Keep it 16:9, show the complete product navbar and hero, include hero-associated category cards when present, and leave visible breathing room below the hero/cards. Never crop important content.
