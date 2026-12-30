@@ -396,6 +396,14 @@ values
 ('data-engineering','perioperative-surveillance-schema','Perioperative & Site-Health Surveillance Schema','Normalized SQL/warehouse data model tracking clinical readiness metrics, occupational incidents, and perioperative safety indicators.','Field medical teams and clinical departments often track compliance and readiness metrics across disconnected spreadsheets.','Modeling a normalized relational schema with automated validation checks and KPI views for readiness audits.','Schema ERD, SQL models, and benchmark documentation currently in progress.','Data Modeler','In Progress','["SQL","Data Modeling","Healthcare Data"]'::jsonb,'/images/projects/data-surveillance-schema.svg','[]'::jsonb,null,null,null,null,null,'coming-soon',true,3)
 on conflict (track_slug, slug) do nothing;
 
+-- Remove case studies that are no longer real/published in the portfolio.
+delete from public.projects
+where track_slug = 'product-engineering'
+  and slug not in (
+    'end-to-end-mvp-cms-platform',
+    'lafiyanku-ai-discharge-documentation'
+  );
+
 -- Portfolio policy: only the unified Product Engineering / MVP track remains as a technical track.
 -- This cleanup makes rerunning this seed file irreversible for other tracks/projects.
 delete from public.projects
