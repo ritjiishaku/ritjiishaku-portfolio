@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Navbar from '../components/shared/Navbar.astro';
 import Footer from '../components/shared/Footer.astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
 import { activeProfile, SITE_CONFIG } from '../data/portfolio';
 import type { TechnicalTrack } from '../data/portfolio';
 import { DEFAULT_SITE_SETTINGS } from '../lib/content';
@@ -149,6 +150,8 @@ const personSchema = {
       <slot />
     </main>
     <Footer site={site} minimalTrack={Boolean(trackPage)} />
+
+    {import.meta.env.PROD && <SpeedInsights />}
 
     <script>
       const observer = new IntersectionObserver(
