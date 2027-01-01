@@ -34,6 +34,9 @@ New-item template:
 
 ## Done
 
+- [x] **29. Remove repeated navigation destinations** — `P2` (2027-01-01)
+  - Note: Removed the duplicate home link from the public footer and the repeated category link from blog posts. The admin login brand is no longer a second portfolio link, and the admin sidebar brand now leads to the dashboard instead of duplicating “View portfolio.” (`src/components/shared/Footer.astro`, `src/pages/blog/[slug].astro`, `src/pages/admin/login.astro`, `src/layouts/AdminLayout.astro`)
+
 - [x] **28. Remove Clinical Profile nav link** — `P2` (2027-01-01)
   - Note: Removed the redundant Clinical Profile link from the clinical navbar; the Experience, Career Direction, and Writing links remain in desktop and mobile menus. (`src/components/shared/Navbar.astro`)
 

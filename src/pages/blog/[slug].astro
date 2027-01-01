@@ -71,8 +71,7 @@ const formatDate = (value?: string) => {
         <FlexibleContent fields={post.customFields} sections={post.customSections} />
         <SocialShare title={title} url={postUrl} excerpt={description} />
 
-        <div class="mt-10 pt-6 border-t border-slate-200 flex flex-wrap gap-4 items-center justify-between">
-          <a href={categoryHref} class="text-[14px] font-medium text-teal-700 hover:text-teal-800 font-body">More {categoryLabel.toLowerCase()} writing →</a>
+        <div class="mt-10 pt-6 border-t border-slate-200 flex flex-wrap gap-4 items-center justify-end">
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="text-[14px] font-medium text-slate-600 hover:text-navy font-body">Chat on WhatsApp</a>
         </div>
       </div>
