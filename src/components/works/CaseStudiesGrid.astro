@@ -9,6 +9,7 @@ interface Props {
 
 const { track } = Astro.props;
 const theme = ACCENT_THEMES[track.accentColor];
+const INITIAL_VISIBLE_PROJECTS = 4;
 
 const publishedProjects = track.projects.filter(
   (project) => project.published !== false && project.status !== 'coming-soon'
@@ -61,6 +62,9 @@ const hasActiveFilter = Boolean(activeCategory || activeTag);
 const initialMatchCount = publishedProjects.filter((p) => projectMatches(p, activeCategory, activeTag)).length;
 const initialHealthcareMatchCount = healthcareProjects.filter((p) => projectMatches(p, activeCategory, activeTag)).length;
 const initialOtherMatchCount = otherProjects.filter((p) => projectMatches(p, activeCategory, activeTag)).length;
+const initialVisibleProjectCount = hasActiveFilter
+  ? publishedProjects.length
+  : Math.min(INITIAL_VISIBLE_PROJECTS, publishedProjects.length);
 
 function buildFilterHref(category: string, tag: string) {
   const params = new URLSearchParams();
@@ -71,21 +75,28 @@ function buildFilterHref(category: string, tag: string) {
 }
 ---
 
-<section id="case-studies" aria-label="Featured Case Studies" class="scroll-mt-24 bg-off-white py-10 md:py-14 px-5 md:px-8">
-  <div class="max-w-container mx-auto" data-case-studies-root data-track-slug={track.slug}>
+<section id="case-studies" aria-label="Case Studies" class="scroll-mt-24 bg-off-white py-10 md:py-14 px-5 md:px-8">
+  <div
+    class="max-w-container mx-auto"
+    data-case-studies-root
+    data-track-slug={track.slug}
+    data-initial-visible-count={initialVisibleProjectCount}
+  >
     <div class="reveal flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
       <div>
         <p class:list={['text-[11px] font-medium uppercase tracking-[0.14em] font-body mb-2', theme.accentText]}>
           Selected Work
         </p>
         <h2 class="text-[26px] md:text-[34px] font-bold font-display text-navy leading-[1.2]">
-          Featured Case Studies
+          Case Studies
         </h2>
       </div>
       <p class="text-[13px] text-muted font-body" data-filter-count aria-live="polite">
         {hasActiveFilter
           ? `Showing ${initialMatchCount} of ${publishedProjects.length} case studies`
-          : `${publishedProjects.length} case ${publishedProjects.length === 1 ? 'study' : 'studies'}`}
+          : publishedProjects.length > INITIAL_VISIBLE_PROJECTS
+            ? `Showing ${initialVisibleProjectCount} of ${publishedProjects.length} case studies`
+            : `${publishedProjects.length} case ${publishedProjects.length === 1 ? 'study' : 'studies'}`}
       </p>
     </div>
 
@@ -172,7 +183,7 @@ function buildFilterHref(category: string, tag: string) {
       </div>
     ) : (
       <>
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-6" data-case-studies-grid>
+        <div id="case-studies-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-6" data-case-studies-grid>
           {orderedProjects.map((project, idx) => {
             const coverUrl = normalizeImageUrl(project.coverImage);
             const projectGroup = isHealthcareProject(project) ? 'healthcare' : 'other';
@@ -301,6 +312,19 @@ function buildFilterHref(category: string, tag: string) {
           })}
         </div>
 
+        {publishedProjects.length > INITIAL_VISIBLE_PROJECTS && (
+          <div data-show-more-container hidden class="mt-8 flex justify-center">
+            <button
+              type="button"
+              data-show-more
+              aria-controls="case-studies-grid"
+              class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-[8px] border border-slate-300 bg-white text-[13px] font-medium font-body text-navy hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
+            >
+              Show more case studies
+            </button>
+          </div>
+        )}
+
         <div data-empty-state class:list={['bg-white border border-slate-200 rounded-[14px] p-8 text-center', initialMatchCount > 0 && 'hidden']}>
           <p class="text-[16px] font-display font-semibold text-navy mb-2">No case studies match this filter</p>
           <p class="text-[14px] text-slate-600 font-body mb-5">Try a different category or tag, or reset to see all projects.</p>
@@ -335,6 +359,11 @@ function buildFilterHref(category: string, tag: string) {
     const emptyState = root.querySelector<HTMLElement>('[data-empty-state]');
     const resetLink = root.querySelector<HTMLAnchorElement>('[data-reset-filters]');
     const countLabel = root.querySelector<HTMLElement>('[data-filter-count]');
+    const showMoreContainer = root.querySelector<HTMLElement>('[data-show-more-container]');
+    const showMoreButton = root.querySelector<HTMLButtonElement>('[data-show-more]');
+    const initialVisibleCount = Number(root.dataset.initialVisibleCount || cards.length);
+    const visibleBatchSize = 4;
+    let visibleLimit = initialVisibleCount;
 
     const norm = (v: string) => v.toLowerCase().replace(/[\s_-]+/g, '');
 
@@ -351,33 +380,49 @@ function buildFilterHref(category: string, tag: string) {
       return `/works/${trackSlug}${qs ? `?${qs}` : ''}#case-studies`;
     }
 
-    function applyFilters(push: boolean) {
+    function applyFilters(push: boolean, resetVisibleLimit = false) {
+      const hasFilters = Boolean(state.category || state.tag);
+      if (resetVisibleLimit) {
+        visibleLimit = hasFilters ? cards.length : initialVisibleCount;
+      }
+
       let visible = 0;
+      let matching = 0;
       const visibleByGroup = new Map<string, number>();
-      for (const card of cards) {
+      cards.forEach((card, index) => {
         let cardTags: string[] = [];
         try { cardTags = JSON.parse(card.dataset.tags || '[]'); } catch { cardTags = []; }
         const catOk = !state.category || norm(card.dataset.category || '') === norm(state.category);
         const tagOk = tagValueMatches(cardTags, state.tag);
-        const match = catOk && tagOk;
-        card.classList.toggle('hidden', !match);
-        if (match) {
+        const matchesFilter = catOk && tagOk;
+        const shouldShow = matchesFilter && (hasFilters || index < visibleLimit);
+        if (matchesFilter) matching += 1;
+        card.classList.toggle('hidden', !shouldShow);
+        if (shouldShow) {
           visible += 1;
           card.classList.add('visible');
           const group = card.dataset.projectGroup || 'other';
           visibleByGroup.set(group, (visibleByGroup.get(group) || 0) + 1);
         }
-      }
+      });
 
       groupHeadings.forEach((heading) => {
         const group = heading.dataset.projectGroupHeading || '';
         heading.classList.toggle('hidden', !visibleByGroup.get(group));
       });
-      emptyState?.classList.toggle('hidden', visible > 0);
+      emptyState?.classList.toggle('hidden', matching > 0);
       if (countLabel) {
-        countLabel.textContent = state.category || state.tag
-          ? `Showing ${visible} of ${cards.length} case studies`
-          : `${cards.length} case ${cards.length === 1 ? 'study' : 'studies'}`;
+        countLabel.textContent = hasFilters
+          ? `Showing ${matching} of ${cards.length} case studies`
+          : visible < cards.length
+            ? `Showing ${visible} of ${cards.length} case studies`
+            : `${cards.length} case ${cards.length === 1 ? 'study' : 'studies'}`;
+      }
+      const remaining = cards.length - visibleLimit;
+      if (showMoreContainer) showMoreContainer.hidden = hasFilters || remaining <= 0;
+      if (showMoreButton && remaining > 0) {
+        const nextBatchSize = Math.min(visibleBatchSize, remaining);
+        showMoreButton.textContent = `Show ${nextBatchSize} more ${nextBatchSize === 1 ? 'case study' : 'case studies'}`;
       }
 
       chips.forEach((chip) => {
@@ -416,38 +461,45 @@ function buildFilterHref(category: string, tag: string) {
     chips.forEach((chip) => {
       chip.addEventListener('click', () => {
         state.category = chip.dataset.categoryChip || '';
-        applyFilters(true);
+        applyFilters(true, true);
       });
     });
 
     categorySelect?.addEventListener('change', () => {
       state.category = categorySelect.value;
-      applyFilters(true);
+      applyFilters(true, true);
     });
 
     tagSelect?.addEventListener('change', () => {
       state.tag = tagSelect.value;
-      applyFilters(true);
+      applyFilters(true, true);
     });
 
     tagForm?.addEventListener('submit', (e) => {
       e.preventDefault();
       state.tag = tagSelect?.value || '';
-      applyFilters(true);
+      applyFilters(true, true);
+    });
+
+    showMoreButton?.addEventListener('click', () => {
+      visibleLimit = Math.min(cards.length, visibleLimit + visibleBatchSize);
+      applyFilters(false);
     });
 
     resetLink?.addEventListener('click', (e) => {
       e.preventDefault();
       state.category = '';
       state.tag = '';
-      applyFilters(true);
+      applyFilters(true, true);
     });
 
     window.addEventListener('popstate', () => {
       const params = new URLSearchParams(window.location.search);
       state.category = params.get('category') || '';
       state.tag = params.get('tag') || '';
-      applyFilters(false);
+      applyFilters(false, true);
     });
+
+    applyFilters(false);
   }
 </script>

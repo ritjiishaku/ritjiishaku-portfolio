@@ -27,6 +27,9 @@ New-item template:
 
 ## Done
 
+- [x] **24. Progressive disclosure for longer case-study lists** — `P2` (2027-01-01)
+  - Note: The track page now shows four case studies initially, with an accessible “Show N more” control for longer lists; the heading now accurately describes the full collection. Filters reveal all matches, counts and URL sync remain correct, and resetting returns to the four-card preview. Existing Clinical/AI writing and related-case-study “view all” links remain. Browser-tested expansion with a simulated over-cap list plus category filtering/reset; `npm run build` passes. (`src/components/works/CaseStudiesGrid.astro`)
+
 - [x] **23. Refine clinical and healthcare-product funnels** — `P2` (2027-01-01)
   - Note: Clinical hero and navigation now share the contact path, with role fit and availability clear above the fold; the technical cross-link follows the clinical contact section. Product Engineering copy names healthcare founders/clinical teams and the workflow problem, with case studies as proof and its unrelated CV CTA removed. Contact prompts request relevant context. Updated the fallback, SQL seed/migration, and live Supabase records; clarified planned nurse anaesthesia training rather than presenting it as a current credential. `npm run build` passes; browser-verified at 390px (mobile CTAs 335px wide) and 1440px (compact desktop actions). (`src/data/portfolio.ts`, `supabase/schema.sql`, `src/components/clinical/ClinicalHero.astro`, `src/components/shared/Navbar.astro`, `src/components/works/TrackHero.astro`, `src/pages/index.astro`, `src/pages/works/[slug].astro`, `src/pages/api/admin/clinical.ts`)
 
