@@ -25,6 +25,13 @@ New-item template:
 
 ## Backlog
 
+- [ ] **25. Restore the live clinical profile image** — `P1`
+  - Scope: route CMS images through Vercel's image optimizer; production currently returns 404 for Astro's `/_image` URLs.
+  - Done when:
+    - After deployment, the public clinical hero loads the verified CMS image through Vercel's optimizer.
+    - Browser checks confirm the image on mobile and desktop, and `npm run build` passes.
+  - Surfaces: `src/components/clinical/ClinicalHero.astro`, `src/lib/images.ts`, `astro.config.mjs`, `/`.
+
 ## Done
 
 - [x] **24. Progressive disclosure for longer case-study lists** — `P2` (2027-01-01)

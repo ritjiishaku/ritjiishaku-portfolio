@@ -4,7 +4,7 @@ import vercel from '@astrojs/vercel';
 
 export default defineConfig({
   output: 'server',
-  adapter: vercel(),
+  adapter: vercel({ imageService: true }),
   integrations: [tailwind()],
   site: 'https://www.ritjiishaku.com',
   // Allow optimized <Image> / image() calls for CMS-supplied remote images.
