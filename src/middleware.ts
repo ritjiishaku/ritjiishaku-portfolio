@@ -36,7 +36,20 @@ export const onRequest = defineMiddleware(async (context, next) => {
     return next();
   }
 
-  // Public pages: load CMS content once per request (falls back to local defaults).
-  context.locals.content = await getContentBundle();
-  return next();
+  // Skip CMS lookups for static assets, /_image, sitemap.xml, and og.png endpoints
+  // so their own long-lived cache headers stay intact and server work is avoided.
+  const isAssetPath = pathname.startsWith('/_') || /\.[a-zA-Z0-9]{2,5}$/.test(pathname);
+  if (!isAssetPath) {
+    context.locals.content = await getContentBundle();
+  }
+  const response = await next();
+  // Short CDN cache for public HTML only; admin/auth/upload responses are never cached.
+  if (
+    !isAssetPath &&
+    response.status === 200 &&
+    response.headers.get('content-type')?.includes('text/html')
+  ) {
+    response.headers.set('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300');
+  }
+  return response;
 });

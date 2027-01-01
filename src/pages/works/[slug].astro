@@ -39,13 +39,17 @@ const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
   <FlexibleContent fields={track.customFields} sections={track.customSections} />
   <ContactSection
     site={site}
-    eyebrow={track.slug === 'product-engineering' ? 'Product Engineering' : 'Contact'}
-    heading={track.slug === 'product-engineering' ? "Let's build your MVP." : `Discuss ${track.shortTitle}.`}
+    eyebrow={track.slug === 'product-engineering' ? 'Healthcare Product Engineering' : 'Contact'}
+    heading={track.slug === 'product-engineering' ? "Let's build a healthcare product." : `Discuss ${track.shortTitle}.`}
     description={track.slug === 'product-engineering'
-      ? 'Planning a startup MVP, a product build, or an AI-powered workflow? Send a quick message and tell me what you want to ship.'
+      ? 'Building a healthcare product or improving a clinical workflow? Tell me what you want to solve, and we can define a practical MVP scope.'
       : `Interested in ${track.shortTitle}? Send a quick message and tell me what you are working on.`}
-    whatsappMessage={`Hi Ritji, I'd like to discuss ${track.shortTitle}.`}
-    primaryLabel="Discuss a project"
-    emailSubject={`${track.shortTitle} Project Inquiry — Ritji Ishaku`}
+    whatsappMessage={track.slug === 'product-engineering'
+      ? "Hi Ritji, I'd like to discuss a healthcare product or clinical workflow."
+      : `Hi Ritji, I'd like to discuss ${track.shortTitle}.`}
+    primaryLabel={track.slug === 'product-engineering' ? 'Discuss a healthcare product' : 'Discuss a project'}
+    emailSubject={track.slug === 'product-engineering'
+      ? 'Healthcare Product Inquiry — Ritji Ishaku'
+      : `${track.shortTitle} Project Inquiry — Ritji Ishaku`}
   />
 </Layout>

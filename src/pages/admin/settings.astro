@@ -2,6 +2,7 @@
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
 import { DEFAULT_SITE_SETTINGS } from '../../lib/content';
+import { normalizeImageUrl } from '../../lib/images';
 import FlexibleContentEditor from '../../components/admin/FlexibleContentEditor.astro';
 
 export const prerender = false;
@@ -62,7 +63,8 @@ const s = {
               <input id="og_file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
             </label>
           </div>
-          <img id="og_preview" src={s.og_image_url || ''} alt="OG preview" class:list={['mt-3 w-full max-w-full sm:w-auto sm:max-w-[420px] h-auto rounded-[8px] border border-slate-200 bg-white', !s.og_image_url && 'hidden']} />
+          <p class="text-[12px] text-muted mt-2">Use a 1200×630 image. Google Drive share links are converted for preview, but Drive's thumbnail/<code>uc</code> endpoints can rate-limit or return a non-1200×630 size; share as <strong>Anyone with the link</strong> and upload to Supabase Storage for the best social cards.</p>
+          <img id="og_preview" src={normalizeImageUrl(s.og_image_url)} alt="OG preview" class:list={['mt-3 w-full max-w-full sm:w-auto sm:max-w-[420px] h-auto rounded-[8px] border border-slate-200 bg-white', !s.og_image_url && 'hidden']} />
           <p id="og_status" class="text-[12px] text-muted mt-2 break-words"></p>
         </div>
 
@@ -76,6 +78,8 @@ const s = {
   </div>
 
   <script>
+    import { normalizeImageUrl } from '../../lib/images';
+
     const form = document.getElementById('settings-form') as HTMLFormElement | null;
     const status = document.getElementById('save-status');
     const statusBottom = document.getElementById('save-status-bottom');
@@ -102,6 +106,18 @@ const s = {
       warningBox.textContent = message || '';
       warningBox.classList.toggle('hidden', !message);
     };
+
+    ogUrl?.addEventListener('input', () => {
+      const raw = ogUrl.value.trim();
+      if (!ogPreview) return;
+      if (!raw) {
+        ogPreview.removeAttribute('src');
+        ogPreview.classList.add('hidden');
+        return;
+      }
+      ogPreview.src = normalizeImageUrl(raw);
+      ogPreview.classList.remove('hidden');
+    });
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();

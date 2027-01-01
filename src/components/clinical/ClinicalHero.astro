@@ -1,5 +1,7 @@
 ---
+import { Image } from 'astro:assets';
 import { activeProfile, type ClinicalProfile } from '../../data/portfolio';
+import { isRemoteOptimizableImageUrl, normalizeImageUrl } from '../../lib/images';
 import DownloadCVButton from '../shared/DownloadCVButton.astro';
 
 interface Props {
@@ -7,7 +9,7 @@ interface Props {
 }
 
 const { profile = activeProfile } = Astro.props;
-const headshotSrc = profile.headshotUrl?.trim() || '/images/sample-headshot.jpg';
+const headshotSrc = normalizeImageUrl(profile.headshotUrl) || '/images/sample-headshot.jpg';
 ---
 
 <section class="bg-navy text-white pt-[132px] md:pt-[160px] pb-16 md:pb-24 px-5 md:px-8">
@@ -29,23 +31,54 @@ const headshotSrc = profile.headshotUrl?.trim() || '/images/sample-headshot.jpg'
       </p>
 
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+        <a
+          href="#contact"
+          class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 min-h-[48px] rounded-[8px] bg-teal-600 hover:bg-teal-700 text-white font-body text-[14px] font-medium tracking-[0.01em] transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/40"
+        >
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2" />
+            <path d="M3 7l9 6 9-6" />
+          </svg>
+          <span>Discuss a role</span>
+        </a>
         <DownloadCVButton
           href={profile.cvPath}
           label={profile.cvLabel}
           accent="teal"
+          variant="light"
+          class="!bg-transparent !border-white/30 !text-white/80 hover:!bg-white/10 hover:!text-white"
         />
       </div>
     </div>
 
     <div class="w-full max-w-[280px] md:max-w-[320px] mx-auto md:ml-auto">
       <div class="aspect-[4/5] overflow-hidden rounded-2xl border border-white/20 bg-white/5 p-1.5 shadow-xl">
-        <img
-          src={headshotSrc}
-          alt="Portrait of Ritji Ishaku, RN"
-          class="h-full w-full rounded-2xl object-cover object-top"
-          loading="eager"
-          fetchpriority="high"
-        />
+        {isRemoteOptimizableImageUrl(headshotSrc) ? (
+          <Image
+            src={headshotSrc}
+            alt="Portrait of Ritji Ishaku, RN"
+            widths={[320, 640]}
+            sizes="(max-width: 767px) 280px, 320px"
+            width={320}
+            height={400}
+            format="webp"
+            class="h-full w-full rounded-2xl object-cover object-top"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        ) : (
+          <img
+            src={headshotSrc}
+            alt="Portrait of Ritji Ishaku, RN"
+            width={320}
+            height={400}
+            class="h-full w-full rounded-2xl object-cover object-top"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+          />
+        )}
       </div>
     </div>
   </div>

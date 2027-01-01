@@ -8,7 +8,7 @@ interface Props {
   solid?: boolean;
   currentPath?: string;
   site?: SiteSettings;
-  track?: Pick<TechnicalTrack, 'shortTitle'>;
+  track?: Pick<TechnicalTrack, 'shortTitle' | 'slug'>;
 }
 
 const {
@@ -24,11 +24,13 @@ const {
   track,
 } = Astro.props;
 
+const isTrackDetailPage = Boolean(track && currentPath.startsWith(`/works/${track.slug}/`));
+const trackBase = track ? `/works/${track.slug}` : '';
 const navLinks = track
   ? [
-      { name: 'Case Studies', href: '#case-studies' },
-      { name: 'Services', href: '#services' },
-      { name: 'Stack', href: '#skills' },
+      { name: 'Case Studies', href: isTrackDetailPage ? `${trackBase}#case-studies` : '#case-studies' },
+      { name: 'Services', href: isTrackDetailPage ? `${trackBase}#services` : '#services' },
+      { name: 'Stack', href: isTrackDetailPage ? `${trackBase}#skills` : '#skills' },
     ]
   : [
       { name: 'Clinical Profile', href: '/' },
@@ -36,9 +38,15 @@ const navLinks = track
       { name: 'Career Direction', href: '/#roadmap' },
       { name: 'Writing', href: '/blog' },
     ];
-const primaryCtaLabel = track ? 'Discuss a project' : 'Discuss a role';
+const primaryCtaLabel = track
+  ? track.slug === 'product-engineering'
+    ? 'Discuss a healthcare product'
+    : 'Discuss a project'
+  : 'Discuss a role';
 const primaryCtaSubject = track ? 'Project Inquiry — Ritji Ishaku' : 'Clinical Role Inquiry — Ritji Ishaku';
-const primaryCtaUrl = getMailtoUrl(SITE_CONFIG.email, primaryCtaSubject);
+const primaryCtaUrl = track
+  ? '#contact'
+  : getMailtoUrl(SITE_CONFIG.email, primaryCtaSubject);
 ---
 
 <header>
@@ -55,7 +63,7 @@ const primaryCtaUrl = getMailtoUrl(SITE_CONFIG.email, primaryCtaSubject);
   >
     <div class="max-w-container mx-auto flex items-center justify-between gap-4">
       <div class="flex items-baseline gap-2 min-w-0">
-        <a href={track ? currentPath : '/'} class="text-[18px] md:text-[20px] font-bold text-white font-display leading-tight tracking-tight whitespace-nowrap">
+        <a href={track ? trackBase : '/'} class="text-[18px] md:text-[20px] font-bold text-white font-display leading-tight tracking-tight whitespace-nowrap">
           {site.name}
         </a>
         {track && (

@@ -2,6 +2,7 @@
 import AdminLayout from '../../layouts/AdminLayout.astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
 import { DEFAULT_PROFILE } from '../../lib/content';
+import { normalizeImageUrl } from '../../lib/images';
 import FlexibleContentEditor from '../../components/admin/FlexibleContentEditor.astro';
 
 export const prerender = false;
@@ -110,7 +111,7 @@ const p = {
             </label>
           </div>
           <div class="mt-3 flex items-center gap-4">
-            <img id="headshot_preview" src={p.headshot_url || '/images/sample-headshot.jpg'} alt="Headshot preview" class="h-20 w-16 shrink-0 rounded-[10px] object-cover object-top border border-slate-200 bg-white" />
+            <img id="headshot_preview" src={normalizeImageUrl(p.headshot_url) || '/images/sample-headshot.jpg'} alt="Headshot preview" class="h-20 w-16 shrink-0 rounded-[10px] object-cover object-top border border-slate-200 bg-white" />
             <p id="headshot-upload-status" class="text-[12px] text-muted break-words">Upload an image to the project-images bucket. Save the profile to apply it.</p>
           </div>
         </div>
@@ -167,6 +168,8 @@ const p = {
   </div>
 
   <script>
+    import { normalizeImageUrl } from '../../lib/images';
+
     const form = document.getElementById('clinical-form') as HTMLFormElement | null;
     const status = document.getElementById('save-status');
     const statusBottom = document.getElementById('save-status-bottom');
@@ -259,6 +262,12 @@ const p = {
           if (cvStatus) cvStatus.textContent = 'Upload failed. Please check your connection.';
         }
       })());
+    });
+
+    headshotUrl?.addEventListener('input', () => {
+      if (headshotPreview) {
+        headshotPreview.src = normalizeImageUrl(headshotUrl.value) || '/images/sample-headshot.jpg';
+      }
     });
 
     headshotFile?.addEventListener('change', () => {

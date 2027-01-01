@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import Navbar from '../components/shared/Navbar.astro';
 import Footer from '../components/shared/Footer.astro';
+import ScrollControls from '../components/shared/ScrollControls.astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import { activeProfile, SITE_CONFIG } from '../data/portfolio';
 import type { TechnicalTrack } from '../data/portfolio';
@@ -12,9 +13,11 @@ interface Props {
   description?: string;
   canonicalPath?: string;
   ogImageUrl?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
   solidNav?: boolean;
   noindex?: boolean;
-  trackPage?: Pick<TechnicalTrack, 'shortTitle'>;
+  trackPage?: Pick<TechnicalTrack, 'shortTitle' | 'slug'>;
 }
 
 const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
@@ -25,12 +28,23 @@ const {
   description = profile.metaDescription,
   canonicalPath = '/',
   ogImageUrl: customOgImageUrl,
+  ogImageWidth,
+  ogImageHeight,
   solidNav = false,
   noindex = false,
   trackPage,
 } = Astro.props;
 const canonicalUrl = new URL(canonicalPath, site.siteUrl).toString();
-const ogImageUrl = customOgImageUrl || site.ogImageUrl || `${site.siteUrl}/og/og-social-preview.png`;
+const ogImageUrl = new URL(
+  customOgImageUrl || site.ogImageUrl || '/og/og-social-preview.png',
+  site.siteUrl
+).toString();
+// Only declare fixed OG dimensions when they are known to match (the default card is 1200x630).
+// Custom project or site OG images (including Google Drive thumbnails) may be any size.
+const usesDefaultOgCard =
+  !customOgImageUrl && (!site.ogImageUrl || site.ogImageUrl === DEFAULT_SITE_SETTINGS.ogImageUrl);
+const ogWidth = ogImageWidth ?? (usesDefaultOgCard ? 1200 : undefined);
+const ogHeight = ogImageHeight ?? (usesDefaultOgCard ? 630 : undefined);
 const clarityId = import.meta.env.PUBLIC_CLARITY_ID;
 const personSchema = {
   '@context': 'https://schema.org',
@@ -92,13 +106,7 @@ const personSchema = {
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-    <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
-      rel="stylesheet"
-    />
+    <!-- Self-hosted fonts are declared in global.css with font-display: swap. -->
 
     <title>{title}</title>
     <meta name="description" content={description} />
@@ -112,8 +120,8 @@ const personSchema = {
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {ogWidth && <meta property="og:image:width" content={String(ogWidth)} />}
+    {ogHeight && <meta property="og:image:height" content={String(ogHeight)} />}
     <meta property="og:locale" content="en_NG" />
     <meta property="og:site_name" content={site.name} />
 
@@ -151,21 +159,28 @@ const personSchema = {
     </main>
     <Footer site={site} minimalTrack={Boolean(trackPage)} />
 
+    <ScrollControls />
     {import.meta.env.PROD && <SpeedInsights />}
 
     <script>
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('visible');
-            }
-          });
-        },
-        { threshold: 0.08 }
-      );
+      const reveals = document.querySelectorAll('.reveal');
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) {
+        reveals.forEach((el) => el.classList.add('visible'));
+      } else {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08 }
+        );
 
-      document.querySelectorAll('.reveal').forEach((el) => observer.observe(el));
+        reveals.forEach((el) => observer.observe(el));
+      }
     </script>
   </body>
 </html>

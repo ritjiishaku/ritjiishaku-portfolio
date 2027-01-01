@@ -1,0 +1,12 @@
+﻿- [ ] **10. Add Vercel Speed Insights for real-world Core Web Vitals** — `P3`
+  - Scope: add lightweight production performance telemetry so `#5` improvements are measured on real visitors, not only local Lighthouse runs.
+  - Done when:
+    - Vercel Speed Insights is integrated via `Layout` on public pages only (excluded on `/admin` and loaded only in production).
+    - No new console errors, no layout shift, and bundle/client JS overhead is minimal; `npm run build` passes.
+  - Surfaces: `package.json`, `src/layouts/Layout.astro`, Vercel project dashboard (Speed Insights enabled).
+
+## Done
+
+- [x] **7. Keep Clinical and Tech navbar contexts separate (no cross-context switch)** — `P2` (2027-01-01)
+  - Scope: avoid distracting clients by not cross-linking Clinical and Tech contexts in the navbar. Track/case-study nav stays focused on track sections; clinical nav stays focused on clinical sections.
+  - Note: Implemented per product decision (no cross-context navbar switch). Track/case-study navbar shows only track links; case-study detail anchor links resolve to `/works/<slug>#...`; clinical navbar unchanged. (`src/components/shared/Navbar.astro`, `src/layouts/Layout.astro`, `src/pages/works/[slug]/[projectSlug].astro`)

@@ -8,40 +8,62 @@ interface Props {
 
 const { track } = Astro.props;
 const theme = ACCENT_THEMES[track.accentColor];
+
+const headline = track.heroHeadline || track.title;
 ---
 
-<section class="bg-navy text-white pt-[128px] md:pt-[144px] pb-12 md:pb-16 px-5 md:px-8">
-  <div class="max-w-container mx-auto">
-    <div class="flex flex-wrap items-center gap-2.5 mb-5">
-      <a
-        href="/"
-        class="inline-flex items-center gap-1.5 text-[13px] font-medium text-white/75 hover:text-white transition-colors font-body"
-      >
-        <span aria-hidden="true">←</span>
-        <span>Clinical Profile</span>
-      </a>
-      {track.availabilityBadge && (
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-white/15 bg-white/5 text-white/90 text-[11px] font-medium font-body">
+<section class="relative overflow-hidden bg-navy text-white pt-[112px] md:pt-[136px] pb-14 md:pb-20 px-5 md:px-8">
+  <div
+    aria-hidden="true"
+    class="pointer-events-none absolute -top-32 right-0 w-[520px] h-[520px] rounded-full bg-violet-500/10 blur-3xl"
+  ></div>
+
+  <div class="relative max-w-container mx-auto">
+    {track.availabilityBadge && (
+      <div class="flex justify-end mb-8 md:mb-10">
+        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-white/15 bg-white/5 text-white/90 text-[12px] font-medium font-body">
           <span class:list={['w-2 h-2 rounded-full', theme.dot]} aria-hidden="true"></span>
           <span>{track.availabilityBadge}</span>
         </span>
-      )}
-    </div>
+      </div>
+    )}
 
-    <h1 class="text-[32px] sm:text-[40px] md:text-[46px] font-bold font-display leading-[1.12] text-white max-w-[820px] mb-4">
-      {track.heroHeadline || track.title}
-    </h1>
+    <div class="max-w-[900px]">
+      <h1 class="text-[34px] sm:text-[46px] md:text-[56px] font-bold font-display leading-[1.08] tracking-[-0.01em] text-white max-w-[800px] mb-5">
+        {headline}
+      </h1>
 
-    <p class="text-[15px] md:text-[17px] text-white/75 font-body leading-[1.65] max-w-[680px] mb-7">
-      {track.positioningSummary}
-    </p>
+      <p class="text-[16px] md:text-[18px] text-white/80 font-body leading-[1.7] max-w-[680px] mb-8">
+        {track.positioningSummary}
+      </p>
 
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-      <DownloadCVButton
-        href={track.cvPath}
-        label={track.cvLabel}
-        accent={track.accentColor}
-      />
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <a
+          href="#contact"
+          class:list={[
+            'inline-flex w-full sm:w-auto items-center justify-center gap-2 min-h-[48px] px-6 py-3 rounded-[8px] text-[14px] font-semibold font-body shadow-lg transition-all duration-200 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-navy',
+            theme.buttonBg,
+          ]}
+        >
+          <span>{track.slug === 'product-engineering' ? 'Discuss a healthcare product' : 'Discuss a project'}</span>
+          <span aria-hidden="true">→</span>
+        </a>
+        <div class="flex w-full sm:w-auto items-center gap-3">
+          <a
+            href="#case-studies"
+            class="inline-flex min-w-0 flex-1 sm:flex-none items-center justify-center min-h-[48px] px-6 py-3 rounded-[8px] border border-white/25 bg-white/5 hover:bg-white/10 text-white text-[14px] font-medium font-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+          >
+            View case studies
+          </a>
+        <DownloadCVButton
+          href={track.cvPath}
+          label={track.cvLabel}
+          accent={track.accentColor}
+          variant="light"
+          class="!bg-transparent !text-white/60 hover:!bg-transparent hover:!text-white !border-transparent !min-h-[44px] !px-1 !py-1 !text-[12px] !shadow-none !font-normal !tracking-normal !shrink-0 hover:!translate-y-0"
+        />
+        </div>
+      </div>
     </div>
   </div>
 </section>

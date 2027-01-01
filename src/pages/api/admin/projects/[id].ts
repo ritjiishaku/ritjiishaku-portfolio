@@ -57,7 +57,7 @@ async function deleteProject(admin: NonNullable<ReturnType<typeof getSupabaseAdm
 async function readPayload(request: Request) {
   const form = await request.formData();
   const title = str(form.get('title'));
-  const track_slug = 'product-engineering';
+  const track_slug = str(form.get('track_slug')) || 'product-engineering';
   const slug = str(form.get('slug')) || slugify(title);
   const testimonialQuote = str(form.get('testimonial_quote'));
   const testimonialAuthor = str(form.get('testimonial_author'));
@@ -72,6 +72,7 @@ async function readPayload(request: Request) {
     result: str(form.get('result')),
     role: optStr(form.get('role')),
     timeline: optStr(form.get('timeline')),
+    category: optStr(form.get('category')),
     tags: parseStringArray(form.get('tags')),
     cover_image_url: optStr(form.get('cover_image_url')),
     gallery_images: parseStringArray(form.get('gallery_images')),

@@ -1,16 +1,21 @@
 ---
 import FlexibleContentEditor from './FlexibleContentEditor.astro';
+import { PROJECT_CATEGORIES } from '../../data/portfolio';
+import { normalizeImageUrl } from '../../lib/images';
+import type { AdminTrackOption } from '../../lib/admin-tracks';
 
 interface Props {
   action: string;
   project?: any;
+  tracks?: AdminTrackOption[];
   status?: string;
 }
 
-const { action, project, status = '' } = Astro.props;
+const { action, project, tracks = [], status = '' } = Astro.props;
+const defaultTrackSlug = tracks[0]?.slug ?? 'product-engineering';
 const p = {
   id: project?.id ?? '',
-  track_slug: project?.track_slug ?? 'product-engineering',
+  track_slug: project?.track_slug ?? defaultTrackSlug,
   slug: project?.slug ?? '',
   title: project?.title ?? '',
   summary: project?.summary ?? '',
@@ -19,6 +24,7 @@ const p = {
   result: project?.result ?? '',
   role: project?.role ?? '',
   timeline: project?.timeline ?? '',
+  category: project?.category ?? (project ? '' : 'Full-stack'),
   tags: Array.isArray(project?.tags) ? project.tags.join('\n') : '',
   cover_image_url: project?.cover_image_url ?? '',
   gallery_images: Array.isArray(project?.gallery_images) ? project.gallery_images.join('\n') : '',
@@ -34,23 +40,43 @@ const p = {
   sort_order: project?.sort_order ?? 0,
   status: project?.status ?? '',
 };
+
+const categoryOptions = [
+  ...PROJECT_CATEGORIES,
+  ...(p.category && !PROJECT_CATEGORIES.includes(p.category as (typeof PROJECT_CATEGORIES)[number])
+    ? [p.category]
+    : []),
+];
+const initialCoverPreviewUrl = normalizeImageUrl(p.cover_image_url);
+const initialGalleryUrls = p.gallery_images
+  ? p.gallery_images.split(/\r?\n/).map((s: string) => s.trim()).filter(Boolean)
+  : [];
 ---
 <div class="max-w-[980px] space-y-6">
   <div class="bg-white border border-slate-200 rounded-[14px] p-4 sm:p-6">
     <div class="flex flex-wrap items-start justify-between gap-3 mb-5">
       <div class="min-w-0 flex-1">
         <h2 class="text-[18px] font-display font-bold text-navy">{p.id ? 'Edit project' : 'New project'}</h2>
-        <p class="text-[13px] text-slate-600 mt-1">Upload images below; they are stored in Supabase Storage. Slug auto-generates from the title.</p>
+        <p class="text-[13px] text-slate-600 mt-1">Upload images below (recommended for reliability); they are stored in Supabase Storage. Google Drive share links are also supported. Slug auto-generates from the title.</p>
       </div>
       <div id="form-status" class="text-[12px] text-muted shrink-0">{status}</div>
     </div>
 
-    <form id="project-form" class="space-y-5">
+    <form id="project-form" data-action={action} class="space-y-5">
       <input type="hidden" name="_action" value="save" />
-      <input type="hidden" name="track_slug" value="product-engineering" />
+      <input type="hidden" name="track_slug" value={p.track_slug} />
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <label class="block"><span class="text-[13px] font-medium text-navy">Slug</span>
           <input id="slug" name="slug" value={p.slug} required class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]" placeholder="my-case-study" />
+        </label>
+        <label class="block"><span class="text-[13px] font-medium text-navy">Category (primary)</span>
+          <select name="category" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px] bg-white">
+            <option value="" selected={p.category === ''}>Select category</option>
+            {categoryOptions.map((cat) => (
+              <option value={cat} selected={p.category === cat}>{cat}</option>
+            ))}
+          </select>
+          <span class="block text-[12px] text-muted mt-1">Used for category filter chips on the track page.</span>
         </label>
       </div>
 
@@ -68,14 +94,17 @@ const p = {
       </div>
 
       <label class="block"><span class="text-[13px] font-medium text-navy">Tags (one per line)</span>
-        <textarea name="tags" rows="3" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.tags}</textarea></label>
+        <textarea name="tags" rows="3" class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px]">{p.tags}</textarea>
+        <span class="block text-[12px] text-muted mt-1">Tech stack & topic tags (e.g. AI Automation, React, Supabase). Used for the tag filter alongside category chips.</span>
+      </label>
 
       <!-- Cover Image -->
       <div class="border border-slate-200 rounded-[12px] p-4 bg-slate-50/50">
-        <div class="text-[13px] font-medium text-navy mb-3">Cover Image</div>
+        <div class="text-[13px] font-medium text-navy mb-1">Cover Image</div>
+        <p class="text-[12px] text-muted mb-3">Google Drive links (<code>/file/d/&lt;id&gt;/view</code>, <code>open?id=&lt;id&gt;</code>, <code>uc?id=&lt;id&gt;</code>) are converted to an embeddable thumbnail automatically. In Google Drive set sharing to <strong>Anyone with the link</strong> — URL rewriting cannot bypass permissions. Drive <code>uc</code>/<code>thumbnail</code> endpoints can rate-limit or serve sizes other than 1200×630, so Supabase Storage upload remains recommended for primary/OG images.</p>
         <div class="flex flex-col sm:flex-row sm:items-end gap-3">
           <label class="block w-full sm:flex-1 sm:min-w-0"><span class="text-[12px] text-muted">Image URL</span>
-            <input id="cover_image_url" name="cover_image_url" value={p.cover_image_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px] bg-white" /></label>
+            <input id="cover_image_url" name="cover_image_url" value={p.cover_image_url} class="mt-1 w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[14px] bg-white" placeholder="https://drive.google.com/file/d/.../view or https://..." /></label>
           <label class="w-full sm:w-auto shrink-0 inline-flex items-center justify-center min-h-[44px] px-4 py-2.5 rounded-[8px] border border-slate-300 bg-white hover:bg-slate-50 text-[13px] font-medium cursor-pointer">
             Upload cover (PNG/JPG/WebP)
             <input id="cover_file" type="file" accept="image/png,image/jpeg,image/webp" class="hidden" />
@@ -84,15 +113,19 @@ const p = {
         <div id="cover_dropzone" class="mt-3 px-4 py-4 rounded-[10px] border-2 border-dashed border-slate-300 bg-white text-center text-[12px] text-muted cursor-pointer hover:border-teal-500">
           Drop a cover image here or click to select (PNG/JPG/WebP)
         </div>
-        <img id="cover_preview" src={p.cover_image_url || ''} alt="Cover preview" class:list={['mt-3 h-40 max-w-full object-cover rounded-[8px] border border-slate-200 bg-white', !p.cover_image_url && 'hidden']} />
-        <p id="cover_status" class="text-[12px] text-muted mt-2 break-words"></p>
+        <div id="cover_preview_wrap" class:list={['mt-3 w-full max-w-[520px] aspect-[16/9] rounded-[8px] border border-slate-200 bg-white overflow-hidden', !initialCoverPreviewUrl && 'hidden']}>
+          <img id="cover_preview" src={initialCoverPreviewUrl || undefined} alt="Cover preview" class="w-full h-full object-cover object-top" />
+        </div>
+        <p id="cover_status" aria-live="polite" class="text-[12px] text-muted mt-2 break-words"></p>
       </div>
 
       <!-- Gallery Images -->
       <div class="border border-slate-200 rounded-[12px] p-4 bg-slate-50/50">
-        <div class="text-[13px] font-medium text-navy mb-3">Gallery Images (one URL per line)</div>
+        <div class="text-[13px] font-medium text-navy mb-1">Gallery Images (one URL per line)</div>
+        <p class="text-[12px] text-muted mb-3">Google Drive links work here too (share as "Anyone with the link"); Drive endpoints can rate-limit, so Supabase Storage uploads are recommended. Each URL is previewed and checked below.</p>
         <div class="flex flex-col sm:flex-row sm:items-start gap-3">
           <label class="block w-full sm:flex-1 sm:min-w-0">
+            <span class="sr-only">Gallery image URLs</span>
             <textarea id="gallery_images" name="gallery_images" rows="3" class="w-full px-3 py-2.5 border border-slate-200 rounded-[8px] text-[13px] bg-white">{p.gallery_images}</textarea>
           </label>
           <div class="w-full sm:w-[220px] shrink-0 flex flex-col gap-2">
@@ -100,12 +133,20 @@ const p = {
               Drop images here or click to select
               <input id="gallery_file" type="file" accept="image/png,image/jpeg,image/webp" multiple class="hidden" />
             </div>
-            <p id="gallery_status" class="text-[12px] text-muted break-words"></p>
+            <p id="gallery_status" aria-live="polite" class="text-[12px] text-muted break-words"></p>
           </div>
         </div>
-        <div id="gallery_previews" class="flex flex-wrap gap-2 mt-3">
-          {(p.gallery_images ? p.gallery_images.split(/\r?\n/).filter(Boolean) : []).map((url) => (
-            <img src={url} alt="Gallery preview" class="w-24 h-20 object-cover rounded-[8px] border border-slate-200" />
+        <div id="gallery_previews" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-3">
+          {initialGalleryUrls.map((rawUrl, i) => (
+            <figure data-gallery-item class="rounded-[10px] border border-slate-200 bg-white overflow-hidden">
+              <div class="aspect-[4/3] bg-slate-100 overflow-hidden">
+                <img src={normalizeImageUrl(rawUrl)} alt={`Gallery preview ${i + 1}`} loading="lazy" class="w-full h-full object-cover object-top" />
+              </div>
+              <figcaption class="px-2.5 py-2 text-[11px] font-body">
+                <p data-gallery-state class="text-muted font-medium mb-0.5">Checking…</p>
+                <p class="text-slate-500 break-all line-clamp-1" title={rawUrl}>{rawUrl}</p>
+              </figcaption>
+            </figure>
           ))}
         </div>
       </div>
@@ -173,38 +214,49 @@ const p = {
   </div>
 </div>
 
-<script define:vars={{ action }}>
-  const form = document.getElementById('project-form');
+<script>
+  import { normalizeImageUrl } from '../../lib/images';
+
+  const form = document.getElementById('project-form') as HTMLFormElement | null;
+  const action = form?.dataset.action || '';
   const status = document.getElementById('form-status');
   const warningBox = document.getElementById('form-warning');
-  const saveButton = document.getElementById('save-button');
-  const titleInput = document.getElementById('title');
-  const slugInput = document.getElementById('slug');
-  const activeUploads = new Set();
-  const uploadErrors = new Set();
+  const saveButton = document.getElementById('save-button') as HTMLButtonElement | null;
+  const titleInput = document.getElementById('title') as HTMLInputElement | null;
+  const slugInput = document.getElementById('slug') as HTMLInputElement | null;
+  const activeUploads = new Set<Promise<unknown>>();
+  const uploadErrors = new Set<string>();
   let slugTouched = Boolean(slugInput?.value);
 
-  function trackUpload(task) {
+  function trackUpload(task: Promise<unknown>) {
     activeUploads.add(task);
     task.finally(() => activeUploads.delete(task));
     return task;
   }
 
-  function setWarning(message) {
+  function setWarning(message?: string) {
     if (!warningBox) return;
     warningBox.textContent = message || '';
     warningBox.classList.toggle('hidden', !message);
   }
 
-  function slugify(v) {
+  function slugify(v: string) {
     return v.toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
   }
   slugInput?.addEventListener('input', () => { slugTouched = true; });
   titleInput?.addEventListener('input', () => {
-    if (!slugTouched && slugInput) slugInput.value = slugify(titleInput.value);
+    if (!slugTouched && slugInput && titleInput) slugInput.value = slugify(titleInput.value);
   });
 
-  async function uploadFile(file, statusEl) {
+  function debounce<T extends (...args: any[]) => void>(fn: T, delay: number) {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    return (...args: Parameters<T>) => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => fn(...args), delay);
+    };
+  }
+
+  async function uploadFile(file: File, statusEl: HTMLElement | null) {
     const fd = new FormData();
     fd.append('bucket', 'project-images');
     fd.append('file', file);
@@ -212,25 +264,76 @@ const p = {
     const res = await fetch('/api/upload', { method: 'POST', body: fd });
     const json = await res.json().catch(() => ({}));
     if (!res.ok || !json.url) throw new Error(json.error || 'Upload failed');
-    return json.url;
+    return json.url as string;
   }
 
   const coverDropzone = document.getElementById('cover_dropzone');
-  const coverFile = document.getElementById('cover_file');
-  const coverUrl = document.getElementById('cover_image_url');
-  const coverPreview = document.getElementById('cover_preview');
+  const coverFile = document.getElementById('cover_file') as HTMLInputElement | null;
+  const coverUrl = document.getElementById('cover_image_url') as HTMLInputElement | null;
+  const coverWrap = document.getElementById('cover_preview_wrap');
+  const coverPreview = document.getElementById('cover_preview') as HTMLImageElement | null;
   const coverStatus = document.getElementById('cover_status');
 
-  async function handleCoverFile(file) {
+  function setCoverStatus(message: string, tone: 'muted' | 'ok' | 'warn') {
+    if (!coverStatus) return;
+    coverStatus.textContent = message;
+    coverStatus.classList.remove('text-muted', 'text-teal-700', 'text-amber-700');
+    coverStatus.classList.add(tone === 'ok' ? 'text-teal-700' : tone === 'warn' ? 'text-amber-700' : 'text-muted');
+  }
+
+  function renderCoverPreview(preserveMessage?: string) {
+    const raw = coverUrl?.value.trim() || '';
+    if (!coverPreview || !coverWrap) return;
+    if (!raw) {
+      coverWrap.classList.add('hidden');
+      coverPreview.removeAttribute('src');
+      coverPreview.onload = null;
+      coverPreview.onerror = null;
+      setCoverStatus(preserveMessage || '', 'muted');
+      return;
+    }
+
+    const normalized = normalizeImageUrl(raw);
+    coverWrap.classList.remove('hidden');
+    setCoverStatus(preserveMessage || (normalized !== raw ? 'Loading Google Drive preview…' : 'Loading preview…'), 'muted');
+
+    const handleLoad = () => {
+      if (coverPreview.getAttribute('src') !== normalized) return;
+      coverWrap.classList.remove('border-amber-300');
+      setCoverStatus('Preview loaded.', 'ok');
+    };
+    const handleError = () => {
+      if (coverPreview.getAttribute('src') !== normalized) return;
+      coverWrap.classList.add('border-amber-300');
+      setCoverStatus("Image didn't load. Check the URL, or if it's a Google Drive file make sure sharing is set to 'Anyone with the link'. You can still save a draft.", 'warn');
+    };
+    coverPreview.onload = handleLoad;
+    coverPreview.onerror = handleError;
+    if (coverPreview.getAttribute('src') === normalized) {
+      if (coverPreview.complete) {
+        if (coverPreview.naturalWidth > 0) handleLoad();
+        else handleError();
+      }
+      return;
+    }
+    coverPreview.src = normalized;
+  }
+
+  const debouncedCoverPreview = debounce(() => renderCoverPreview(), 250);
+  coverUrl?.addEventListener('input', () => debouncedCoverPreview());
+  coverUrl?.addEventListener('change', () => renderCoverPreview());
+  renderCoverPreview();
+
+  async function handleCoverFile(file: File) {
     try {
       const url = await uploadFile(file, coverStatus);
       uploadErrors.delete('Cover image');
       if (coverUrl) coverUrl.value = url;
-      if (coverPreview) { coverPreview.src = url; coverPreview.classList.remove('hidden'); }
-      if (coverStatus) coverStatus.textContent = 'Cover uploaded.';
+      renderCoverPreview('Cover uploaded — loading preview…');
     } catch (e) {
-      uploadErrors.add(`Cover image: ${e.message}`);
-      if (coverStatus) coverStatus.textContent = e.message;
+      const message = e instanceof Error ? e.message : 'Upload failed';
+      uploadErrors.add(`Cover image: ${message}`);
+      setCoverStatus(message, 'warn');
     }
   }
 
@@ -249,23 +352,85 @@ const p = {
   });
 
   const dropzone = document.getElementById('dropzone');
-  const galleryFile = document.getElementById('gallery_file');
-  const galleryText = document.getElementById('gallery_images');
+  const galleryFile = document.getElementById('gallery_file') as HTMLInputElement | null;
+  const galleryText = document.getElementById('gallery_images') as HTMLTextAreaElement | null;
   const galleryPreviews = document.getElementById('gallery_previews');
   const galleryStatus = document.getElementById('gallery_status');
 
-  function addGalleryUrl(url) {
-    const current = galleryText.value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-    current.push(url);
-    galleryText.value = current.join('\n');
+  function buildGalleryCard(rawUrl: string, index: number) {
+    const figure = document.createElement('figure');
+    figure.setAttribute('data-gallery-item', '');
+    figure.className = 'rounded-[10px] border border-slate-200 bg-white overflow-hidden';
+
+    const box = document.createElement('div');
+    box.className = 'aspect-[4/3] bg-slate-100 overflow-hidden flex items-center justify-center';
+
     const img = document.createElement('img');
-    img.src = url;
-    img.alt = 'Gallery preview';
-    img.className = 'w-24 h-20 object-cover rounded-[8px] border border-slate-200';
-    galleryPreviews.appendChild(img);
+    const normalized = normalizeImageUrl(rawUrl);
+    img.alt = `Gallery image preview ${index + 1}`;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.className = 'w-full h-full object-cover object-top';
+
+    const figcaption = document.createElement('figcaption');
+    figcaption.className = 'px-2.5 py-2 text-[11px] font-body';
+    const stateEl = document.createElement('p');
+    stateEl.setAttribute('data-gallery-state', '');
+    stateEl.setAttribute('aria-live', 'polite');
+    stateEl.className = 'text-muted font-medium mb-0.5';
+    stateEl.textContent = 'Loading preview...';
+    const urlEl = document.createElement('p');
+    urlEl.className = 'text-slate-500 break-all line-clamp-1';
+    urlEl.textContent = rawUrl;
+    urlEl.title = rawUrl;
+
+    img.addEventListener('load', () => {
+      stateEl.textContent = 'Loaded';
+      stateEl.className = 'text-teal-700 font-medium mb-0.5';
+      figure.classList.remove('border-amber-300');
+      figure.classList.add('border-slate-200');
+    });
+    img.addEventListener('error', () => {
+      stateEl.textContent = "Didn't load — check URL / Drive sharing";
+      stateEl.className = 'text-amber-700 font-medium mb-0.5';
+      figure.classList.remove('border-slate-200');
+      figure.classList.add('border-amber-300');
+    });
+
+    img.src = normalized;
+    box.appendChild(img);
+    figcaption.append(stateEl, urlEl);
+    figure.append(box, figcaption);
+    return figure;
   }
 
-  async function handleGalleryFiles(files) {
+  let lastGalleryKey = '';
+  function renderGalleryPreviews(force = false) {
+    if (!galleryPreviews || !galleryText) return;
+    const urls = galleryText.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    const key = urls.join('\n');
+    if (!force && key === lastGalleryKey) return;
+    lastGalleryKey = key;
+    const cards = urls.map((u, i) => buildGalleryCard(u, i));
+    galleryPreviews.replaceChildren(...cards);
+  }
+
+  const debouncedGalleryPreview = debounce(renderGalleryPreviews, 250);
+  galleryText?.addEventListener('input', debouncedGalleryPreview);
+  galleryText?.addEventListener('change', renderGalleryPreviews);
+
+  // Wire existing server-rendered gallery previews once on load.
+  renderGalleryPreviews();
+
+  function addGalleryUrl(url: string) {
+    if (!galleryText) return;
+    const current = galleryText.value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    current.push(url);
+    galleryText.value = current.join('\n');
+    renderGalleryPreviews();
+  }
+
+  async function handleGalleryFiles(files: File[]) {
     let failed = false;
     for (const file of files) {
       try {
@@ -273,8 +438,9 @@ const p = {
         addGalleryUrl(url);
       } catch (e) {
         failed = true;
-        uploadErrors.add(`Gallery (${file.name}): ${e.message}`);
-        if (galleryStatus) galleryStatus.textContent = e.message;
+        const message = e instanceof Error ? e.message : 'Upload failed';
+        uploadErrors.add(`Gallery (${file.name}): ${message}`);
+        if (galleryStatus) galleryStatus.textContent = message;
       }
     }
     if (!failed) {
@@ -284,7 +450,9 @@ const p = {
   }
 
   dropzone?.addEventListener('click', () => galleryFile?.click());
-  galleryFile?.addEventListener('change', () => trackUpload(handleGalleryFiles(Array.from(galleryFile.files || []))));
+  galleryFile?.addEventListener('change', () => {
+    if (galleryFile) trackUpload(handleGalleryFiles(Array.from(galleryFile.files || [])));
+  });
   dropzone?.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-teal-500'); });
   dropzone?.addEventListener('dragleave', () => dropzone.classList.remove('border-teal-500'));
   dropzone?.addEventListener('drop', (e) => {

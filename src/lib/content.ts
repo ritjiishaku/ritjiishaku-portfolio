@@ -141,7 +141,17 @@ function mapClinicalProfile(row: any): ClinicalProfile {
   };
 }
 
+function defaultProjectCategory(slug: unknown): string | undefined {
+  if (typeof slug !== 'string') return undefined;
+  for (const track of DEFAULT_TRACKS) {
+    const match = track.projects.find((p) => p.slug === slug);
+    if (match?.category) return match.category;
+  }
+  return undefined;
+}
+
 function mapProject(row: any): Project {
+  const cmsCategory = typeof row.category === 'string' ? row.category.trim() : '';
   return {
     slug: row.slug,
     title: row.title,
@@ -151,6 +161,7 @@ function mapProject(row: any): Project {
     result: row.result ?? '',
     role: row.role ?? undefined,
     timeline: row.timeline ?? undefined,
+    category: cmsCategory || defaultProjectCategory(row.slug),
     tags: safeJson(row.tags, []),
     coverImage: row.cover_image_url ?? '',
     galleryImages: safeJson(row.gallery_images, []),
@@ -192,7 +203,33 @@ function mapTrack(row: any, projects: Project[]): TechnicalTrack {
   };
 }
 
-export async function getSiteSettings(): Promise<SiteSettings> {
+/**
+ * Short-lived server cache that also dedupes in-flight requests, so middleware's
+ * getContentBundle() and page-level loaders share a single round of Supabase queries
+ * on warm serverless instances. Expires quickly (30s) to keep CMS edits fresh.
+ */
+const MEMO_TTL_MS = 30_000;
+const memoStore = new Map<string, { expires: number; promise: Promise<unknown> }>();
+
+function memoized<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const now = Date.now();
+  const hit = memoStore.get(key);
+  if (hit && hit.expires > now) {
+    return hit.promise as Promise<T>;
+  }
+  const promise = load().catch((err) => {
+    memoStore.delete(key);
+    throw err;
+  });
+  memoStore.set(key, { expires: now + MEMO_TTL_MS, promise });
+  return promise;
+}
+
+export function getSiteSettings(): Promise<SiteSettings> {
+  return memoized('site-settings', fetchSiteSettings);
+}
+
+async function fetchSiteSettings(): Promise<SiteSettings> {
   const supabase = getPublicSupabase();
   if (!supabase) return DEFAULT_SITE_SETTINGS;
   const { data, error } = await supabase.from('site_settings').select('*').limit(1).maybeSingle();
@@ -200,7 +237,11 @@ export async function getSiteSettings(): Promise<SiteSettings> {
   return mapSiteSettings(data);
 }
 
-export async function getClinicalProfile(): Promise<ClinicalProfile> {
+export function getClinicalProfile(): Promise<ClinicalProfile> {
+  return memoized('clinical-profile', fetchClinicalProfile);
+}
+
+async function fetchClinicalProfile(): Promise<ClinicalProfile> {
   const supabase = getPublicSupabase();
   if (!supabase) return DEFAULT_PROFILE;
   const { data, error } = await supabase.from('clinical_profile').select('*').limit(1).maybeSingle();
@@ -208,7 +249,11 @@ export async function getClinicalProfile(): Promise<ClinicalProfile> {
   return mapClinicalProfile(data);
 }
 
-export async function getTracks(): Promise<TechnicalTrack[]> {
+export function getTracks(): Promise<TechnicalTrack[]> {
+  return memoized('tracks', fetchTracks);
+}
+
+async function fetchTracks(): Promise<TechnicalTrack[]> {
   const supabase = getPublicSupabase();
   if (!supabase) return DEFAULT_TRACKS.filter((track) => track.slug === 'product-engineering');
   let { data: trackRows, error: trackErr } = await supabase

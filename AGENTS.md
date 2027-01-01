@@ -31,3 +31,12 @@
 - Keep each project consistent across the local fallback in `src/data/portfolio.ts`, the Supabase seed in `supabase/schema.sql`, and the live CMS record. Confirm the published project is included in the track's featured-card limit.
 - Use a screenshot of the real product for the cover. Keep it 16:9, show the complete product navbar and hero, include hero-associated category cards when present, and leave visible breathing room below the hero/cards. Never crop important content.
 - Check the cover in both the featured card and detail-page hero at desktop and mobile sizes. Verify the cover and project links load, then run `npm run build`.
+
+## Progress tracking
+
+- `TODO.md` is the single place to track improvement tasks and their status.
+- **Every new update/improvement request must be added to `TODO.md` following the established item format** — do not leave requested tasks only in chat or scatter them across other `.md` files:
+  - `- [ ] **N. Short title** — \`P1\` / \`P2\` / \`P3\`` with sub-bullets `Scope:`, `Done when:` (concrete, verifiable bullets), and `Surfaces:` (main files/routes).
+  - `N` is the next unused integer above the highest number ever used in Backlog or Done; never renumber or reuse existing numbers.
+  - Priorities: `P1` = user-facing bugs/correctness, `P2` = features & UX, `P3` = performance/polish.
+- Keep item numbers stable even when items are completed: move completed items to `## Done` as `- [x]` with completion date and a short note (files/PR).

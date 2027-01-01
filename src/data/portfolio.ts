@@ -107,6 +107,9 @@ export interface ProjectTestimonial {
   role?: string;
 }
 
+export const PROJECT_CATEGORIES = ['Full-stack', 'Front-end', 'Back-end', 'AI Automation'] as const;
+export type ProjectCategory = (typeof PROJECT_CATEGORIES)[number];
+
 export interface Project {
   slug: string;
   title: string;
@@ -116,6 +119,8 @@ export interface Project {
   result: string;
   role?: string;
   timeline?: string;
+  /** Primary category (e.g. Full-stack, Front-end, Back-end, AI Automation). */
+  category?: string;
   tags: string[];
   coverImage: string;
   galleryImages?: string[];
@@ -486,20 +491,20 @@ export const SUPPORTING_CAPABILITIES = [
 export const TECHNICAL_TRACKS: TechnicalTrack[] = [
   {
     slug: 'product-engineering',
-    title: 'Product Engineering & Rapid MVPs',
+    title: 'Healthcare Product Engineering & Rapid MVPs',
     shortTitle: 'Product Engineering',
     tagline: 'Design, Build & Automate',
     accentColor: 'violet',
-    availabilityBadge: 'Available for Startup MVP Builds',
-    heroHeadline: 'From idea to a working MVP in weeks, not months.',
+    availabilityBadge: 'Available for Healthcare Product Builds',
+    heroHeadline: 'I build healthcare products informed by frontline clinical experience.',
     positioningSummary:
-      'Software engineer who designs in Figma and builds AI-powered automations to support focused, maintainable MVP launches.',
+      'I help healthcare teams turn clinical workflow problems into usable products. As a Registered Nurse with 7+ years across acute, perioperative, and emergency care, I bring frontline insight to product design, full-stack MVPs, and practical AI automation.',
     homeDescription:
-      'Design in Figma, build the full-stack product, and wire in AI automations—ship a production-ready MVP fast.',
+      'Clinically informed product engineering for healthcare teams: product design, full-stack MVP development, and practical AI automation grounded in 7+ years of frontline nursing experience.',
     services: [
-      'Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in real user goals—so the build starts with clarity, not guesswork.',
-      'Full-Stack MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.',
-      'AI Automation & Workflows: Reliable agents, RAG assistants, and ops automations (WhatsApp, CRM, internal tools) built into the product from day one.',
+      'Clinical Workflow Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in frontline clinical workflows and the people who use them.',
+      'Healthcare MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.',
+      'AI Automation & Workflows: Practical agents, RAG assistants, and operations automations for healthcare documentation and workflows.',
     ],
     certification: {
       title: 'AI Automation Engineer — Build LLM Apps and AI Agents',
@@ -537,8 +542,9 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
           'Launched at ritjiishaku.com as a maintainable MVP where copy, case studies, blog posts, and CV PDFs are published through the CMS with no redeploy—proving the full Figma → full-stack build → automation → launch workflow.',
         role: 'Product Engineer',
         timeline: '4 Weeks',
+        category: 'Full-stack',
         tags: ['Figma', 'Product Design', 'Astro', 'TypeScript', 'Supabase', 'Workflow Automation', 'Vercel'],
-        coverImage: '/images/projects/mvp-end-to-end.svg',
+        coverImage: '/images/projects/mvp-end-to-end.png',
         liveUrl: 'https://ritjiishaku.vercel.app/',
         githubUrl: 'https://github.com/ritjiishaku/ritjiishaku-portfolio.git',
       },
@@ -555,8 +561,9 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
           'Live production healthcare AI platform delivering accessible multilingual discharge instructions and 100% digital audit trails across low-bandwidth clinical environments.',
         role: 'Founder & Product Engineer',
         timeline: 'Production',
-        tags: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS', 'Healthcare AI', 'NDPR Compliant'],
-        coverImage: '/images/projects/lafiyanku.png',
+        category: 'AI Automation',
+        tags: ['Next.js', 'TypeScript', 'Supabase', 'Tailwind CSS', 'AI Automation', 'Healthcare AI', 'NDPR Compliant'],
+        coverImage: '/images/projects/lafiyanku-hero-navbar.png',
         liveUrl: 'https://lafiyanku.vercel.app/',
         githubUrl: 'https://github.com/ritjiishaku/lafiyanku',
       },
@@ -572,6 +579,7 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
         result:
           'Launched a crawlable storefront where customers browse gift collections and order directly through WhatsApp, while the owner manages catalogue content and the portal tracks referrals, orders, commissions, and payouts.',
         role: 'Full-Stack Product Engineer',
+        category: 'Full-stack',
         tags: ['Next.js 15', 'React 19', 'JavaScript', 'Supabase', 'Postgres', 'WhatsApp Ordering', 'Vercel'],
         coverImage: '/images/projects/gifts-by-vf-storefront.jpg',
         liveUrl: 'https://giftsbyvf.vercel.app/',
@@ -588,6 +596,7 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
           'Built a Next.js 16.5 and React 19 storefront with a PostgreSQL/Prisma-backed catalogue and a protected NextAuth admin. Customers can browse published products, check prices and availability, adjust quantities, share product links, and send prefilled order details to WhatsApp; administrators manage products, categories, collections, media, and storefront settings.',
         result:
           'Launched a crawlable storefront where customers can explore curated pieces and start product-specific WhatsApp orders, while the business maintains its catalogue through a protected admin without a traditional checkout.',
+        category: 'Full-stack',
         tags: ['Next.js 16.5', 'React 19', 'TypeScript', 'PostgreSQL', 'Prisma', 'NextAuth', 'WhatsApp Ordering', 'Vercel'],
         coverImage: '/images/projects/awwalshop-storefront.jpg',
         liveUrl: 'https://awwalshop.vercel.app/',

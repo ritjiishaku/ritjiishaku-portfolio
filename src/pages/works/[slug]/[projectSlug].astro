@@ -1,8 +1,10 @@
 ---
+import { Image } from 'astro:assets';
 import Layout from '../../../layouts/Layout.astro';
 import { getProjectBySlug, getTrackBySlug, DEFAULT_SITE_SETTINGS } from '../../../lib/content';
 import { ACCENT_THEMES } from '../../../data/portfolio';
 import { getWhatsAppUrl } from '../../../lib/contact';
+import { isRemoteOptimizableImageUrl, normalizeImageUrl } from '../../../lib/images';
 import FlexibleContent from '../../../components/shared/FlexibleContent.astro';
 
 export const prerender = false;
@@ -21,6 +23,29 @@ const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
 const whatsappMessage = `Hi Ritji, I'd like to discuss a project similar to ${project.title}.`;
 const whatsappBase = site.whatsappUrl;
 const whatsappUrl = getWhatsAppUrl(whatsappBase, whatsappMessage);
+const coverUrl = normalizeImageUrl(project.coverImage);
+const ogImagePath = `/works/${track.slug}/${project.slug}/og.png`;
+
+const visibleProjects = track.projects.filter(
+  (p) => p.published !== false && p.status !== 'coming-soon'
+);
+const currentIndex = visibleProjects.findIndex((p) => p.slug === project.slug);
+const prevProject = currentIndex > 0 ? visibleProjects[currentIndex - 1] : undefined;
+const nextProject = currentIndex >= 0 && currentIndex < visibleProjects.length - 1 ? visibleProjects[currentIndex + 1] : undefined;
+
+const norm = (v: string) => v.toLowerCase().trim();
+const currentTags = new Set((project.tags || []).map(norm));
+const relatedProjects = visibleProjects
+  .filter((p) => p.slug !== project.slug)
+  .map((p) => {
+    const sameCategory = !!project.category && !!p.category && norm(project.category) === norm(p.category);
+    const sharedTags = (p.tags || []).filter((t) => currentTags.has(norm(t))).length;
+    return { project: p, score: (sameCategory ? 2 : 0) + sharedTags };
+  })
+  .filter((x) => x.score > 0)
+  .sort((a, b) => b.score - a.score || a.project.title.localeCompare(b.project.title))
+  .slice(0, 3)
+  .map((x) => x.project);
 
 function toEmbedUrl(url: string): string {
   try {
@@ -47,9 +72,13 @@ function toEmbedUrl(url: string): string {
   title={`${project.title} | ${track.shortTitle} | Ritji Ishaku`}
   description={project.summary}
   canonicalPath={`/works/${track.slug}/${project.slug}`}
+  ogImageUrl={ogImagePath}
+  ogImageWidth={1200}
+  ogImageHeight={630}
+  trackPage={track}
 >
   <section class="bg-navy text-white pt-[132px] md:pt-[160px] pb-16 md:pb-24 px-5 md:px-8">
-    <div class:list={['max-w-container mx-auto', project.coverImage && 'grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)] items-center gap-10 lg:gap-12']}>
+    <div class:list={['max-w-container mx-auto', coverUrl && 'grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(320px,0.9fr)] items-center gap-10 lg:gap-12']}>
       <div>
         <a href={`/works/${track.slug}`} class="inline-flex items-center gap-2 text-[13px] font-medium text-white/75 hover:text-white transition-colors font-body mb-5">
           <span aria-hidden="true">←</span><span>Back to {track.shortTitle}</span>
@@ -63,14 +92,34 @@ function toEmbedUrl(url: string): string {
         </div>
       </div>
 
-      {project.coverImage && (
-        <a href={project.coverImage} target="_blank" rel="noopener noreferrer" class="block group" aria-label={`Open ${project.title} cover image full size`}>
-          <img
-            src={project.coverImage}
-            alt={project.title + ' cover'}
-            class:list={['w-full aspect-video rounded-2xl border border-white/20 bg-white/5 object-cover object-top transition-colors', theme.hoverBorder]}
-            loading="eager"
-          />
+      {coverUrl && (
+        <a href={coverUrl} target="_blank" rel="noopener noreferrer" class="block group" aria-label={`Open ${project.title} cover image full size`}>
+          {isRemoteOptimizableImageUrl(coverUrl) ? (
+            <Image
+              src={coverUrl}
+              alt={project.title + ' cover'}
+              widths={[640, 1280]}
+              sizes="(max-width: 767px) 100vw, 45vw"
+              width={1280}
+              height={720}
+              format="webp"
+              class:list={['w-full aspect-video rounded-2xl border border-white/20 bg-white/5 object-cover object-top transition-colors', theme.hoverBorder]}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
+          ) : (
+            <img
+              src={coverUrl}
+              alt={project.title + ' cover'}
+              width="1280"
+              height="720"
+              class:list={['w-full aspect-video rounded-2xl border border-white/20 bg-white/5 object-cover object-top transition-colors', theme.hoverBorder]}
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
+          )}
         </a>
       )}
     </div>
@@ -103,32 +152,6 @@ function toEmbedUrl(url: string): string {
           </div>
         )}
 
-        {project.galleryImages && project.galleryImages.length > 0 && (
-          <div class="bg-white border border-slate-200 rounded-[14px] p-5 md:p-6">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-              <p class="text-[11px] font-semibold uppercase tracking-[0.08em] text-navy font-body">Screenshots &amp; Full-Page Previews</p>
-              <span class="text-[12px] text-muted font-body">Click any image to open full size ↗</span>
-            </div>
-            <div class="grid grid-cols-1 gap-6">
-              {project.galleryImages.map((img, i) => (
-                <figure class="space-y-2">
-                  <a href={img} target="_blank" rel="noopener noreferrer" class="block group" aria-label={`Open ${project.title} preview ${i + 1} full size`}>
-                    <img
-                      src={img}
-                      alt={`${project.title} preview ${i + 1}`}
-                      loading="lazy"
-                      class="w-full h-auto rounded-[10px] border border-slate-200 bg-slate-50 group-hover:border-slate-300 transition-colors"
-                    />
-                  </a>
-                  <figcaption class="flex items-center justify-between text-[12px] text-muted font-body">
-                    <span>{img.toLowerCase().endsWith('.svg') ? 'Vector mockup (SVG)' : 'High-res full-page screenshot (PNG)'}</span>
-                    <a href={img} target="_blank" rel="noopener noreferrer" class:list={['font-medium hover:underline', theme.accentText]}>Open original ↗</a>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
 
       <aside class="lg:col-span-5 space-y-5">
@@ -163,7 +186,7 @@ function toEmbedUrl(url: string): string {
           </blockquote>
         )}
 
-        <div class="bg-navy rounded-[14px] p-6 text-white">
+        <div id="contact" class="scroll-mt-24 bg-navy rounded-[14px] p-6 text-white">
           <h2 class="text-[20px] font-display font-bold mb-2">Have a related project?</h2>
           <p class="text-[14px] text-white/75 font-body leading-[1.7] mb-4">Tell me what you need to scope or build for your team.</p>
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center px-5 py-3 min-h-[44px] rounded-[8px] bg-teal-600 hover:bg-teal-500 text-white text-[14px] font-medium font-body transition-colors">Chat on WhatsApp</a>
@@ -171,5 +194,96 @@ function toEmbedUrl(url: string): string {
       </aside>
     </div>
   </section>
+
+  {(prevProject || nextProject || relatedProjects.length > 0) && (
+    <section class="bg-white border-t border-slate-200 py-10 md:py-14 px-5 md:px-8" aria-label="More case studies">
+      <div class="max-w-container mx-auto space-y-10">
+        {(prevProject || nextProject) && (
+          <nav aria-label="Previous and next case study" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {prevProject ? (
+              <a
+                href={`/works/${track.slug}/${prevProject.slug}`}
+                class="group flex flex-col gap-1.5 p-5 rounded-[14px] border border-slate-200 bg-off-white hover:bg-slate-50 hover:border-slate-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
+              >
+                <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted font-body">← Previous project</span>
+                <span class="text-[16px] font-display font-semibold text-navy group-hover:underline leading-[1.3]">{prevProject.title}</span>
+              </a>
+            ) : (
+              <div class="hidden sm:block" aria-hidden="true"></div>
+            )}
+            {nextProject && (
+              <a
+                href={`/works/${track.slug}/${nextProject.slug}`}
+                class="group flex flex-col gap-1.5 p-5 rounded-[14px] border border-slate-200 bg-off-white hover:bg-slate-50 hover:border-slate-300 transition-colors text-left sm:text-right focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
+              >
+                <span class="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted font-body">Next project →</span>
+                <span class="text-[16px] font-display font-semibold text-navy group-hover:underline leading-[1.3]">{nextProject.title}</span>
+              </a>
+            )}
+          </nav>
+        )}
+
+        {relatedProjects.length > 0 && (
+          <div>
+            <div class="flex items-end justify-between gap-4 mb-5">
+              <div>
+                <p class:list={['text-[11px] font-medium uppercase tracking-[0.14em] font-body mb-2', theme.accentText]}>More work</p>
+                <h2 class="text-[22px] md:text-[28px] font-bold font-display text-navy leading-[1.2]">Related case studies</h2>
+              </div>
+              <a href={`/works/${track.slug}#case-studies`} class="hidden sm:inline-flex text-[13px] font-medium font-body text-navy hover:underline">All case studies</a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              {relatedProjects.map((related) => {
+                const relatedCover = normalizeImageUrl(related.coverImage);
+                return (
+                  <article class:list={['group bg-off-white border border-slate-200 border-t-2 rounded-[14px] overflow-hidden shadow-xs transition-all duration-200 hover:shadow-md', theme.topAccent, theme.hoverBorder]}>
+                    <div class="relative aspect-[16/9] bg-navy overflow-hidden border-b border-slate-200">
+                      {relatedCover && (isRemoteOptimizableImageUrl(relatedCover) ? (
+                        <Image
+                          src={relatedCover}
+                          alt={`${related.title} preview`}
+                          widths={[480, 960]}
+                          sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                          width={960}
+                          height={540}
+                          format="webp"
+                          loading="lazy"
+                          decoding="async"
+                          class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                        />
+                      ) : (
+                        <img
+                          src={relatedCover}
+                          alt={`${related.title} preview`}
+                          width="960"
+                          height="540"
+                          loading="lazy"
+                          decoding="async"
+                          class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                        />
+                      ))}
+                    </div>
+                    <div class="p-4 md:p-5">
+                      {related.category && (
+                        <span class:list={['inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-medium font-body mb-2.5', theme.badgeLight]}>
+                          {related.category}
+                        </span>
+                      )}
+                      <h3 class="text-[17px] font-bold font-display text-navy leading-[1.25] mb-1.5">
+                        <a href={`/works/${track.slug}/${related.slug}`} class="hover:underline">{related.title}</a>
+                      </h3>
+                      <p class="text-[13px] text-slate-600 font-body leading-[1.6] line-clamp-2">{related.summary}</p>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+            <a href={`/works/${track.slug}#case-studies`} class="sm:hidden inline-flex mt-5 text-[13px] font-medium font-body text-navy hover:underline">All case studies</a>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
   <FlexibleContent fields={project.customFields} sections={project.customSections} />
 </Layout>

@@ -1,0 +1,74 @@
+<div class="fixed bottom-5 right-5 z-[900] flex flex-col items-end gap-2">
+  <a
+    href="#page-end"
+    data-bottom-shortcut
+    class="!hidden inline-flex min-h-[44px] items-center justify-center rounded-full border border-white/15 bg-teal-600 px-4 text-[13px] font-semibold text-white shadow-lg transition-colors hover:bg-teal-500 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/40"
+  >
+    Page end
+  </a>
+  <button
+    type="button"
+    data-back-to-top
+    aria-label="Back to top"
+    class="!hidden inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/15 bg-navy text-white shadow-lg transition-colors hover:bg-navy/90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/40"
+  >
+    <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m18 15-6-6-6 6" />
+    </svg>
+  </button>
+</div>
+
+<script>
+  const bottomShortcut = document.querySelector<HTMLAnchorElement>('[data-bottom-shortcut]');
+  const backToTop = document.querySelector<HTMLButtonElement>('[data-back-to-top]');
+  const contactTarget = document.getElementById('contact');
+  const bottomTarget = contactTarget ?? document.getElementById('page-end');
+
+  if (contactTarget && bottomShortcut) {
+    bottomShortcut.href = '#contact';
+    bottomShortcut.textContent = 'Contact';
+  }
+
+  const updateControls = () => {
+    const scrolled = window.scrollY > 500;
+    const bottomRect = bottomTarget?.getBoundingClientRect();
+    const bottomTargetVisible = Boolean(
+      bottomRect && bottomRect.top < window.innerHeight && bottomRect.bottom > 0
+    );
+
+    if (bottomShortcut) {
+      bottomShortcut.classList.toggle(
+        '!hidden',
+        !(scrolled && bottomTarget && !bottomTargetVisible) && document.activeElement !== bottomShortcut
+      );
+    }
+    if (backToTop) {
+      backToTop.classList.toggle(
+        '!hidden',
+        !scrolled && document.activeElement !== backToTop
+      );
+    }
+  };
+
+  let scheduled = false;
+  const scheduleUpdate = () => {
+    if (scheduled) return;
+    scheduled = true;
+    requestAnimationFrame(() => {
+      scheduled = false;
+      updateControls();
+    });
+  };
+
+  window.addEventListener('scroll', scheduleUpdate, { passive: true });
+  window.addEventListener('resize', scheduleUpdate);
+  document.addEventListener('focusout', scheduleUpdate);
+  updateControls();
+
+  backToTop?.addEventListener('click', () => {
+    const behavior = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 'auto'
+      : 'smooth';
+    window.scrollTo({ top: 0, behavior });
+  });
+</script>

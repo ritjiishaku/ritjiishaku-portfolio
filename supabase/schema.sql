@@ -92,6 +92,7 @@ create table if not exists public.projects (
   result text,
   role text,
   timeline text,
+  category text,
   tags jsonb not null default '[]'::jsonb,
   cover_image_url text,
   gallery_images jsonb not null default '[]'::jsonb,
@@ -139,6 +140,8 @@ alter table public.tracks add column if not exists custom_fields jsonb not null 
 alter table public.tracks add column if not exists custom_sections jsonb not null default '[]'::jsonb;
 alter table public.projects add column if not exists custom_fields jsonb not null default '[]'::jsonb;
 alter table public.projects add column if not exists custom_sections jsonb not null default '[]'::jsonb;
+alter table public.projects add column if not exists category text;
+create index if not exists projects_category_idx on public.projects(category);
 alter table public.posts add column if not exists custom_fields jsonb not null default '[]'::jsonb;
 alter table public.posts add column if not exists custom_sections jsonb not null default '[]'::jsonb;
 
@@ -307,7 +310,7 @@ where timeline->0->>'phase' = 'Current';
 
 insert into public.tracks (slug, title, short_title, tagline, accent_color, availability_badge, hero_headline, positioning_summary, home_description, services, skills, calendly_url, cv_url, cv_label, sort_order)
 values
-('product-engineering', 'Product Engineering & Rapid MVPs', 'Product Engineering', 'Design, Build & Automate', 'violet', 'Available for Startup MVP Builds', 'From idea to a working MVP in weeks, not months.', 'Software engineer who designs in Figma and builds AI-powered automations—so startups ship production-ready products without juggling three hires.', 'Design in Figma, build the full-stack product, and wire in AI automations—ship a production-ready MVP fast.', '["Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in real user goals—so the build starts with clarity, not guesswork.","Full-Stack MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.","AI Automation & Workflows: Reliable agents, RAG assistants, and ops automations (WhatsApp, CRM, internal tools) built into the product from day one."]'::jsonb, '["Figma","Product Design & Prototyping","TypeScript","Astro / Next.js","Python","APIs & Webhooks","Supabase / Postgres","OpenAI API","LangChain / LangGraph","n8n & Workflow Automation","RAG (ChromaDB / FAISS)","WhatsApp / Telegram Bots"]'::jsonb, 'https://calendly.com/ritjiishaku', 'https://ritjiishaku.vercel.app/cv/ritji-ishaku-ai-automation-cv.pdf', 'Download CV', 3)
+('product-engineering', 'Healthcare Product Engineering & Rapid MVPs', 'Product Engineering', 'Design, Build & Automate', 'violet', 'Available for Healthcare Product Builds', 'I build healthcare products informed by frontline clinical experience.', 'I help healthcare teams turn clinical workflow problems into usable products. As a Registered Nurse with 7+ years across acute, perioperative, and emergency care, I bring frontline insight to product design, full-stack MVPs, and practical AI automation.', 'Clinically informed product engineering for healthcare teams: product design, full-stack MVP development, and practical AI automation grounded in 7+ years of frontline nursing experience.', '["Clinical Workflow Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in frontline clinical workflows and the people who use them.","Healthcare MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.","AI Automation & Workflows: Practical agents, RAG assistants, and operations automations for healthcare documentation and workflows."]'::jsonb, '["Figma","Product Design & Prototyping","TypeScript","Astro / Next.js","Python","APIs & Webhooks","Supabase / Postgres","OpenAI API","LangChain / LangGraph","n8n & Workflow Automation","RAG (ChromaDB / FAISS)","WhatsApp / Telegram Bots"]'::jsonb, 'https://calendly.com/ritjiishaku', '/cv/ritji-ishaku-ai-automation-cv.pdf', 'Download CV', 3)
 on conflict (slug) do nothing;
 
 -- Refresh PostgREST so newly added columns are available to the CMS immediately.
@@ -316,15 +319,16 @@ NOTIFY pgrst, 'reload schema';
 -- Migration: rename legacy AI Automation track to the unified Product Engineering / MVP offer.
 -- Safe when run multiple times and when both legacy/new slugs exist.
 update public.tracks
-set title = 'Product Engineering & Rapid MVPs',
+set title = 'Healthcare Product Engineering & Rapid MVPs',
     short_title = 'Product Engineering',
     tagline = 'Design, Build & Automate',
-    availability_badge = 'Available for Startup MVP Builds',
-    hero_headline = 'From idea to a working MVP in weeks, not months.',
-    positioning_summary = 'Software engineer who designs in Figma and builds AI-powered automations—so startups ship production-ready products without juggling three hires.',
-    home_description = 'Design in Figma, build the full-stack product, and wire in AI automations—ship a production-ready MVP fast.',
-    services = '["Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in real user goals—so the build starts with clarity, not guesswork.","Full-Stack MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.","AI Automation & Workflows: Reliable agents, RAG assistants, and ops automations (WhatsApp, CRM, internal tools) built into the product from day one."]'::jsonb,
+    availability_badge = 'Available for Healthcare Product Builds',
+    hero_headline = 'I build healthcare products informed by frontline clinical experience.',
+    positioning_summary = 'I help healthcare teams turn clinical workflow problems into usable products. As a Registered Nurse with 7+ years across acute, perioperative, and emergency care, I bring frontline insight to product design, full-stack MVPs, and practical AI automation.',
+    home_description = 'Clinically informed product engineering for healthcare teams: product design, full-stack MVP development, and practical AI automation grounded in 7+ years of frontline nursing experience.',
+    services = '["Clinical Workflow Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in frontline clinical workflows and the people who use them.","Healthcare MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.","AI Automation & Workflows: Practical agents, RAG assistants, and operations automations for healthcare documentation and workflows."]'::jsonb,
     skills = '["Figma","Product Design & Prototyping","TypeScript","Astro / Next.js","Python","APIs & Webhooks","Supabase / Postgres","OpenAI API","LangChain / LangGraph","n8n & Workflow Automation","RAG (ChromaDB / FAISS)","WhatsApp / Telegram Bots"]'::jsonb,
+    cv_url = '/cv/ritji-ishaku-ai-automation-cv.pdf',
     cv_label = 'Download CV',
     updated_at = now()
 where slug = 'product-engineering';
@@ -352,15 +356,16 @@ where slug = 'ai-automation';
 
 -- Ensure the canonical product-engineering row has the new copy (covers rename-only case).
 update public.tracks
-set title = 'Product Engineering & Rapid MVPs',
+set title = 'Healthcare Product Engineering & Rapid MVPs',
     short_title = 'Product Engineering',
     tagline = 'Design, Build & Automate',
-    availability_badge = 'Available for Startup MVP Builds',
-    hero_headline = 'From idea to a working MVP in weeks, not months.',
-    positioning_summary = 'Software engineer who designs in Figma and builds AI-powered automations—so startups ship production-ready products without juggling three hires.',
-    home_description = 'Design in Figma, build the full-stack product, and wire in AI automations—ship a production-ready MVP fast.',
-    services = '["Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in real user goals—so the build starts with clarity, not guesswork.","Full-Stack MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.","AI Automation & Workflows: Reliable agents, RAG assistants, and ops automations (WhatsApp, CRM, internal tools) built into the product from day one."]'::jsonb,
+    availability_badge = 'Available for Healthcare Product Builds',
+    hero_headline = 'I build healthcare products informed by frontline clinical experience.',
+    positioning_summary = 'I help healthcare teams turn clinical workflow problems into usable products. As a Registered Nurse with 7+ years across acute, perioperative, and emergency care, I bring frontline insight to product design, full-stack MVPs, and practical AI automation.',
+    home_description = 'Clinically informed product engineering for healthcare teams: product design, full-stack MVP development, and practical AI automation grounded in 7+ years of frontline nursing experience.',
+    services = '["Clinical Workflow Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in frontline clinical workflows and the people who use them.","Healthcare MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.","AI Automation & Workflows: Practical agents, RAG assistants, and operations automations for healthcare documentation and workflows."]'::jsonb,
     skills = '["Figma","Product Design & Prototyping","TypeScript","Astro / Next.js","Python","APIs & Webhooks","Supabase / Postgres","OpenAI API","LangChain / LangGraph","n8n & Workflow Automation","RAG (ChromaDB / FAISS)","WhatsApp / Telegram Bots"]'::jsonb,
+    cv_url = '/cv/ritji-ishaku-ai-automation-cv.pdf',
     cv_label = 'Download CV',
     updated_at = now()
 where slug = 'product-engineering';
@@ -376,13 +381,33 @@ where slug = 'data-engineering'
   and services = '["Design automated ETL/ELT pipelines syncing APIs, forms, Airtable, and spreadsheets into clean tables.","Build document chunking, metadata extraction, and vector indexing workflows for AI/RAG readiness.","Model relational schemas and KPI views for clinic utilization, no-show tracking, and safety audits."]'::jsonb;
 
 -- Project seeds (published)
-insert into public.projects (track_slug, slug, title, summary, problem, solution, result, role, timeline, tags, cover_image_url, gallery_images, video_url, live_url, github_url, figma_url, testimonial, status, published, sort_order)
+insert into public.projects (track_slug, slug, title, summary, problem, solution, result, role, timeline, category, tags, cover_image_url, gallery_images, video_url, live_url, github_url, figma_url, testimonial, status, published, sort_order)
 values
-('product-engineering','end-to-end-mvp-cms-platform','End-to-End Product MVP & Self-Hosted CMS','A launched web product built from Figma design system to full-stack Astro/Supabase application, with an automated CMS and contact workflow—design, build, and automation in one delivery.','A multidisciplinary practice needed one fast, credible web product serving both clinical visitors and startup founders, without hardcoded pages, manual PDF swaps, or juggling separate designers, engineers, and automation contractors.','Designed the typographic system, layouts, and user flows in Figma (Playfair Display + DM Sans, light-only tokens), built the server-rendered Astro + TypeScript app with Supabase Auth, Postgres, and Storage, and wired a session-protected /admin CMS with live content overrides, automated image/CV uploads, and WhatsApp/contact handoff.','Launched at ritjiishaku.com as a maintainable MVP where copy, case studies, blog posts, and CV PDFs are published through the CMS with no redeploy—proving the full Figma → full-stack build → automation → launch workflow.','Product Engineer','4 Weeks','["Figma","Product Design","Astro","TypeScript","Supabase","Workflow Automation","Vercel"]'::jsonb,'/images/projects/mvp-end-to-end.svg','[]'::jsonb,null,'https://ritjiishaku.vercel.app/','https://github.com/ritjiishaku/ritjiishaku-portfolio.git',null,null,null,true,0),
-('product-engineering','lafiyanku-ai-discharge-documentation','Lafiyanku — AI Discharge Documentation for Nigerian Hospitals','AI-powered clinical discharge documentation platform generating FMOH-aligned discharge summaries and patient-friendly instructions in English, Hausa, Yoruba, and Igbo.','Hospital discharge summaries are often English-only, clinically dense, and inconsistent across clinicians—leaving patients unclear on home care while paper records leave incomplete audit trails.','Built a Next.js, TypeScript, and Supabase (Postgres) web platform generating standardized FMOH-aligned discharge summaries in four Nigerian languages with immutable digital audit logs, NDPR safeguards, and 3G/Android 8+ compatibility.','Live production healthcare AI platform delivering accessible multilingual discharge instructions and 100% digital audit trails across low-bandwidth clinical environments.','Founder & Product Engineer','Production','["Next.js","TypeScript","Supabase","Tailwind CSS","Healthcare AI","NDPR Compliant"]'::jsonb,'/images/projects/lafiyanku.png','[]'::jsonb,null,'https://lafiyanku.vercel.app/','https://github.com/ritjiishaku/lafiyanku',null,null,null,true,1),
-('product-engineering','gifts-by-vf-storefront','Gifts by VF — Storefront & Sales Portal','A CMS-managed storefront for personalised gifts, custom jewellery, and branded items, with a searchable catalogue, server-rendered product pages, and direct WhatsApp ordering.','The business needed one place to manage a varied gift catalogue and receive orders through WhatsApp while attributing referrals to sales reps without adding a traditional checkout flow.','Built a Next.js 15 and React 19 storefront backed by Supabase/Postgres, with server-rendered catalogue and product pages, an owner-managed CMS, image uploads and migration, pre-filled WhatsApp order links, product sharing, and a sales-rep portal for referrals, PIN login, order and payout history, and notifications.','Launched a crawlable storefront where customers browse gift collections and order directly through WhatsApp, while the owner manages catalogue content and the portal tracks referrals, orders, commissions, and payouts.','Full-Stack Product Engineer',null,'["Next.js 15","React 19","JavaScript","Supabase","Postgres","WhatsApp Ordering","Vercel"]'::jsonb,'/images/projects/gifts-by-vf-storefront.jpg','[]'::jsonb,null,'https://giftsbyvf.vercel.app/','https://github.com/ritjiishaku/gifts-by-vf',null,null,null,true,2),
-('product-engineering','awwalshop-luxury-whatsapp-storefront','Awwalshop — Luxury Catalogue & WhatsApp Storefront','A modern African luxury catalogue for jewellery, fine timepieces, and bespoke traditional attire, with browsable product pages and concierge-led WhatsApp ordering.','Customers needed a polished way to discover a varied luxury catalogue, review product pricing and availability, and start an order without leaving for a checkout flow. The business also needed protected tools to maintain products, categories, collections, and media.','Built a Next.js 16.5 and React 19 storefront with a PostgreSQL/Prisma-backed catalogue and a protected NextAuth admin. Customers can browse published products, check prices and availability, adjust quantities, share product links, and send prefilled order details to WhatsApp; administrators manage products, categories, collections, media, and storefront settings.','Launched a crawlable storefront where customers can explore curated pieces and start product-specific WhatsApp orders, while the business maintains its catalogue through a protected admin without a traditional checkout.','["Next.js 16.5","React 19","TypeScript","PostgreSQL","Prisma","NextAuth","WhatsApp Ordering","Vercel"]'::jsonb,'/images/projects/awwalshop-storefront.jpg','[]'::jsonb,null,'https://awwalshop.vercel.app/','https://github.com/ritjiishaku/awwalshop.git',null,null,null,true,3),
+('product-engineering','end-to-end-mvp-cms-platform','End-to-End Product MVP & Self-Hosted CMS','A launched web product built from Figma design system to full-stack Astro/Supabase application, with an automated CMS and contact workflow—design, build, and automation in one delivery.','A multidisciplinary practice needed one fast, credible web product serving both clinical visitors and startup founders, without hardcoded pages, manual PDF swaps, or juggling separate designers, engineers, and automation contractors.','Designed the typographic system, layouts, and user flows in Figma (Playfair Display + DM Sans, light-only tokens), built the server-rendered Astro + TypeScript app with Supabase Auth, Postgres, and Storage, and wired a session-protected /admin CMS with live content overrides, automated image/CV uploads, and WhatsApp/contact handoff.','Launched at ritjiishaku.com as a maintainable MVP where copy, case studies, blog posts, and CV PDFs are published through the CMS with no redeploy—proving the full Figma → full-stack build → automation → launch workflow.','Product Engineer','4 Weeks','Full-stack','["Figma","Product Design","Astro","TypeScript","Supabase","Workflow Automation","Vercel"]'::jsonb,'/images/projects/mvp-end-to-end.svg','[]'::jsonb,null,'https://ritjiishaku.vercel.app/','https://github.com/ritjiishaku/ritjiishaku-portfolio.git',null,null,null,true,0),
+('product-engineering','lafiyanku-ai-discharge-documentation','Lafiyanku — AI Discharge Documentation for Nigerian Hospitals','AI-powered clinical discharge documentation platform generating FMOH-aligned discharge summaries and patient-friendly instructions in English, Hausa, Yoruba, and Igbo.','Hospital discharge summaries are often English-only, clinically dense, and inconsistent across clinicians—leaving patients unclear on home care while paper records leave incomplete audit trails.','Built a Next.js, TypeScript, and Supabase (Postgres) web platform generating standardized FMOH-aligned discharge summaries in four Nigerian languages with immutable digital audit logs, NDPR safeguards, and 3G/Android 8+ compatibility.','Live production healthcare AI platform delivering accessible multilingual discharge instructions and 100% digital audit trails across low-bandwidth clinical environments.','Founder & Product Engineer','Production','AI Automation','["Next.js","TypeScript","Supabase","Tailwind CSS","AI Automation","Healthcare AI","NDPR Compliant"]'::jsonb,'/images/projects/lafiyanku.png','[]'::jsonb,null,'https://lafiyanku.vercel.app/','https://github.com/ritjiishaku/lafiyanku',null,null,null,true,1),
+('product-engineering','gifts-by-vf-storefront','Gifts by VF — Storefront & Sales Portal','A CMS-managed storefront for personalised gifts, custom jewellery, and branded items, with a searchable catalogue, server-rendered product pages, and direct WhatsApp ordering.','The business needed one place to manage a varied gift catalogue and receive orders through WhatsApp while attributing referrals to sales reps without adding a traditional checkout flow.','Built a Next.js 15 and React 19 storefront backed by Supabase/Postgres, with server-rendered catalogue and product pages, an owner-managed CMS, image uploads and migration, pre-filled WhatsApp order links, product sharing, and a sales-rep portal for referrals, PIN login, order and payout history, and notifications.','Launched a crawlable storefront where customers browse gift collections and order directly through WhatsApp, while the owner manages catalogue content and the portal tracks referrals, orders, commissions, and payouts.','Full-Stack Product Engineer',null,'Full-stack','["Next.js 15","React 19","JavaScript","Supabase","Postgres","WhatsApp Ordering","Vercel"]'::jsonb,'/images/projects/gifts-by-vf-storefront.jpg','[]'::jsonb,null,'https://giftsbyvf.vercel.app/','https://github.com/ritjiishaku/gifts-by-vf',null,null,null,true,2),
+('product-engineering','awwalshop-luxury-whatsapp-storefront','Awwalshop — Luxury Catalogue & WhatsApp Storefront','A modern African luxury catalogue for jewellery, fine timepieces, and bespoke traditional attire, with browsable product pages and concierge-led WhatsApp ordering.','Customers needed a polished way to discover a varied luxury catalogue, review product pricing and availability, and start an order without leaving for a checkout flow. The business also needed protected tools to maintain products, categories, collections, and media.','Built a Next.js 16.5 and React 19 storefront with a PostgreSQL/Prisma-backed catalogue and a protected NextAuth admin. Customers can browse published products, check prices and availability, adjust quantities, share product links, and send prefilled order details to WhatsApp; administrators manage products, categories, collections, media, and storefront settings.','Launched a crawlable storefront where customers can explore curated pieces and start product-specific WhatsApp orders, while the business maintains its catalogue through a protected admin without a traditional checkout.',null,null,'Full-stack','["Next.js 16.5","React 19","TypeScript","PostgreSQL","Prisma","NextAuth","WhatsApp Ordering","Vercel"]'::jsonb,'/images/projects/awwalshop-storefront.jpg','[]'::jsonb,null,'https://awwalshop.vercel.app/','https://github.com/ritjiishaku/awwalshop.git',null,null,null,true,3),
 on conflict (track_slug, slug) do nothing;
+
+-- Backfill categories and topic tags without overwriting non-empty admin edits.
+update public.projects
+set category = 'Full-stack'
+where track_slug = 'product-engineering'
+  and slug in ('end-to-end-mvp-cms-platform', 'gifts-by-vf-storefront', 'awwalshop-luxury-whatsapp-storefront')
+  and (category is null or btrim(category) = '');
+
+update public.projects
+set category = 'AI Automation'
+where track_slug = 'product-engineering'
+  and slug = 'lafiyanku-ai-discharge-documentation'
+  and (category is null or btrim(category) = '');
+
+update public.projects
+set tags = tags || '["AI Automation"]'::jsonb
+where track_slug = 'product-engineering'
+  and slug = 'lafiyanku-ai-discharge-documentation'
+  and jsonb_typeof(tags) = 'array'
+  and not (tags @> '["AI Automation"]'::jsonb);
 
 update public.projects
 set live_url = 'https://ritjiishaku.vercel.app/',
@@ -483,3 +508,6 @@ Reminders, reschedule links, and no-response follow-ups should be automated, but
 ## The takeaway
 Good WhatsApp automation feels quick to the user and orderly to the team. The real win is fewer dropped leads, not just faster replies.', 'ai-automation', true, '2026-02-15T00:00:00Z', 'WhatsApp Booking Workflows That Don''t Drop Leads | Ritji Ishaku', 'A practical guide to WhatsApp booking workflows: intake, qualification, booking handoff, reminders, and CRM sync without dropping leads.')
 on conflict (slug) do nothing;
+
+-- Refresh PostgREST schema cache so newly added columns (e.g. projects.category) are visible immediately.
+notify pgrst, 'reload schema';

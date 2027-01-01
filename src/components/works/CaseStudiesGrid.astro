@@ -1,5 +1,7 @@
 ---
-import { ACCENT_THEMES, type TechnicalTrack } from '../../data/portfolio';
+import { Image } from 'astro:assets';
+import { ACCENT_THEMES, PROJECT_CATEGORIES, type TechnicalTrack } from '../../data/portfolio';
+import { isRemoteOptimizableImageUrl, normalizeImageUrl } from '../../lib/images';
 
 interface Props {
   track: TechnicalTrack;
@@ -7,116 +9,428 @@ interface Props {
 
 const { track } = Astro.props;
 const theme = ACCENT_THEMES[track.accentColor];
-const projects = track.projects.filter(
+
+const publishedProjects = track.projects.filter(
   (project) => project.published !== false && project.status !== 'coming-soon'
-).slice(0, 4);
+);
+const isHealthcareProject = (project: (typeof publishedProjects)[number]) =>
+  project.tags.some((tag) => /health|clinical|medical/i.test(tag));
+const healthcareProjects = publishedProjects.filter(isHealthcareProject);
+const otherProjects = publishedProjects.filter((project) => !isHealthcareProject(project));
+const orderedProjects = [...healthcareProjects, ...otherProjects];
+
+const presentCategories = new Set(publishedProjects.map((p) => p.category).filter(Boolean) as string[]);
+const baseCategories = [
+  ...PROJECT_CATEGORIES,
+  ...[...presentCategories].filter((c) => !PROJECT_CATEGORIES.includes(c as (typeof PROJECT_CATEGORIES)[number])),
+];
+
+const normalizeKey = (value: string) => value.toLowerCase().replace(/[\s_-]+/g, '');
+const matchCategoryParam = (raw: string | null) => {
+  if (!raw) return '';
+  const trimmed = raw.trim();
+  return baseCategories.find((c) => normalizeKey(c) === normalizeKey(trimmed)) ?? trimmed;
+};
+
+const rawCategoryParam = Astro.url.searchParams.get('category');
+const rawTagParam = Astro.url.searchParams.get('tag');
+const activeCategory = matchCategoryParam(rawCategoryParam);
+
+const allTags = [...new Set(publishedProjects.flatMap((p) => p.tags))].sort((a, b) => a.localeCompare(b));
+const activeTag = rawTagParam
+  ? allTags.find((t) => t.toLowerCase() === rawTagParam.trim().toLowerCase()) ?? rawTagParam.trim()
+  : '';
+
+// Keep the chip row honest to what exists, while still showing a chip for a non-matching URL param.
+const categories = [
+  '',
+  ...(activeCategory && !baseCategories.includes(activeCategory)
+    ? [...baseCategories, activeCategory]
+    : baseCategories),
+];
+const tagOptions =
+  activeTag && !allTags.includes(activeTag) ? [...allTags, activeTag].sort((a, b) => a.localeCompare(b)) : allTags;
+
+const projectMatches = (project: (typeof publishedProjects)[number], category: string, tag: string) => {
+  const categoryOk = !category || normalizeKey(project.category ?? '') === normalizeKey(category);
+  const tagOk = !tag || project.tags.some((t) => t.toLowerCase() === tag.toLowerCase());
+  return categoryOk && tagOk;
+};
+
+const hasActiveFilter = Boolean(activeCategory || activeTag);
+const initialMatchCount = publishedProjects.filter((p) => projectMatches(p, activeCategory, activeTag)).length;
+const initialHealthcareMatchCount = healthcareProjects.filter((p) => projectMatches(p, activeCategory, activeTag)).length;
+const initialOtherMatchCount = otherProjects.filter((p) => projectMatches(p, activeCategory, activeTag)).length;
+
+function buildFilterHref(category: string, tag: string) {
+  const params = new URLSearchParams();
+  if (category) params.set('category', category);
+  if (tag) params.set('tag', tag);
+  const qs = params.toString();
+  return `/works/${track.slug}${qs ? `?${qs}` : ''}#case-studies`;
+}
 ---
 
 <section id="case-studies" aria-label="Featured Case Studies" class="scroll-mt-24 bg-off-white py-10 md:py-14 px-5 md:px-8">
-  <div class="max-w-container mx-auto">
-    <div class="reveal mb-8">
-      <p class:list={['text-[11px] font-medium uppercase tracking-[0.14em] font-body mb-2', theme.accentText]}>
-        Selected Work
+  <div class="max-w-container mx-auto" data-case-studies-root data-track-slug={track.slug}>
+    <div class="reveal flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-6">
+      <div>
+        <p class:list={['text-[11px] font-medium uppercase tracking-[0.14em] font-body mb-2', theme.accentText]}>
+          Selected Work
+        </p>
+        <h2 class="text-[26px] md:text-[34px] font-bold font-display text-navy leading-[1.2]">
+          Featured Case Studies
+        </h2>
+      </div>
+      <p class="text-[13px] text-muted font-body" data-filter-count aria-live="polite">
+        {hasActiveFilter
+          ? `Showing ${initialMatchCount} of ${publishedProjects.length} case studies`
+          : `${publishedProjects.length} case ${publishedProjects.length === 1 ? 'study' : 'studies'}`}
       </p>
-      <h2 class="text-[26px] md:text-[34px] font-bold font-display text-navy leading-[1.2]">
-        Featured Case Studies
-      </h2>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-6">
-      {projects.map((project, idx) => (
-        <article
-          id={project.slug}
-          class:list={[
-            'group reveal bg-white border border-slate-200 border-t-2 rounded-[14px] overflow-hidden shadow-xs transition-all duration-200 hover:shadow-md',
-            theme.topAccent,
-            theme.hoverBorder,
-            idx === 1 && 'reveal-delay-1',
-            idx === 2 && 'reveal-delay-2',
-          ]}
-        >
-          <div class="relative aspect-[16/9] bg-navy overflow-hidden border-b border-slate-200">
-            <img
-              src={project.coverImage}
-              alt={`${project.title} preview`}
-              loading="lazy"
-              class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
-            />
+    {publishedProjects.length > 0 && (
+      <div class="mb-8 space-y-3">
+        <div data-js-filter-controls>
+          <div class="hidden flex-wrap gap-2" role="group" aria-label="Filter case studies by category" data-js-chips>
+            {categories.map((cat) => {
+              const isActive = cat === activeCategory;
+              const label = cat || 'All';
+              return (
+                <button
+                  type="button"
+                  data-category-chip={cat}
+                  data-href={buildFilterHref(cat, activeTag)}
+                  aria-pressed={isActive ? 'true' : 'false'}
+                  class:list={[
+                    'inline-flex items-center min-h-[40px] px-4 py-2 rounded-full text-[13px] font-medium font-body border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2',
+                    isActive
+                      ? 'bg-navy text-white border-navy hover:bg-navy/90'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300 hover:text-navy',
+                  ]}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
 
-          <div class="p-5 md:p-6 flex flex-col gap-4">
-            <div>
-              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <span class="text-[11px] uppercase tracking-[0.1em] text-muted font-body font-medium">
-                  Case Study 0{idx + 1}
-                </span>
-                {(project.role || project.timeline) && (
-                  <span class="text-[11px] text-slate-500 font-body text-right">
-                    {[project.role, project.timeline].filter(Boolean).join(' · ')}
-                  </span>
-                )}
-              </div>
-
-              <h3 class="text-[20px] md:text-[22px] font-bold font-display text-navy leading-[1.25] mb-2">
-                <a href={`/works/${track.slug}/${project.slug}`} class="hover:underline">
-                  {project.title}
-                </a>
-              </h3>
-              <p class="text-[13px] md:text-[14px] text-slate-600 font-body leading-[1.6]">
-                {project.summary}
-              </p>
-            </div>
-
-            <dl class="grid grid-cols-1 gap-3 pt-3 border-t border-slate-100 text-[13px] font-body">
-              <div>
-                <dt class="text-[11px] font-semibold uppercase tracking-[0.08em] text-navy mb-0.5">Problem</dt>
-                <dd class="text-slate-600 leading-[1.55]">{project.problem}</dd>
-              </div>
-              <div>
-                <dt class="text-[11px] font-semibold uppercase tracking-[0.08em] text-navy mb-0.5">Solution</dt>
-                <dd class="text-slate-600 leading-[1.55]">{project.solution}</dd>
-              </div>
-              <div>
-                <dt class:list={['text-[11px] font-semibold uppercase tracking-[0.08em] mb-0.5', theme.accentText]}>Result</dt>
-                <dd class="text-navy font-medium leading-[1.55]">{project.result}</dd>
-              </div>
-            </dl>
-
-            {project.testimonial?.quote && (
-              <blockquote class:list={['border-l-2 pl-3.5 py-1 bg-slate-50/80 rounded-r-[8px] text-[12px] text-slate-600 font-body', theme.leftAccent]}>
-                <p class="italic leading-[1.55]">“{project.testimonial.quote}”</p>
-              </blockquote>
-            )}
-
-            <div class="flex flex-wrap gap-1.5">
-              {project.tags.map((tag) => (
-                <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-medium text-slate-700 font-body">
-                  {tag}
-                </span>
+          <noscript>
+            <div class="flex flex-wrap gap-2" aria-label="Filter case studies by category">
+              <a href={buildFilterHref('', activeTag)} class:list={['inline-flex items-center px-4 py-2 rounded-full text-[13px] font-medium font-body border', !activeCategory ? 'bg-navy text-white border-navy' : 'bg-white text-slate-700 border-slate-200']}>All</a>
+              {categories.filter(Boolean).map((cat) => (
+                <a href={buildFilterHref(cat, activeTag)} class:list={['inline-flex items-center px-4 py-2 rounded-full text-[13px] font-medium font-body border', cat === activeCategory ? 'bg-navy text-white border-navy' : 'bg-white text-slate-700 border-slate-200']}>{cat}</a>
               ))}
             </div>
+          </noscript>
+        </div>
 
-            <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
-              <a
-                href={`/works/${track.slug}/${project.slug}`}
-                class="inline-flex items-center gap-1 text-[13px] font-medium font-body text-navy hover:underline"
-              >
-                <span>Read Case Study</span>
-                <span aria-hidden="true">→</span>
-              </a>
+        {tagOptions.length > 0 && (
+          <form method="get" action={`/works/${track.slug}#case-studies`} data-tag-filter-form class="flex flex-wrap items-center gap-2.5">
+            <input type="hidden" name="category" value={activeCategory} data-tag-category-input />
+            <label for="case-study-tag-filter" class="text-[12px] font-medium text-muted font-body">Filter by tag</label>
+            <select
+              id="case-study-tag-filter"
+              name="tag"
+              data-tag-select
+              class="min-h-[40px] px-3 py-1.5 rounded-[8px] border border-slate-200 bg-white text-[13px] font-body text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+            >
+              <option value="">All tags</option>
+              {tagOptions.map((tag) => (
+                <option value={tag} selected={tag === activeTag}>{tag}</option>
+              ))}
+            </select>
+            <button
+              type="submit"
+              data-tag-apply
+              class="inline-flex items-center min-h-[40px] px-3 py-1.5 rounded-[8px] border border-slate-200 bg-white hover:bg-slate-50 text-[12px] font-medium text-slate-700 font-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+            >
+              Apply
+            </button>
+          </form>
+        )}
+      </div>
+    )}
 
-              {(project.liveUrl || project.githubUrl || project.videoUrl || project.figmaUrl) && (
-                <div class="flex flex-wrap items-center gap-3 text-[13px] font-medium font-body">
-                  {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}><span>View Live Demo</span><span aria-hidden="true">↗</span></a>}
-                  {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}><span>GitHub</span><span aria-hidden="true">↗</span></a>}
-                  {project.videoUrl && <a href={project.videoUrl} target="_blank" rel="noopener noreferrer" class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}><span>Walkthrough</span><span aria-hidden="true">↗</span></a>}
-                  {project.figmaUrl && <a href={project.figmaUrl} target="_blank" rel="noopener noreferrer" class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}><span>Figma</span><span aria-hidden="true">↗</span></a>}
+    {publishedProjects.length === 0 ? (
+      <div class="bg-white border border-slate-200 rounded-[14px] p-8 text-center">
+        <p class="text-[16px] font-display font-semibold text-navy mb-2">No case studies published yet</p>
+        <p class="text-[14px] text-slate-600 font-body">Published case studies will appear here.</p>
+      </div>
+    ) : (
+      <>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 md:gap-6" data-case-studies-grid>
+          {orderedProjects.map((project, idx) => {
+            const coverUrl = normalizeImageUrl(project.coverImage);
+            const projectGroup = isHealthcareProject(project) ? 'healthcare' : 'other';
+            const isGroupStart = projectGroup === 'healthcare'
+              ? idx === 0
+              : idx === healthcareProjects.length;
+            const initialGroupMatchCount = projectGroup === 'healthcare'
+              ? initialHealthcareMatchCount
+              : initialOtherMatchCount;
+            return (
+              <>
+                {isGroupStart && (
+                  <h3
+                    data-project-group-heading={projectGroup}
+                    class:list={[
+                      'col-span-full text-[18px] md:text-[20px] font-semibold font-display text-navy',
+                      initialGroupMatchCount === 0 && 'hidden',
+                    ]}
+                  >
+                    {projectGroup === 'healthcare' ? 'Featured Healthcare Product' : 'Other Product Builds'}
+                  </h3>
+                )}
+                <article
+                  id={project.slug}
+                  data-project-card
+                  data-project-group={projectGroup}
+                  data-category={project.category ?? ''}
+                  data-tags={JSON.stringify(project.tags)}
+                  class:list={[
+                    'group reveal bg-white border border-slate-200 border-t-2 rounded-[14px] overflow-hidden shadow-xs transition-all duration-200 hover:shadow-md',
+                    theme.topAccent,
+                    theme.hoverBorder,
+                    idx === 1 && 'reveal-delay-1',
+                    idx === 2 && 'reveal-delay-2',
+                    !projectMatches(project, activeCategory, activeTag) && 'hidden',
+                  ]}
+                >
+                <div class="relative aspect-[16/9] bg-navy overflow-hidden border-b border-slate-200">
+                  {coverUrl && (isRemoteOptimizableImageUrl(coverUrl) ? (
+                    <Image
+                      src={coverUrl}
+                      alt={`${project.title} preview`}
+                      widths={[640, 1280]}
+                      sizes="(max-width: 1023px) 100vw, 50vw"
+                      width={1280}
+                      height={720}
+                      format="webp"
+                      loading="lazy"
+                      decoding="async"
+                      class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  ) : (
+                    <img
+                      src={coverUrl}
+                      alt={`${project.title} preview`}
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                      decoding="async"
+                      class="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                    />
+                  ))}
                 </div>
-              )}
-            </div>
-          </div>
-        </article>
-      ))}
-    </div>
+
+                <div class="p-5 md:p-6 flex flex-col gap-4">
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                      {project.category && (
+                        <span class:list={['inline-flex items-center px-2.5 py-0.5 rounded-full border text-[11px] font-medium font-body', theme.badgeLight]}>
+                          {project.category}
+                        </span>
+                      )}
+                      {(project.role || project.timeline) && (
+                        <span class="text-[11px] text-slate-500 font-body text-right">
+                          {[project.role, project.timeline].filter(Boolean).join(' · ')}
+                        </span>
+                      )}
+                    </div>
+
+                    <h4 class="text-[20px] md:text-[22px] font-bold font-display text-navy leading-[1.25] mb-2">
+                      <a href={`/works/${track.slug}/${project.slug}`} class="hover:underline">
+                        {project.title}
+                      </a>
+                    </h4>
+                    <p class="text-[13px] md:text-[14px] text-slate-600 font-body leading-[1.6]">
+                      {project.summary}
+                    </p>
+                  </div>
+
+                  {project.testimonial?.quote && (
+                    <blockquote class:list={['border-l-2 pl-3.5 py-1 bg-slate-50/80 rounded-r-[8px] text-[12px] text-slate-600 font-body', theme.leftAccent]}>
+                      <p class="italic leading-[1.55]">“{project.testimonial.quote}”</p>
+                    </blockquote>
+                  )}
+
+                  <div class="flex flex-wrap gap-1.5">
+                    {project.tags.map((tag) => (
+                      <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-medium text-slate-700 font-body">
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
+                    <a
+                      href={`/works/${track.slug}/${project.slug}`}
+                      class="inline-flex items-center gap-1 text-[13px] font-medium font-body text-navy hover:underline"
+                    >
+                      <span>Read Case Study</span>
+                      <span aria-hidden="true">→</span>
+                    </a>
+
+                    {(project.liveUrl || project.githubUrl || project.videoUrl || project.figmaUrl) && (
+                      <div class="flex flex-wrap items-center gap-3 text-[13px] font-medium font-body">
+                        {project.liveUrl && <a href={project.liveUrl} target="_blank" rel="noopener noreferrer" class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}><span>View Live Demo</span><span aria-hidden="true">↗</span></a>}
+                        {project.githubUrl && <a href={project.githubUrl} target="_blank" rel="noopener noreferrer" class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}><span>GitHub</span><span aria-hidden="true">↗</span></a>}
+                        {project.videoUrl && <a href={project.videoUrl} target="_blank" rel="noopener noreferrer" class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}><span>Walkthrough</span><span aria-hidden="true">↗</span></a>}
+                        {project.figmaUrl && <a href={project.figmaUrl} target="_blank" rel="noopener noreferrer" class:list={['inline-flex items-center gap-1 hover:underline', theme.accentText]}><span>Figma</span><span aria-hidden="true">↗</span></a>}
+                      </div>
+                    )}
+                  </div>
+                </div>
+                </article>
+              </>
+            );
+          })}
+        </div>
+
+        <div data-empty-state class:list={['bg-white border border-slate-200 rounded-[14px] p-8 text-center', initialMatchCount > 0 && 'hidden']}>
+          <p class="text-[16px] font-display font-semibold text-navy mb-2">No case studies match this filter</p>
+          <p class="text-[14px] text-slate-600 font-body mb-5">Try a different category or tag, or reset to see all projects.</p>
+          <a
+            href={`/works/${track.slug}#case-studies`}
+            data-reset-filters
+            class="inline-flex items-center justify-center min-h-[44px] px-5 py-2.5 rounded-[8px] bg-navy text-white text-[13px] font-medium font-body hover:bg-navy/90 transition-colors"
+          >
+            Reset filters
+          </a>
+        </div>
+      </>
+    )}
   </div>
 </section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-case-studies-root]');
+  if (root) {
+    const jsChips = root.querySelector<HTMLElement>('[data-js-chips]');
+    if (jsChips) {
+      jsChips.classList.remove('hidden');
+      jsChips.classList.add('flex');
+    }
+    const applyBtn = root.querySelector<HTMLElement>('[data-tag-apply]');
+    if (applyBtn) applyBtn.classList.add('hidden');
+    const trackSlug = root.dataset.trackSlug || 'product-engineering';
+    const chips = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-category-chip]'));
+    const tagSelect = root.querySelector<HTMLSelectElement>('[data-tag-select]');
+    const tagCategoryInput = root.querySelector<HTMLInputElement>('[data-tag-category-input]');
+    const tagForm = root.querySelector<HTMLFormElement>('[data-tag-filter-form]');
+    const cards = Array.from(root.querySelectorAll<HTMLElement>('[data-project-card]'));
+    const groupHeadings = Array.from(root.querySelectorAll<HTMLElement>('[data-project-group-heading]'));
+    const emptyState = root.querySelector<HTMLElement>('[data-empty-state]');
+    const resetLink = root.querySelector<HTMLAnchorElement>('[data-reset-filters]');
+    const countLabel = root.querySelector<HTMLElement>('[data-filter-count]');
+
+    const norm = (v: string) => v.toLowerCase().replace(/[\s_-]+/g, '');
+
+    const state = {
+      category: chips.find((c) => c.getAttribute('aria-pressed') === 'true')?.dataset.categoryChip ?? '',
+      tag: tagSelect?.value ?? '',
+    };
+
+    function hrefFor(category: string, tag: string) {
+      const params = new URLSearchParams();
+      if (category) params.set('category', category);
+      if (tag) params.set('tag', tag);
+      const qs = params.toString();
+      return `/works/${trackSlug}${qs ? `?${qs}` : ''}#case-studies`;
+    }
+
+    function applyFilters(push: boolean) {
+      let visible = 0;
+      const visibleByGroup = new Map<string, number>();
+      for (const card of cards) {
+        let cardTags: string[] = [];
+        try { cardTags = JSON.parse(card.dataset.tags || '[]'); } catch { cardTags = []; }
+        const catOk = !state.category || norm(card.dataset.category || '') === norm(state.category);
+        const tagOk = tagValueMatches(cardTags, state.tag);
+        const match = catOk && tagOk;
+        card.classList.toggle('hidden', !match);
+        if (match) {
+          visible += 1;
+          card.classList.add('visible');
+          const group = card.dataset.projectGroup || 'other';
+          visibleByGroup.set(group, (visibleByGroup.get(group) || 0) + 1);
+        }
+      }
+
+      groupHeadings.forEach((heading) => {
+        const group = heading.dataset.projectGroupHeading || '';
+        heading.classList.toggle('hidden', !visibleByGroup.get(group));
+      });
+      emptyState?.classList.toggle('hidden', visible > 0);
+      if (countLabel) {
+        countLabel.textContent = state.category || state.tag
+          ? `Showing ${visible} of ${cards.length} case studies`
+          : `${cards.length} case ${cards.length === 1 ? 'study' : 'studies'}`;
+      }
+
+      chips.forEach((chip) => {
+        const active = (chip.dataset.categoryChip || '') === state.category;
+        chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+        chip.dataset.href = hrefFor(chip.dataset.categoryChip || '', state.tag);
+        chip.classList.toggle('bg-navy', active);
+        chip.classList.toggle('text-white', active);
+        chip.classList.toggle('border-navy', active);
+        chip.classList.toggle('bg-white', !active);
+        chip.classList.toggle('text-slate-700', !active);
+        chip.classList.toggle('border-slate-200', !active);
+        chip.classList.toggle('hover:bg-navy/90', active);
+        chip.classList.toggle('hover:border-slate-300', !active);
+        chip.classList.toggle('hover:text-navy', !active);
+      });
+
+      if (tagCategoryInput) tagCategoryInput.value = state.category;
+      if (tagSelect) tagSelect.value = state.tag;
+
+      if (push) {
+        const params = new URLSearchParams();
+        if (state.category) params.set('category', state.category);
+        if (state.tag) params.set('tag', state.tag);
+        const qs = params.toString();
+        const nextUrl = `/works/${trackSlug}${qs ? `?${qs}` : ''}#case-studies`;
+        window.history.pushState({ category: state.category, tag: state.tag }, '', nextUrl);
+      }
+    }
+
+    function tagValueMatches(cardTags: string[], tag: string) {
+      return !tag || cardTags.some((t) => t.toLowerCase() === tag.toLowerCase());
+    }
+
+    chips.forEach((chip) => {
+      chip.addEventListener('click', () => {
+        state.category = chip.dataset.categoryChip || '';
+        applyFilters(true);
+      });
+    });
+
+    tagSelect?.addEventListener('change', () => {
+      state.tag = tagSelect.value;
+      applyFilters(true);
+    });
+
+    tagForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.tag = tagSelect?.value || '';
+      applyFilters(true);
+    });
+
+    resetLink?.addEventListener('click', (e) => {
+      e.preventDefault();
+      state.category = '';
+      state.tag = '';
+      applyFilters(true);
+    });
+
+    window.addEventListener('popstate', () => {
+      const params = new URLSearchParams(window.location.search);
+      state.category = params.get('category') || '';
+      state.tag = params.get('tag') || '';
+      applyFilters(false);
+    });
+  }
+</script>
