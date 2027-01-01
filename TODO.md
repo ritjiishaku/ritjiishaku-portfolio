@@ -34,6 +34,9 @@ New-item template:
 
 ## Done
 
+- [x] **28. Remove Clinical Profile nav link** — `P2` (2027-01-01)
+  - Note: Removed the redundant Clinical Profile link from the clinical navbar; the Experience, Career Direction, and Writing links remain in desktop and mobile menus. (`src/components/shared/Navbar.astro`)
+
 - [x] **26. Prevent narrow-screen overflow in clinical admin** — `P2` (2027-01-01)
   - Note: The clinical-experience JSON field label wraps within the form width instead of expanding past the viewport. Confirmed no horizontal overflow at 320px in browser testing. (`src/pages/admin/clinical.astro`)
 
