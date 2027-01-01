@@ -4,6 +4,7 @@ import type { AstroCookies } from 'astro';
 const SUPABASE_URL = import.meta.env.PUBLIC_SUPABASE_URL;
 const SUPABASE_ANON_KEY = import.meta.env.PUBLIC_SUPABASE_ANON_KEY;
 const SUPABASE_SERVICE_ROLE_KEY = import.meta.env.SUPABASE_SERVICE_ROLE_KEY;
+const ADMIN_USER_ID = '404dd4aa-b21d-4b05-bcbe-6d0fb75f327c';
 
 export const ACCESS_TOKEN_COOKIE = 'sb-access-token';
 export const REFRESH_TOKEN_COOKIE = 'sb-refresh-token';
@@ -77,6 +78,10 @@ export interface AdminSession {
   accessToken: string;
 }
 
+export function isAdminUser(user: User): boolean {
+  return user.id === ADMIN_USER_ID;
+}
+
 /**
  * Verifies the admin session from HTTP-only cookies.
  * Refreshes tokens when needed and rewrites cookies.
@@ -94,6 +99,10 @@ export async function getAdminSession(cookies: AstroCookies): Promise<AdminSessi
   // Try the current access token first.
   const { data: userData, error: userError } = await supabase.auth.getUser(accessToken);
   if (!userError && userData.user) {
+    if (!isAdminUser(userData.user)) {
+      clearAuthCookies(cookies);
+      return null;
+    }
     return { user: userData.user, accessToken };
   }
 
@@ -103,6 +112,11 @@ export async function getAdminSession(cookies: AstroCookies): Promise<AdminSessi
   });
 
   if (refreshError || !refreshed.session || !refreshed.user) {
+    clearAuthCookies(cookies);
+    return null;
+  }
+
+  if (!isAdminUser(refreshed.user)) {
     clearAuthCookies(cookies);
     return null;
   }

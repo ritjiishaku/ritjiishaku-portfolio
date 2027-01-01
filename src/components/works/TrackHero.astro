@@ -37,7 +37,7 @@ const headline = track.heroHeadline || track.title;
         {track.positioningSummary}
       </p>
 
-      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+      <div class="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
         <a
           href="#contact"
           class:list={[
@@ -48,20 +48,22 @@ const headline = track.heroHeadline || track.title;
           <span>{track.slug === 'product-engineering' ? 'Discuss a healthcare product' : 'Discuss a project'}</span>
           <span aria-hidden="true">→</span>
         </a>
-        <div class="flex w-full sm:w-auto items-center gap-3">
+        <div class="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:items-center sm:gap-3">
           <a
             href="#case-studies"
-            class="inline-flex min-w-0 flex-1 sm:flex-none items-center justify-center min-h-[48px] px-6 py-3 rounded-[8px] border border-white/25 bg-white/5 hover:bg-white/10 text-white text-[14px] font-medium font-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+            class="inline-flex w-full sm:w-auto items-center justify-center min-h-[48px] px-4 py-3 rounded-[8px] text-white/80 hover:text-white hover:bg-white/5 text-[14px] font-medium font-body transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
           >
             View case studies
           </a>
-        <DownloadCVButton
-          href={track.cvPath}
-          label={track.cvLabel}
-          accent={track.accentColor}
-          variant="light"
-          class="!bg-transparent !text-white/60 hover:!bg-transparent hover:!text-white !border-transparent !min-h-[44px] !px-1 !py-1 !text-[12px] !shadow-none !font-normal !tracking-normal !shrink-0 hover:!translate-y-0"
-        />
+          {track.slug !== 'product-engineering' && (
+            <DownloadCVButton
+              href={track.cvPath}
+              label={track.cvLabel}
+              accent={track.accentColor}
+              variant="light"
+              class="!w-full sm:!w-auto !justify-center !bg-transparent !text-white/60 hover:!bg-transparent hover:!text-white !border-transparent !min-h-[44px] !px-3 !py-2 !text-[12px] !shadow-none !font-normal !tracking-normal !shrink-0 hover:!translate-y-0"
+            />
+          )}
         </div>
       </div>
     </div>

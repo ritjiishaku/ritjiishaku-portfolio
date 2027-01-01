@@ -359,18 +359,18 @@ export const activeProfile: ClinicalProfile = {
   brandSubtitle: 'RN · Registered Nurse',
   roleLabel: 'Ritji Ishaku, RN · Registered Nurse',
   availabilityBadge: 'Available for Clinical Roles',
-  metaTitle: 'Ritji Ishaku, RN · Registered Nurse',
+  metaTitle: 'Ritji Ishaku, RN | Perioperative & Emergency Nurse',
   metaDescription:
-    'Registered Nurse with 7+ years of frontline acute, hospital, and emergency care experience across perioperative and high-risk settings.',
-  eyebrow: 'Ritji Ishaku, RN · Registered Nurse',
-  headline: 'Safe perioperative care.',
-  headlineAccent: 'Calm emergency response.',
+    'Registered Nurse with 7+ years across acute, perioperative, and emergency care. Open to hospital, surgical, academic, and remote-site roles.',
+  eyebrow: 'Registered Nurse · Perioperative & Emergency Care',
+  headline: 'Perioperative and emergency nursing.',
+  headlineAccent: 'Calm, precise care in high-risk settings.',
   subheadline:
-    'Registered Nurse with 7+ years of frontline acute, hospital, and emergency care experience across perioperative and high-risk settings.',
+    'Registered Nurse with 7+ years across acute, perioperative, and emergency care. Open to hospital, surgical, academic, and remote-site roles.',
   verificationBullets: [
-    'Registered Nurse (RN) · Licence status available in CV',
+    'Registered Nurse (RN) · Licence details available in CV',
     '7+ Years Frontline Clinical & Emergency Response Experience',
-    'Open to Hospital, Surgical & Academic Roles',
+    'Open to Hospital, Surgical, Academic & Remote-Site Roles',
   ],
   cvPath: '/cv/ritji-ishaku-clinical-cv.pdf',
   cvLabel: 'Download Clinical CV',
@@ -384,19 +384,19 @@ export const activeProfile: ClinicalProfile = {
   snapshot: [
     {
       value: '7+ Years',
-      label: 'Perioperative & emergency care',
+      label: 'Acute, perioperative & emergency care',
     },
     {
       value: 'RN',
       label: 'Registered Nurse',
     },
     {
-      value: 'Core Scope',
-      label: 'Anaesthesia, airway & resuscitation',
+      value: 'Core Practice',
+      label: 'Assessment, emergency response & stabilization',
     },
     {
-      value: 'Versatile Roles',
-      label: 'Hospitals, surgery & academia',
+      value: 'Role Fit',
+      label: 'Hospital, surgical, academic & remote-site',
     },
   ],
   scope: CLINICAL_SCOPE,
@@ -414,9 +414,9 @@ export const activeProfile: ClinicalProfile = {
       'Bayelsa State Ministry of Health',
     ],
   },
-  timelineHeading: 'Career Direction.',
+  timelineHeading: 'Clinical Experience & Direction',
   timelineSubtext:
-    'A focused view of planned specialty development and the role areas I intend to pursue.',
+    'Seven years of frontline acute, perioperative, and emergency care, with specialty training planned.',
   timeline: [
     {
       phase: '2028–2029',
@@ -441,7 +441,7 @@ export const activeProfile: ClinicalProfile = {
     },
   ],
   beyondClinicalIntro:
-    'I help startups move from idea to a testable MVP, combining product design, full-stack development, and practical AI automation.',
+    'I bring frontline clinical experience into product design, full-stack development, and practical automation for healthcare workflows.',
 };
 
 export const CLINICAL_PROCEDURES = [
@@ -496,11 +496,11 @@ export const TECHNICAL_TRACKS: TechnicalTrack[] = [
     tagline: 'Design, Build & Automate',
     accentColor: 'violet',
     availabilityBadge: 'Available for Healthcare Product Builds',
-    heroHeadline: 'I build healthcare products informed by frontline clinical experience.',
+    heroHeadline: 'Build healthcare products around real clinical workflows.',
     positioningSummary:
-      'I help healthcare teams turn clinical workflow problems into usable products. As a Registered Nurse with 7+ years across acute, perioperative, and emergency care, I bring frontline insight to product design, full-stack MVPs, and practical AI automation.',
+      'For healthcare founders and clinical teams, I turn workflow problems into usable digital products. With 7+ years as a Registered Nurse across acute, perioperative, and emergency care, I bring frontline context to product design, full-stack MVPs, and practical automation.',
     homeDescription:
-      'Clinically informed product engineering for healthcare teams: product design, full-stack MVP development, and practical AI automation grounded in 7+ years of frontline nursing experience.',
+      'Product design, full-stack MVP development, and practical automation for healthcare founders and clinical teams, grounded in 7+ years of frontline nursing experience.',
     services: [
       'Clinical Workflow Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in frontline clinical workflows and the people who use them.',
       'Healthcare MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.',

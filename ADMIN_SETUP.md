@@ -13,7 +13,8 @@ This project includes a self-hosted admin dashboard at `/admin` backed by Supaba
 ## 2) Create the admin user
 1. In Supabase Dashboard go to **Authentication > Users**.
 2. Create a user with your email + password (this is the only admin account).
-3. Table and storage write policies in `supabase/schema.sql` are locked to your admin UID (`404dd4aa-b21d-4b05-bcbe-6d0fb75f327c`). If you already ran an older version of the schema, rerun the RLS policy blocks from `supabase/schema.sql` in the SQL Editor to replace the broader `authenticated` policies. If you ever change admin accounts, update that UID in the policies.
+3. Keep public sign-ups disabled unless they are required.
+4. Admin access is restricted in the server to the same UID used by table and storage write policies (`404dd4aa-b21d-4b05-bcbe-6d0fb75f327c`). If you change admin accounts, update the UID in `src/lib/supabase.ts` and `supabase/schema.sql`. If you already ran an older version of the schema, rerun the RLS policy blocks from `supabase/schema.sql` in the SQL Editor to replace the broader `authenticated` policies.
 
 ## 3) Environment variables
 Copy `.env.example` to `.env` and fill values from Supabase **Project Settings > API**:

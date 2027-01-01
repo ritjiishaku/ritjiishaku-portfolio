@@ -42,10 +42,10 @@ const site = Astro.locals.content?.site ?? DEFAULT_SITE_SETTINGS;
     eyebrow={track.slug === 'product-engineering' ? 'Healthcare Product Engineering' : 'Contact'}
     heading={track.slug === 'product-engineering' ? "Let's build a healthcare product." : `Discuss ${track.shortTitle}.`}
     description={track.slug === 'product-engineering'
-      ? 'Building a healthcare product or improving a clinical workflow? Tell me what you want to solve, and we can define a practical MVP scope.'
+      ? 'Tell me about the workflow, who uses it, and what you want to improve. We can then discuss a practical MVP scope or next step.'
       : `Interested in ${track.shortTitle}? Send a quick message and tell me what you are working on.`}
     whatsappMessage={track.slug === 'product-engineering'
-      ? "Hi Ritji, I'd like to discuss a healthcare product or clinical workflow."
+      ? "Hi Ritji, I'm exploring a product to improve [workflow] for [team or setting]. I'd like to discuss fit and next steps."
       : `Hi Ritji, I'd like to discuss ${track.shortTitle}.`}
     primaryLabel={track.slug === 'product-engineering' ? 'Discuss a healthcare product' : 'Discuss a project'}
     emailSubject={track.slug === 'product-engineering'

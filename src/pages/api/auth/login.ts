@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getPublicSupabase, hasSupabaseEnv, setAuthCookies } from '../../../lib/supabase';
+import { getPublicSupabase, hasSupabaseEnv, isAdminUser, setAuthCookies } from '../../../lib/supabase';
 
 export const prerender = false;
 
@@ -20,7 +20,11 @@ export const POST: APIRoute = async ({ request, cookies, redirect }) => {
   if (!supabase) return redirect('/admin/login?error=Supabase+is+not+configured');
 
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error || !data.session) {
+  if (error || !data.session || !data.user) {
+    return redirect('/admin/login?error=Invalid+email+or+password');
+  }
+
+  if (!isAdminUser(data.user)) {
     return redirect('/admin/login?error=Invalid+email+or+password');
   }
 

@@ -27,6 +27,21 @@ New-item template:
 
 ## Done
 
+- [x] **23. Refine clinical and healthcare-product funnels** — `P2` (2027-01-01)
+  - Note: Clinical hero and navigation now share the contact path, with role fit and availability clear above the fold; the technical cross-link follows the clinical contact section. Product Engineering copy names healthcare founders/clinical teams and the workflow problem, with case studies as proof and its unrelated CV CTA removed. Contact prompts request relevant context. Updated the fallback, SQL seed/migration, and live Supabase records; clarified planned nurse anaesthesia training rather than presenting it as a current credential. `npm run build` passes; browser-verified at 390px (mobile CTAs 335px wide) and 1440px (compact desktop actions). (`src/data/portfolio.ts`, `supabase/schema.sql`, `src/components/clinical/ClinicalHero.astro`, `src/components/shared/Navbar.astro`, `src/components/works/TrackHero.astro`, `src/pages/index.astro`, `src/pages/works/[slug].astro`, `src/pages/api/admin/clinical.ts`)
+
+- [x] **22. Simplify and full-width mobile calls to action** — `P2` (2027-01-01)
+  - Note: The hero now gives the filled primary CTA priority and keeps case-study/CV links quieter; all three fill the mobile content width. Case-study actions stack full-width on mobile with “Read Case Study” prominent and external links subdued. Browser-verified at 390px (hero 335px; card actions 293px within card padding); desktop layout stays compact. `npm run build` passes. (`src/components/works/TrackHero.astro`, `src/components/works/CaseStudiesGrid.astro`)
+
+- [x] **21. Match category and tag dropdown sizing on mobile** — `P2` (2027-01-01)
+  - Note: Mobile category and tag selects now share the same full width, 44px height, padding, white fill, and typography. Desktop category chips and compact tag dropdown remain unchanged. Browser-checked both controls at 390px (same 334.7px width) and desktop visibility; `npm run build` passes. (`src/components/works/CaseStudiesGrid.astro`)
+
+- [x] **20. Use a category dropdown for mobile case-study filters** — `P2` (2027-01-01)
+  - Note: Mobile now shows a labeled category dropdown with All, Full-stack, Front-end, Back-end, and AI Automation; desktop retains the existing chip controls. Category selection shares the existing filtering and URL-sync logic. Verified mobile/desktop visibility, Full-stack selection (3 of 4 cards), URL update, and `npm run build`. (`src/components/works/CaseStudiesGrid.astro`)
+
+- [x] **19. Restrict admin access to the authorized Supabase user** — `P1` (2027-01-01)
+  - Note: Admin sessions and password sign-ins now require the same user ID as the Supabase RLS policies; rejected accounts have cookies cleared and receive the generic login error. Documented that public sign-ups should remain disabled and that changing the admin requires updating both the server allowlist and RLS policies. (`src/lib/supabase.ts`, `src/pages/api/auth/login.ts`, `src/middleware.ts`, `ADMIN_SETUP.md`)
+
 - [x] **10. Add Vercel Speed Insights for real-world Core Web Vitals** — `P3` (2027-01-01)
   - Note: Installed `@vercel/speed-insights` and added its Astro component to the public `Layout`, gated by `import.meta.env.PROD`; admin pages use a separate layout and remain excluded. Preserved the existing Vercel Web Analytics script. Enable Speed Insights in the Vercel project dashboard to collect production data. (`package.json`, `src/layouts/Layout.astro`)
 

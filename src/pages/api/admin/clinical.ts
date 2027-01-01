@@ -24,6 +24,7 @@ export const POST: APIRoute = async ({ request }) => {
   try {
     payload = {
       active_title: str(form.get('active_title')),
+      role_label: str(form.get('active_title')),
       headline: str(form.get('headline')),
       headline_accent: str(form.get('headline_accent')),
       subheadline: str(form.get('subheadline')),

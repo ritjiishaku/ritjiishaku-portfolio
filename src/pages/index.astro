@@ -32,15 +32,15 @@ const clinicalPosts = await getPosts({ category: 'clinical' });
   <ClinicalExperience profile={profile} />
   <ClinicalEducation profile={profile} />
   <CareerRoadmap profile={profile} />
-  <BeyondClinical profile={profile} tracks={tracks} />
   <FlexibleContent fields={profile.customFields} sections={profile.customSections} />
   <LatestWriting category="clinical" posts={clinicalPosts} heading="Clinical notes & briefings" className="bg-white border-t border-slate-200" />
   <ClinicalTestimonial profile={profile} />
   <ContactSection
     site={site}
     primaryLabel="Discuss a role"
-    description="Interested in a clinical, acute-care, or remote-site role? Email me or send a WhatsApp message, and I'll get back to you."
-    whatsappMessage="Hi Ritji, I visited your clinical profile and would like to discuss a clinical role."
+    description="Interested in a hospital, surgical, academic, or remote-site role? Share the position, setting, and location by email or WhatsApp."
+    whatsappMessage="Hi Ritji, I'd like to discuss a clinical role. I can share the position, setting, and location."
     emailSubject="Clinical Role Inquiry — Ritji Ishaku"
   />
+  <BeyondClinical profile={profile} tracks={tracks} />
 </Layout>

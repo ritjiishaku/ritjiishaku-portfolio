@@ -275,32 +275,55 @@ insert into public.clinical_profile (
   timeline_heading, timeline_subtext, timeline, beyond_clinical_intro
 )
 select
-  'RN, RNA · Registered Nurse Anaesthetist',
-  'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
-  'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
-  'Safe perioperative care.',
-  'Calm emergency response.',
-  'Registered Nurse Anaesthetist with 7+ years of frontline acute, hospital, and emergency care experience across perioperative and high-risk settings.',
+  'RN · Registered Nurse',
+  'Ritji Ishaku, RN · Registered Nurse',
+  'Registered Nurse · Perioperative & Emergency Care',
+  'Perioperative and emergency nursing.',
+  'Calm, precise care in high-risk settings.',
+  'Registered Nurse with 7+ years across acute, perioperative, and emergency care. Open to hospital, surgical, academic, and remote-site roles.',
   'Available for Clinical Roles',
   'https://ritjiishaku.vercel.app/cv/ritji-ishaku-clinical-cv.pdf',
   'Download Clinical CV',
   '/images/ritjiishaku-profile.png',
   '{"quote":"Mr. Ritji Messiah Ishaku is well versed with the latest nursing skills in handling elective and emergency cases. He is very reliable, punctual, hardworking, and sincere to his nursing profession and duties.","author":"Dr. Girish Shastry, MBBS","role":"Medical Officer, Onshore Construction FZE · Dangote Fertiliser & Refinery Project, Lagos"}'::jsonb,
-  'Ritji Ishaku, RN, RNA · Registered Nurse Anaesthetist',
-  'Registered Nurse Anaesthetist with 7+ years of frontline acute, hospital, and emergency care experience across perioperative and high-risk settings.',
-  '["Registered Nurse Anaesthetist (RN, RNA) · Active Practising Licence","7+ Years Frontline Clinical & Emergency Response Experience","Open to Hospital, Surgical & Academic Roles"]'::jsonb,
-  '[{"value":"7+ Years","label":"Perioperative & emergency care"},{"value":"RN, RNA","label":"Registered Nurse Anaesthetist"},{"value":"Core Scope","label":"Anaesthesia, airway & resuscitation"},{"value":"Versatile Roles","label":"Hospitals, surgery & academia"}]'::jsonb,
-  '[{"title":"Registered Nurse Anaesthetist (RN, RNA)","institution":"Jos University Teaching Hospital, Jos, Plateau State","detail":"Nurse Anaesthesia Training · Apr 2028 – Nov 2029"},{"title":"Registered Nurse (RN)","institution":"College of Nursing Mkar, Gboko, Benue State","detail":"Nov 2014 – May 2019 · Licensed Clinical Practice"},{"title":"Life Support & Safety Compliance","institution":"BLS / ALS & Industrial Health Readiness","detail":"OSHA, IMCA & SOLAS Operational Exposure"}]'::jsonb,
+  'Ritji Ishaku, RN | Perioperative & Emergency Nurse',
+  'Registered Nurse with 7+ years across acute, perioperative, and emergency care. Open to hospital, surgical, academic, and remote-site roles.',
+  '["Registered Nurse (RN) · Licence details available in CV","7+ Years Frontline Clinical & Emergency Response Experience","Open to Hospital, Surgical, Academic & Remote-Site Roles"]'::jsonb,
+  '[{"value":"7+ Years","label":"Acute, perioperative & emergency care"},{"value":"RN","label":"Registered Nurse"},{"value":"Core Practice","label":"Assessment, emergency response & stabilization"},{"value":"Role Fit","label":"Hospital, surgical, academic & remote-site"}]'::jsonb,
+  '[{"title":"Nurse Anaesthesia Training (Planned)","institution":"Jos University Teaching Hospital, Jos, Plateau State","detail":"Post-Basic Training · Apr 2028 – Nov 2029"},{"title":"Registered Nurse (RN)","institution":"College of Nursing Mkar, Gboko, Benue State","detail":"Nov 2014 – May 2019 · Licensed Clinical Practice"},{"title":"Life Support & Safety Compliance","institution":"BLS / ALS & Industrial Health Readiness","detail":"OSHA, IMCA & SOLAS Operational Exposure"}]'::jsonb,
   '[{"role":"Site Medic","organization":"Sterling Oil Exploration & Energy Production Co. Ltd.","organizationUrl":"https://stoilmgt.com/","organizationNote":"Full-time","period":"Jun 2025 – Present · Agge Mouth, Bayelsa · On-site","highlights":["Deliver 24/7 acute, trauma, and emergency medical care in high-risk operational settings, including burns, fractures, chemical exposures, and decompression sickness.","Stabilize and monitor critically ill patients using advanced life support protocols while coordinating helicopter and boat medevac operations with HSE and rig crews.","Maintain OSHA, IMCA, and SOLAS-compliant clinical records, manage life-saving drug/AED inventories, and deliver BLS and emergency drill training to non-medical teams.","Lead occupational health screenings, hygiene inspections, and infectious disease preparedness in remote environments."]},{"role":"Site Medic","organization":"Onshore Construction FZE","organizationUrl":"https://www.onshoreconstruction.com/","organizationNote":"Dangote Refinery & Fertiliser Project","period":"Dec 2021 – May 2025 · Ibeju-Lekki, Lagos · On-site","highlights":["Delivered 24/7 emergency and primary medical care across ISO-certified EPC and oil & gas construction operations.","Assessed acute conditions, monitored vital signs and lung function, stabilized life-threatening emergencies, and led on-site emergency response teams.","Managed medical inventories, maintained compliant clinical records, and collaborated with multidisciplinary QHSE teams to uphold site safety standards."]},{"role":"Staff Nurse","organization":"Famous Hospital, Ibeju-Lekki, Lagos","period":"Apr 2021 – Dec 2021 · Lagos · On-site","highlights":["Managed acute and chronic patient care in an inpatient and outpatient clinical setting.","Performed wound care, aseptic dressing, and infection control procedures.","Administered medications, monitored treatment-plan adherence, and educated patients on recovery and disease prevention."]},{"role":"Staff Nurse","organization":"Magani Clinic, Bauchi","period":"Sept 2019 – Oct 2020 · Bauchi · On-site","highlights":["Conducted patient assessments and vital-sign monitoring across primary care clinics.","Administered medications and assisted clinicians with diagnostic procedures.","Educated patients on chronic disease management and treatment adherence."]},{"role":"Student Nurse — Rotational Clinical Placements","organization":"College of Nursing Mkar Clinical Rotations","period":"2014 – 2016 · Benue State","summary":"Rotational placements across general, psychiatric, and rehabilitation healthcare settings.","highlights":["NKST Rehabilitation Centre, Mkar","General Hospital, Gboko & Comprehensive Health Centre, Gboko","Federal Medical Centre, Makurdi – Psychiatric Unit"]}]'::jsonb,
   '{"eyebrow":"Featured Clinical Milestone","title":"Offshore & Maritime Ebola Virus Disease Preparedness Briefing","description":"Represented Tununak Oil and Gas Field and STOIL Management in delivering an operational EVD preparedness briefing to regulators including the Federal Ministry of Health, Port Health Services, WHO, and the Bayelsa State Ministry of Health.","stakeholders":["Federal Ministry of Health","Port Health Services","World Health Organization (WHO)","Bayelsa State Ministry of Health"]}'::jsonb,
-  'Clinical & Academic Trajectory.',
-  'Clinical anaesthesia, emergency response, and healthcare systems.',
+  'Clinical Experience & Direction',
+  'Seven years of frontline acute, perioperative, and emergency care, with specialty training planned.',
   '[{"phase":"Experience","title":"Site Medic — Industrial, Construction & Oil & Gas Operations","description":"7+ years delivering frontline clinical care, trauma stabilization, occupational health, and emergency preparedness across diverse, high-risk environments.","highlights":["Sterling Oil Exploration & Energy Production Co. Ltd. (June 2025 — Present): 24/7 emergency response, air/sea medevac coordination, BLS/ALS protocols, and OSHA/IMCA/SOLAS-compliant EMR.","Onshore Construction Company Pvt. Ltd. (OCCPL Clinic, Lekki FTZ, Dec 2021 — May 2025): Continuous clinical support, trauma stabilization, and occupational health.","Famous Hospital, Ibeju-Lekki (Apr 2021 — Dec 2021) & Magani Clinic, Bauchi (Sept 2019 — Oct 2020): Acute and chronic hospital ward care."],"status":"current"},{"phase":"2028–2029","title":"Post-Basic Nurse Anaesthesia Residency","description":"18-month specialty clinical training in Northern Nigeria at Jos University Teaching Hospital, Jos, Plateau State.","status":"upcoming"},{"phase":"Postgraduate","title":"BNSc / MSc Health Informatics & PhD","description":"Focusing on AI applications in perioperative and critical care.","status":"future"}]'::jsonb,
-  'I help startups go from idea to a working MVP in weeks—designing in Figma, building the full-stack product, and wiring in AI automations, so you can launch without juggling three hires.'
+  'I bring frontline clinical experience into product design, full-stack development, and practical automation for healthcare workflows.'
 where not exists (select 1 from public.clinical_profile);
 
 update public.clinical_profile
-set education = '[{"title":"Registered Nurse Anaesthetist (RN, RNA)","institution":"Jos University Teaching Hospital, Jos, Plateau State","detail":"Nurse Anaesthesia Training · Apr 2028 – Nov 2029"},{"title":"Registered Nurse (RN)","institution":"College of Nursing Mkar, Gboko, Benue State","detail":"Nov 2014 – May 2019 · Licensed Clinical Practice"},{"title":"Life Support & Safety Compliance","institution":"BLS / ALS & Industrial Health Readiness","detail":"OSHA, IMCA & SOLAS Operational Exposure"}]'::jsonb,
+set active_title = 'RN · Registered Nurse',
+    role_label = 'Ritji Ishaku, RN · Registered Nurse',
+    eyebrow = 'Registered Nurse · Perioperative & Emergency Care',
+    headline = 'Perioperative and emergency nursing.',
+    headline_accent = 'Calm, precise care in high-risk settings.',
+    subheadline = 'Registered Nurse with 7+ years across acute, perioperative, and emergency care. Open to hospital, surgical, academic, and remote-site roles.',
+    availability_badge = 'Available for Clinical Roles',
+    meta_title = 'Ritji Ishaku, RN | Perioperative & Emergency Nurse',
+    meta_description = 'Registered Nurse with 7+ years across acute, perioperative, and emergency care. Open to hospital, surgical, academic, and remote-site roles.',
+    verification_bullets = '["Registered Nurse (RN) · Licence details available in CV","7+ Years Frontline Clinical & Emergency Response Experience","Open to Hospital, Surgical, Academic & Remote-Site Roles"]'::jsonb,
+    snapshot_cards = '[{"value":"7+ Years","label":"Acute, perioperative & emergency care"},{"value":"RN","label":"Registered Nurse"},{"value":"Core Practice","label":"Assessment, emergency response & stabilization"},{"value":"Role Fit","label":"Hospital, surgical, academic & remote-site"}]'::jsonb,
+    timeline_heading = 'Clinical Experience & Direction',
+    timeline_subtext = 'Seven years of frontline acute, perioperative, and emergency care, with specialty training planned.',
+    updated_at = now()
+where (headline = 'Safe perioperative care.' and headline_accent = 'Calm emergency response.')
+   or (headline = 'Clinical precision in care.' and headline_accent = 'Structured systems beyond the bedside.');
+
+update public.clinical_profile
+set education = jsonb_set(education, '{0,title}', '"Nurse Anaesthesia Training (Planned)"'::jsonb),
+    updated_at = now()
+where education->0->>'title' = 'Registered Nurse Anaesthetist (RN, RNA)';
+
+update public.clinical_profile
+set education = '[{"title":"Nurse Anaesthesia Training (Planned)","institution":"Jos University Teaching Hospital, Jos, Plateau State","detail":"Post-Basic Training · Apr 2028 – Nov 2029"},{"title":"Registered Nurse (RN)","institution":"College of Nursing Mkar, Gboko, Benue State","detail":"Nov 2014 – May 2019 · Licensed Clinical Practice"},{"title":"Life Support & Safety Compliance","institution":"BLS / ALS & Industrial Health Readiness","detail":"OSHA, IMCA & SOLAS Operational Exposure"}]'::jsonb,
     clinical_experience = '[{"role":"Site Medic (Onshore & Offshore)","organization":"Sterling Oil Exploration & Energy Production Co. Ltd.","period":"June 2025 – Present","summary":"24/7 emergency and primary healthcare in high-risk oil and gas environments.","highlights":["Rapid assessment and trauma management (burns, fractures, chemical exposure, offshore emergencies).","Emergency response leadership with HSE teams, rig personnel, and air/sea medevac units.","Advanced life support stabilisation in remote settings and audit-ready OSHA/IMCA/SOLAS records.","Occupational health programs, medical supply logistics, and staff first aid/CPR drills."]},{"role":"Onshore Nurse","organization":"Onshore Construction Company Pvt. Ltd. (OCCPL Clinic), Lekki FTZ","period":"Dec 2021 – May 2025","summary":"Continuous healthcare support for oil rig and construction personnel.","highlights":["Patient assessments, vital-sign monitoring, and treatment administration.","Workplace emergency response interventions and medical records management.","Health awareness promotion, medical supply management, and safety compliance."]},{"role":"Staff Nurse","organization":"Famous Hospital, Ibeju-Lekki, Lagos","period":"Apr 2021 – Dec 2021","summary":"Acute and chronic patient care in a clinical hospital setting.","highlights":["Wound care, aseptic dressing, and infection control procedures.","Medication administration and treatment-plan adherence.","Patient education on recovery and disease prevention."]},{"role":"Staff Nurse","organization":"Magani Clinic, Bauchi","period":"Sept 2019 – Oct 2020","summary":"Primary clinical care, patient assessment, and health education.","highlights":["Patient assessments, vital monitoring, and medication administration.","Assistance with diagnostic procedures.","Patient education on disease management and treatment adherence."]},{"role":"Early Clinical Experience (2014–2016)","organization":"Rotational Placements","period":"2014 – 2016","summary":"Rotational placements across general, psychiatric, and rehabilitation healthcare settings.","highlights":["NKST Rehabilitation Centre, Mkar","General Hospital, Gboko","Comprehensive Health Centre, Gboko","Federal Medical Centre, Makurdi – Psychiatric Unit"]}]'::jsonb
 where education = '[]'::jsonb or clinical_experience = '[]'::jsonb;
 
@@ -310,7 +333,7 @@ where timeline->0->>'phase' = 'Current';
 
 insert into public.tracks (slug, title, short_title, tagline, accent_color, availability_badge, hero_headline, positioning_summary, home_description, services, skills, calendly_url, cv_url, cv_label, sort_order)
 values
-('product-engineering', 'Healthcare Product Engineering & Rapid MVPs', 'Product Engineering', 'Design, Build & Automate', 'violet', 'Available for Healthcare Product Builds', 'I build healthcare products informed by frontline clinical experience.', 'I help healthcare teams turn clinical workflow problems into usable products. As a Registered Nurse with 7+ years across acute, perioperative, and emergency care, I bring frontline insight to product design, full-stack MVPs, and practical AI automation.', 'Clinically informed product engineering for healthcare teams: product design, full-stack MVP development, and practical AI automation grounded in 7+ years of frontline nursing experience.', '["Clinical Workflow Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in frontline clinical workflows and the people who use them.","Healthcare MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.","AI Automation & Workflows: Practical agents, RAG assistants, and operations automations for healthcare documentation and workflows."]'::jsonb, '["Figma","Product Design & Prototyping","TypeScript","Astro / Next.js","Python","APIs & Webhooks","Supabase / Postgres","OpenAI API","LangChain / LangGraph","n8n & Workflow Automation","RAG (ChromaDB / FAISS)","WhatsApp / Telegram Bots"]'::jsonb, 'https://calendly.com/ritjiishaku', '/cv/ritji-ishaku-ai-automation-cv.pdf', 'Download CV', 3)
+('product-engineering', 'Healthcare Product Engineering & Rapid MVPs', 'Product Engineering', 'Design, Build & Automate', 'violet', 'Available for Healthcare Product Builds', 'Build healthcare products around real clinical workflows.', 'For healthcare founders and clinical teams, I turn workflow problems into usable digital products. With 7+ years as a Registered Nurse across acute, perioperative, and emergency care, I bring frontline context to product design, full-stack MVPs, and practical automation.', 'Product design, full-stack MVP development, and practical automation for healthcare founders and clinical teams, grounded in 7+ years of frontline nursing experience.', '["Clinical Workflow Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in frontline clinical workflows and the people who use them.","Healthcare MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.","AI Automation & Workflows: Practical agents, RAG assistants, and operations automations for healthcare documentation and workflows."]'::jsonb, '["Figma","Product Design & Prototyping","TypeScript","Astro / Next.js","Python","APIs & Webhooks","Supabase / Postgres","OpenAI API","LangChain / LangGraph","n8n & Workflow Automation","RAG (ChromaDB / FAISS)","WhatsApp / Telegram Bots"]'::jsonb, 'https://calendly.com/ritjiishaku', '/cv/ritji-ishaku-ai-automation-cv.pdf', 'Download CV', 3)
 on conflict (slug) do nothing;
 
 -- Refresh PostgREST so newly added columns are available to the CMS immediately.
@@ -323,9 +346,9 @@ set title = 'Healthcare Product Engineering & Rapid MVPs',
     short_title = 'Product Engineering',
     tagline = 'Design, Build & Automate',
     availability_badge = 'Available for Healthcare Product Builds',
-    hero_headline = 'I build healthcare products informed by frontline clinical experience.',
-    positioning_summary = 'I help healthcare teams turn clinical workflow problems into usable products. As a Registered Nurse with 7+ years across acute, perioperative, and emergency care, I bring frontline insight to product design, full-stack MVPs, and practical AI automation.',
-    home_description = 'Clinically informed product engineering for healthcare teams: product design, full-stack MVP development, and practical AI automation grounded in 7+ years of frontline nursing experience.',
+    hero_headline = 'Build healthcare products around real clinical workflows.',
+    positioning_summary = 'For healthcare founders and clinical teams, I turn workflow problems into usable digital products. With 7+ years as a Registered Nurse across acute, perioperative, and emergency care, I bring frontline context to product design, full-stack MVPs, and practical automation.',
+    home_description = 'Product design, full-stack MVP development, and practical automation for healthcare founders and clinical teams, grounded in 7+ years of frontline nursing experience.',
     services = '["Clinical Workflow Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in frontline clinical workflows and the people who use them.","Healthcare MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.","AI Automation & Workflows: Practical agents, RAG assistants, and operations automations for healthcare documentation and workflows."]'::jsonb,
     skills = '["Figma","Product Design & Prototyping","TypeScript","Astro / Next.js","Python","APIs & Webhooks","Supabase / Postgres","OpenAI API","LangChain / LangGraph","n8n & Workflow Automation","RAG (ChromaDB / FAISS)","WhatsApp / Telegram Bots"]'::jsonb,
     cv_url = '/cv/ritji-ishaku-ai-automation-cv.pdf',
@@ -360,9 +383,9 @@ set title = 'Healthcare Product Engineering & Rapid MVPs',
     short_title = 'Product Engineering',
     tagline = 'Design, Build & Automate',
     availability_badge = 'Available for Healthcare Product Builds',
-    hero_headline = 'I build healthcare products informed by frontline clinical experience.',
-    positioning_summary = 'I help healthcare teams turn clinical workflow problems into usable products. As a Registered Nurse with 7+ years across acute, perioperative, and emergency care, I bring frontline insight to product design, full-stack MVPs, and practical AI automation.',
-    home_description = 'Clinically informed product engineering for healthcare teams: product design, full-stack MVP development, and practical AI automation grounded in 7+ years of frontline nursing experience.',
+    hero_headline = 'Build healthcare products around real clinical workflows.',
+    positioning_summary = 'For healthcare founders and clinical teams, I turn workflow problems into usable digital products. With 7+ years as a Registered Nurse across acute, perioperative, and emergency care, I bring frontline context to product design, full-stack MVPs, and practical automation.',
+    home_description = 'Product design, full-stack MVP development, and practical automation for healthcare founders and clinical teams, grounded in 7+ years of frontline nursing experience.',
     services = '["Clinical Workflow Product Design (Figma): Dev-ready UI, user flows, and clickable prototypes grounded in frontline clinical workflows and the people who use them.","Healthcare MVP Build: Tested, deployed, maintainable web software (auth, data, APIs) delivered through an AI-assisted build workflow for speed without fragile shortcuts.","AI Automation & Workflows: Practical agents, RAG assistants, and operations automations for healthcare documentation and workflows."]'::jsonb,
     skills = '["Figma","Product Design & Prototyping","TypeScript","Astro / Next.js","Python","APIs & Webhooks","Supabase / Postgres","OpenAI API","LangChain / LangGraph","n8n & Workflow Automation","RAG (ChromaDB / FAISS)","WhatsApp / Telegram Bots"]'::jsonb,
     cv_url = '/cv/ritji-ishaku-ai-automation-cv.pdf',
@@ -371,9 +394,9 @@ set title = 'Healthcare Product Engineering & Rapid MVPs',
 where slug = 'product-engineering';
 
 update public.clinical_profile
-set beyond_clinical_intro = 'I help startups go from idea to a working MVP in weeks—designing in Figma, building the full-stack product, and wiring in AI automations, so you can launch without juggling three hires.',
+set beyond_clinical_intro = 'I bring frontline clinical experience into product design, full-stack development, and practical automation for healthcare workflows.',
     updated_at = now()
-where beyond_clinical_intro is distinct from 'I help startups go from idea to a working MVP in weeks—designing in Figma, building the full-stack product, and wiring in AI automations, so you can launch without juggling three hires.';
+where beyond_clinical_intro is distinct from 'I bring frontline clinical experience into product design, full-stack development, and practical automation for healthcare workflows.';
 
 update public.tracks
 set services = '["Build ETL/ELT pipelines for healthcare and service businesses, syncing APIs, forms, Airtable, and spreadsheets.","Build document chunking, metadata extraction, and vector indexing workflows for AI/RAG readiness.","Create operational reports for bookings, sales, utilization, no-shows, and service quality."]'::jsonb

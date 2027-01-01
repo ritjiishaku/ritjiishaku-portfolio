@@ -43,10 +43,11 @@ const primaryCtaLabel = track
     ? 'Discuss a healthcare product'
     : 'Discuss a project'
   : 'Discuss a role';
-const primaryCtaSubject = track ? 'Project Inquiry — Ritji Ishaku' : 'Clinical Role Inquiry — Ritji Ishaku';
 const primaryCtaUrl = track
   ? '#contact'
-  : getMailtoUrl(SITE_CONFIG.email, primaryCtaSubject);
+  : currentPath === '/'
+    ? '#contact'
+    : getMailtoUrl(SITE_CONFIG.email, 'Clinical Role Inquiry — Ritji Ishaku');
 ---
 
 <header>
