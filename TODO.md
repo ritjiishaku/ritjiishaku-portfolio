@@ -25,14 +25,20 @@ New-item template:
 
 ## Backlog
 
-- [ ] **25. Restore the live clinical profile image** — `P1`
-  - Scope: route CMS images through Vercel's image optimizer; production currently returns 404 for Astro's `/_image` URLs.
+- [ ] **27. Verify Vercel Speed Insights after deployment** — `P3`
+  - Scope: Remove the obsolete manual `/_vercel/insights/script.js` reference and rely on the official Astro component.
   - Done when:
-    - After deployment, the public clinical hero loads the verified CMS image through Vercel's optimizer.
-    - Browser checks confirm the image on mobile and desktop, and `npm run build` passes.
-  - Surfaces: `src/components/clinical/ClinicalHero.astro`, `src/lib/images.ts`, `astro.config.mjs`, `/`.
+    - After deployment, the obsolete 404 request is gone and `/_vercel/speed-insights/script.js` still returns HTTP 200.
+    - The Vercel dashboard continues receiving Speed Insights events.
+  - Surfaces: `src/layouts/Layout.astro`, Vercel project dashboard.
 
 ## Done
+
+- [x] **26. Prevent narrow-screen overflow in clinical admin** — `P2` (2027-01-01)
+  - Note: The clinical-experience JSON field label wraps within the form width instead of expanding past the viewport. Confirmed no horizontal overflow at 320px in browser testing. (`src/pages/admin/clinical.astro`)
+
+- [x] **25. Restore the live clinical profile image** — `P1` (2027-01-01)
+  - Note: Configured Astro's Vercel adapter to use Vercel Image Optimization instead of the production `/_image` route, which returned 404. Verified the live CMS portrait loads through `/_vercel/image` with HTTP 200 and nonzero dimensions on desktop and mobile; `npm run build` passes. (`astro.config.mjs`, `src/components/clinical/ClinicalHero.astro`)
 
 - [x] **24. Progressive disclosure for longer case-study lists** — `P2` (2027-01-01)
   - Note: The track page now shows four case studies initially, with an accessible “Show N more” control for longer lists; the heading now accurately describes the full collection. Filters reveal all matches, counts and URL sync remain correct, and resetting returns to the four-card preview. Existing Clinical/AI writing and related-case-study “view all” links remain. Browser-tested expansion with a simulated over-cap list plus category filtering/reset; `npm run build` passes. (`src/components/works/CaseStudiesGrid.astro`)
